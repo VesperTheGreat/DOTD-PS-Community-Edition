@@ -1,3 +1,15 @@
+# DOTD — Diamonds Of The Dark: Community Edition
+
+Community private server for Genshin Impact **7.2.0**, based on [AstaPS](https://github.com/MeChen618/AstaPS) (Grasscutter) with the DOTD layer: reward-rate multipliers, a progression-only command gate, login abuse guard, enforced passwords, custom rewards/drop data and 7.2 quest fixes.
+
+- **Status:** builds and boots; dispatch and game ports verified. Real-client login not yet tested — see [TODO.md](TODO.md).
+- **Contribute:** read [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Community:** join the Discord and pick the **DOTD** role in onboarding.
+- **Base:** AstaPS `a49f51aa` + DOTD layer. Later upstream changes are being ported (see TODO).
+- Defaults for a deployment: dispatch HTTP `8888`, game UDP `22102`, MongoDB on localhost, `resources/` from [AstaPS-Resource](https://github.com/MeChen618/AstaPS-Resource).
+
+---
+
 # AstaPS
 
 English · [简体中文](README_zh-CN.md) · [繁體中文](README_zh-TW.md)
