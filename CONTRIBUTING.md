@@ -39,3 +39,4 @@ Every non-draft PR to `main` is checked by a bot within seconds:
 4. If all pass it **squash-merges and deploys** to the live server, health-checks dispatch, and rolls back automatically if unhealthy. Results are commented on the PR and posted in Discord `#dotd-dev-log`.
 
 Add the `hold` label to stop the bot from touching a PR.
+- Target game version lives in `GAME_VERSION`; releases are tagged `<game version>-dotd.<build>` (bump the file when the client updates).

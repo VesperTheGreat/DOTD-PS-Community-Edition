@@ -49,11 +49,18 @@ jobs:
           DOTD_JAVAC_HEAP: 3g
         run: ./gradlew jar -PskipHandbook=1 -PjarFilename=grasscutter --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g
 
+      # Release tags follow the target game version (file GAME_VERSION at the repo root), build number as suffix.
+      - name: Compute version
+        id: ver
+        run: |
+          GAME_VERSION=$(tr -d '[:space:]' < GAME_VERSION)
+          echo "tag=${GAME_VERSION}-dotd.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: 7.2.${{ github.run_number }}
-          name: 7.2.${{ github.run_number }}
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: "DOTD ${{ steps.ver.outputs.tag }} (Genshin Impact target)"
           body: |
             Automated build.
 
