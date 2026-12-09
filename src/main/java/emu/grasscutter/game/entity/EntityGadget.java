@@ -923,7 +923,7 @@ public class EntityGadget extends EntityBaseGadget {
                         .setIsEnableInteract(
                                 emu.grasscutter.game.entity.gadget.GatherInteractHelper
                                         .safeClientInteractEnabled(this))
-                        .setAuthorityPeerId(this.getScene().getWorld().getHostPeerId());
+                        .setAuthorityPeerId(this.getScene().getWorld().getAuthorityPeerId());
 
         if (this.metaGadget != null) {
             gadgetInfo.setDraftId(this.metaGadget.draft_id);

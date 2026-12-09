@@ -3,6 +3,7 @@ package emu.grasscutter.game.player;
 import static emu.grasscutter.config.Configuration.GAME_OPTIONS;
 
 import dev.morphia.annotations.*;
+
 import emu.grasscutter.*;
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.excels.PlayerLevelData;
@@ -64,6 +65,7 @@ import emu.grasscutter.server.packet.send.*;
 import emu.grasscutter.utils.*;
 import emu.grasscutter.utils.helpers.DateHelper;
 import emu.grasscutter.utils.objects.FieldFetch;
+
 import it.unimi.dsi.fastutil.ints.*;
 import java.time.*;
 import java.util.*;
@@ -229,6 +231,9 @@ public class Player implements PlayerHook, FieldFetch {
     @Transient @Getter @Setter private boolean entryNoticeChecked;
 
     @Getter @Setter private int lastBirthdayMailYear;
+    /** Daily login calendar: game day (epoch day, SGT 04:00 reset) last gifted, and days gifted. */
+    @Getter @Setter private long dailyLoginGameDay;
+    @Getter @Setter private int dailyLoginCount;
     private Set<Integer> forcedFinishedQuests;
 
     /** SotS goddess GroupSuiteNotify debounce (groupId) — not persisted. */
@@ -253,6 +258,11 @@ public class Player implements PlayerHook, FieldFetch {
     @Transient private volatile Scene scene;
     @Transient @Getter private int weatherId = 0;
     @Transient @Getter private ClimateType climate = ClimateType.CLIMATE_SUNNY;
+    // The weather value map the client reported for the scene it plays in, and the scene
+    // it was reported for: a dungeon entered with an overworld value map must not receive it.
+    @Transient @Getter private Map<Integer, String> weatherValues = Map.of();
+    @Transient @Getter private int weatherValuesScene = 0;
+    @Transient @Getter private int weatherGadget = 0;
     @Transient @Getter private int areaId = 0;
     @Transient @Getter private int areaType = 0;
 
@@ -617,6 +627,44 @@ public class Player implements PlayerHook, FieldFetch {
         this.weatherId = weatherId;
         this.climate = climate;
         this.session.send(new PacketSceneAreaWeatherNotify(this));
+        // A manual override drops the area-driven state: the value map belongs to the
+        // area weather, and a stale map would override the commanded climate on restore.
+        this.weatherValues = Map.of();
+        this.weatherValuesScene = 0;
+        this.weatherGadget = 0;
+    }
+
+    /**
+     * Applies the client's SetSceneWeatherAreaReq: the request carries the weather value map
+     * for the player's scene, and there is no response message — the broadcast of
+     * SceneAreaWeatherNotify to everyone in the scene is the answer, which is also what
+     * keeps co-op partners on the same sky.
+     */
+    public synchronized void setWeatherArea(
+            Map<Integer, String> values, int areaId, ClimateType climate, int gadget) {
+        var newValues = values == null || values.isEmpty() ? Map.<Integer, String>of() : Map.copyOf(values);
+        int newArea = areaId > 0 ? areaId : this.weatherId;
+        var newClimate = climate != ClimateType.CLIMATE_NONE ? climate : this.climate;
+        // The client repeats the same report while it stands in an area; echo only real changes.
+        if (this.weatherValuesScene == this.getSceneId()
+                && newValues.equals(this.weatherValues)
+                && newArea == this.weatherId
+                && newClimate == this.climate
+                && gadget == this.weatherGadget) {
+            return;
+        }
+        this.weatherValues = newValues;
+        this.weatherValuesScene = this.getSceneId();
+        this.weatherId = newArea;
+        this.climate = newClimate;
+        this.weatherGadget = gadget;
+        // Area weather is per player (each client reports the area it stands in), so it goes
+        // back to the reporter only; broadcasting it made co-op partners' skies follow whoever
+        // last crossed an area.
+        this.session.send(new PacketSceneAreaWeatherNotify(this));
+        Grasscutter.getLogger()
+                .info("[weather] uid {} scene {} area {} climate {} gadget {} values {}",
+                        this.getUid(), this.getSceneId(), newArea, newClimate, gadget, newValues);
     }
 
     public void setArea(int areaId, int areaType) {
@@ -769,11 +817,16 @@ public class Player implements PlayerHook, FieldFetch {
     }
 
     public boolean setLevel(int level) {
-        if (this.getLevel() == level) {
+        int oldLevel = this.getLevel();
+        if (oldLevel == level) {
             return true;
         }
 
         if (this.setProperty(PlayerProperty.PROP_PLAYER_LEVEL, level)) {
+            // A handbook chapter that unlocks mid-session was never sent, so its targets only
+            // appeared one by one as each changed (Investigation page 2+ "empty until done").
+            emu.grasscutter.game.player.InvestigationHandbookHelper.onPlayerLevelUp(
+                    this, oldLevel, level);
 
             this.updateWorldLevel();
             this.updateProfile();
@@ -934,7 +987,7 @@ public class Player implements PlayerHook, FieldFetch {
     }
 
     private float getExpModifier() {
-        return GAME_OPTIONS.rates.adventureExp;
+        return GAME_OPTIONS.rates.adventureExp * emu.grasscutter.game.progression.Boost.factor();
     }
 
     public void earnExp(int exp) {
@@ -943,7 +996,8 @@ public class Player implements PlayerHook, FieldFetch {
 
     public void addExpDirectly(int gain) {
         int level = getLevel();
-        int exp = getExp();
+        int oldExp = getExp();
+        int exp = oldExp;
         int reqExp = getExpRequired(level);
 
         exp += gain;
@@ -956,7 +1010,25 @@ public class Player implements PlayerHook, FieldFetch {
             this.setLevel(level);
         }
 
-        this.setProperty(PlayerProperty.PROP_PLAYER_EXP, exp);
+        if (exp == oldExp && gain <= 0) {
+            return;
+        }
+        // The generic setter reports (new - old) as the delta. Across a level-up the bar's value
+        // goes *down* (385 -> 85), and PlayerPropChangeNotify.prop_delta is uint32, so the popup
+        // read "Adventure EXP +4294966996" (= -300). Report the EXP actually gained instead.
+        if (this.setProperty(PlayerProperty.PROP_PLAYER_EXP, exp, false)) {
+            this.sendPacket(
+                    new PacketPlayerPropChangeReasonNotify(
+                            this,
+                            PlayerProperty.PROP_PLAYER_EXP,
+                            oldExp,
+                            exp,
+                            PropChangeReason.PropChangeReason_PROP_CHANGE_PLAYER_ADD_EXP));
+            this.sendPacket(new PacketPlayerPropNotify(this, PlayerProperty.PROP_PLAYER_EXP));
+            this.sendPacket(
+                    new PacketPlayerPropChangeNotify(
+                            this, PlayerProperty.PROP_PLAYER_EXP, Math.max(0, gain)));
+        }
     }
 
     private void updateWorldLevel() {
@@ -1675,6 +1747,7 @@ public class Player implements PlayerHook, FieldFetch {
         }
 
         this.doDailyReset();
+        if (this.hasSentLoginPackets) emu.grasscutter.game.progression.DailyLogin.check(this);
 
         synchronized (this) {
             if (ExpeditionHelper.refreshFinishedStates(this)) {
@@ -1883,6 +1956,10 @@ public class Player implements PlayerHook, FieldFetch {
         if (this.getCodex() == null) {
             this.codex = new PlayerCodex(this);
         }
+        // Normally done by the @PostLoad hook, which on this box sometimes does not run: logins then
+        // die in TeamManager.getPlayer() (Skirk bonus, removeUnownedAvatarsFromTeams). Link here
+        // too, before the avatar load below needs it.
+        this.onLoad();
         if (this.getProfile().getUid() == 0) {
             this.getProfile().syncWithCharacter(this);
         }
@@ -1957,6 +2034,29 @@ public class Player implements PlayerHook, FieldFetch {
     }
 
     public void onLogin() {
+        emu.grasscutter.game.lab.LabFeedback.onLogin(this);
+        // The Traveler's depot can drift back to the elementless one (701/501) while the saved
+        // element is still set, which hides E and Q. Re-derive it from the element at every login.
+        try {
+            var main = this.getAvatars().getAvatarById(this.getMainCharacterId());
+            var element = this.getMainCharacterElement();
+            if (main != null && element != null && element != emu.grasscutter.game.props.ElementType.None) {
+                var cands = main.getAvatarData().getCandSkillDepotIds();
+                int idx = element.getDepotIndex();
+                if (cands != null && idx < cands.size() && main.getSkillDepotId() != (int) cands.get(idx)) {
+                    var depot = GameData.getAvatarSkillDepotDataMap().get((int) cands.get(idx));
+                    if (depot != null) {
+                        Grasscutter.getLogger().info("[traveler] uid={} depot {} -> {} ({})",
+                                this.getUid(), main.getSkillDepotId(), depot.getId(), element);
+                        main.setSkillDepotData(depot, false);
+                        main.recalcStats(true);
+                        main.save();
+                    }
+                }
+            }
+        } catch (Exception e) {
+            Grasscutter.getLogger().warn("[traveler] depot repair failed", e);
+        }
         // A trial avatar saved into a team (e.g. logging out inside a trial dungeon) has no avatar
         // to build an entity from.
         this.getTeamManager().removeUnownedAvatarsFromTeams();
@@ -2110,9 +2210,13 @@ public class Player implements PlayerHook, FieldFetch {
         }
 
         getServer().registerPlayer(this);
+        emu.grasscutter.game.sandbox.SandboxKit.onLogin(this);
+        if (emu.grasscutter.game.progression.Boost.active())
+            this.dropMessage("Double-boost weekend is on: EXP, Mora, drops and ley lines are doubled on top of the usual rates until Monday 04:00 SGT.");
     }
 
     public void onLogout() {
+        emu.grasscutter.game.coop.CoopWorld.onQuit(this);
         try {
             // Tests and tooling can tear a player down without ever attaching a session. There is
             // no server-side state to clean up then, but the saves below must still run.

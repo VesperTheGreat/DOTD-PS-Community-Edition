@@ -280,7 +280,14 @@ public final class DropSystem extends BaseGameSystem {
         }
         if (dropData.isFallToGround()) {
             List<Player> players = monster.getScene().getPlayers();
-            if (!players.isEmpty()) {
+            if (!players.isEmpty() && emu.grasscutter.game.coop.CoopWorld.isShared(monster.getWorld())) {
+                // Shared co-op world: each nearby player gets their own roll, theirs alone to pick up.
+                for (Player p : emu.grasscutter.game.coop.CoopWorld.near(players, monster)) {
+                    List<GameItem> own = new ArrayList<>();
+                    processDrop(dropData, 1, own);
+                    dropItems(own, ActionReason.MonsterDie, monster, p, false);
+                }
+            } else if (!players.isEmpty()) {
                 dropItems(items, ActionReason.MonsterDie, monster, players.get(0), true);
             }
         } else {

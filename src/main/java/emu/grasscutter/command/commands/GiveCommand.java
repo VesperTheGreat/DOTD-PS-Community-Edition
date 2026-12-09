@@ -209,6 +209,13 @@ public final class GiveCommand implements CommandHandler {
                 return;
             }
 
+            if (param.data.getItemType() == ItemType.ITEM_RELIQUARY
+                    || param.data.getItemType() == ItemType.ITEM_WEAPON) {
+                // Weapons and artifacts never stack: each copy is its own object, so an amount like
+                // 400000000 exhausts the heap and takes the server down. Materials stack and are fine.
+                param.amount = Math.min(param.amount, MAX_UNSTACKABLE);
+            }
+
             if (param.data.getItemType() == ItemType.ITEM_RELIQUARY) {
                 configureArtifact(sender, param, mainStat, substats);
                 if (!param.setPieces.isEmpty()) {

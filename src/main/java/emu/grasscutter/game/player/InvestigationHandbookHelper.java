@@ -158,6 +158,33 @@ public final class InvestigationHandbookHelper {
         }
     }
 
+    /**
+     * AR level-up: a chapter whose {@code unlockLevel} was just crossed has never been sent to the
+     * client (login only sends chapters unlocked at login, and live triggers only send targets that
+     * change), so its page showed nothing but the targets that happened to move afterwards.
+     * Re-send the full sync when that happens.
+     */
+    public static void onPlayerLevelUp(Player player, int oldLevel, int newLevel) {
+        if (player == null || player.getSession() == null || newLevel <= oldLevel) {
+            return;
+        }
+        try {
+            ensureLoaded();
+            boolean crossed = false;
+            for (ChapterDef chapter : CHAPTERS) {
+                if (chapter.unlockLevel > oldLevel && chapter.unlockLevel <= newLevel) {
+                    crossed = true;
+                    break;
+                }
+            }
+            if (crossed || (oldLevel < 16 && newLevel >= 16)) {
+                onPlayerLogin(player);
+            }
+        } catch (Throwable t) {
+            Grasscutter.getLogger().debug("InvestigationHandbook level-up sync failed: {}", t.toString());
+        }
+    }
+
     /** Live progress bump from gameplay events (mirrors BattlePass triggerMission). */
     public static void trigger(Player player, WatcherTriggerType type, int param, int amount) {
         if (player == null

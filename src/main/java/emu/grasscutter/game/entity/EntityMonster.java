@@ -609,7 +609,7 @@ public class EntityMonster extends GameEntity {
                         .setGroupId(this.getGroupId())
                         .setConfigId(this.getConfigId())
                         .addAllAffixList(data.getAffix())
-                        .setAuthorityPeerId(this.getWorld().getHostPeerId())
+                        .setAuthorityPeerId(this.getWorld().getAuthorityPeerId())
                         .setPoseId(this.getPoseId())
                         .setBlockId(DomainDungeonHelper.notifySceneId(this.getScene().getId()))
                         .setSummonedTag(this.summonedTag)

@@ -13,7 +13,7 @@ import java.util.List;
 import picocli.CommandLine;
 import picocli.CommandLine.Parameters;
 
-@Command(label = "ban", targetRequirement = Command.TargetRequirement.NONE, inlineTarget = false)
+@Command(permission = "server.dev", label = "ban", targetRequirement = Command.TargetRequirement.NONE, inlineTarget = false)
 public final class BanCommand implements CommandHandler {
     private static final int DEFAULT_BAN_END = 2051190000;
 

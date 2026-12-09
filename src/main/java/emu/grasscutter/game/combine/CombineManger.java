@@ -15,7 +15,9 @@ import emu.grasscutter.net.proto.RetcodeOuterClass.Retcode;
 import emu.grasscutter.server.game.*;
 import emu.grasscutter.server.packet.send.*;
 import emu.grasscutter.utils.Utils;
+
 import it.unimi.dsi.fastutil.ints.*;
+
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -82,6 +84,13 @@ public class CombineManger extends BaseGameSystem {
         if (combineData == null) {
             Grasscutter.getLogger().warn("Unknown combineId {} for uid {}", cid, player.getUid());
             player.sendPacket(new PacketCombineRsp());
+            return null;
+        }
+
+        long outputCount = (long) combineData.getResultItemCount() * count;
+        if (outputCount <= 0 || outputCount > Integer.MAX_VALUE
+                || GameData.getItemDataMap().get(combineData.getResultItemId()) == null) {
+            player.sendPacket(new PacketCombineRsp(Retcode.RET_COMBINE_COUNT_TOO_LARGE_VALUE));
             return null;
         }
 

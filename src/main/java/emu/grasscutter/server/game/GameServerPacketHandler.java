@@ -8,7 +8,9 @@ import emu.grasscutter.game.systems.ReliquaryDustSystem;
 import emu.grasscutter.net.packet.*;
 import emu.grasscutter.server.event.game.ReceivePacketEvent;
 import emu.grasscutter.server.game.GameSession.SessionState;
+
 import it.unimi.dsi.fastutil.ints.*;
+
 import java.util.HexFormat;
 
 public final class GameServerPacketHandler {
@@ -202,6 +204,17 @@ public final class GameServerPacketHandler {
             if (session.getPlayer() != null
                     && emu.grasscutter.game.avatar.AvatarExtraLevelHelper
                             .tryHandleUnregisteredPacket(session.getPlayer(), opcode, payload)) {
+                return;
+            }
+            if (session.getPlayer() != null
+                    && emu.grasscutter.server.packet.recv.HandlerEvtDoSkillSuccNotify.trySniff(
+                            session, opcode, payload)) {
+                // Still falls through: the sniffer only feeds the quest, it does not consume the packet.
+            }
+            if (emu.grasscutter.game.mail.MailOpcodeSniffer.tryHandle(session, opcode, header, payload)) {
+                return;
+            }
+            if (session.getPlayer() != null && this.ackUnhandledReq(session, opcode, header)) {
                 return;
             }
             // Unhandled requests go to debug: a 7.1 client sends dozens this server has no

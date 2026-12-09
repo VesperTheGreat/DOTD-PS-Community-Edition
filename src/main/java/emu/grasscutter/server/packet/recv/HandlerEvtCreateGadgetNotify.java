@@ -33,7 +33,9 @@ public class HandlerEvtCreateGadgetNotify extends PacketHandler {
                                     session.getPlayer().getScene(), session.getPlayer(), notify);
                 };
 
-        session.getPlayer().getScene().onPlayerCreateGadget(gadget);
+        session.getPlayer().getScene().onPlayerCreateGadget(gadget);        // Rain shaman's rain cloud: the client never retires its own copies - keep one per caster.
+        emu.grasscutter.game.ability.RainCloudHelper.onClientCloudCreated(
+                scene, gadget);
         IneffaRelayHelper.onClientRelayCreated(session.getPlayer(), gadget);
         // Venti Stormeye / WindBlade: drop leftover server shells once the real client one exists.
         VentiSkillObjHelper.onClientSkillObjCreated(session.getPlayer(), gadget);

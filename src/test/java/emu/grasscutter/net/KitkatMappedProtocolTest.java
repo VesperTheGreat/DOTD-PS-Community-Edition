@@ -6,6 +6,7 @@ import emu.grasscutter.net.packet.PacketOpcodes;
 import emu.grasscutter.net.proto.DungeonWayPointActivateReqOuterClass.DungeonWayPointActivateReq;
 import emu.grasscutter.net.proto.HomeSceneJumpReqOuterClass.HomeSceneJumpReq;
 import emu.grasscutter.net.proto.SceneEntityDrownReqOuterClass.SceneEntityDrownReq;
+import emu.grasscutter.net.proto.SetSceneWeatherAreaReqOuterClass.SetSceneWeatherAreaReq;
 import java.util.HexFormat;
 import org.junit.jupiter.api.Test;
 

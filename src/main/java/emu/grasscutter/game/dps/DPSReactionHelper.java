@@ -163,16 +163,12 @@ public final class DPSReactionHelper {
             if (named != null) return named;
         }
 
-        for (int candidate : collectAllInts(result)) {
-            named = nameOfReactionId(candidate);
-            if (named != null) return upgradeBloomIfMoonTeam(named, attacker);
-        }
-
-        Float amplifyRate = findAmplifyRate(result);
-        if (amplifyRate != null && amplifyRate > 0.05f && amplifyRate < 5f) {
-            named = amplifyByElement(element, amplifyRate);
-            if (named != null) return named;
-        }
+        // No blind scans of every int/float field here. 7.1's AttackResult fields are obfuscated, so
+        // "any int in 6..44 is a reaction id" matched attack counters and the like (a 7th hit read as
+        // Melt, a 17th as Swirl), and "any float in 0.4..2.5 is an amplify rate" matched fields that are
+        // 1.0 on almost every hit, turning every Pyro/Hydro/Cryo hit into Vaporize/Melt. Either way the
+        // hit left the per-element totals, which is why the summary never credited elements.
+        // nameOfReactionId / findAmplifyRate stay for when the real field numbers are identified.
 
         probeOnce(result, attacker, element, null);
         return null;

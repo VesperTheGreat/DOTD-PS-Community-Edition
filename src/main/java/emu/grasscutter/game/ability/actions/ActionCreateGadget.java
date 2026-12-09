@@ -287,6 +287,9 @@ public class ActionCreateGadget extends AbilityActionHandler {
                         action.gadgetID,
                         entityCreated.getPosition(),
                         entityCreated.getRotation());
+        // The rain shaman's cloud has no think-tick death chain on this server; hold its lifetime here.
+        emu.grasscutter.game.ability.RainCloudHelper.onServerCloudCreated(
+                entity.getScene(), entityCreated);
 
         return true;
     }

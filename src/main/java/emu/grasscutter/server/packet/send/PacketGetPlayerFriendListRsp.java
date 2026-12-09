@@ -23,6 +23,8 @@ public class PacketGetPlayerFriendListRsp extends BasePacket {
         proto.addFriendList(
                 buildBotFriend(GameConstants.SERVER_CONSOLE_UID, GAME_INFO.serverAccount));
         proto.addFriendList(buildBotFriend(GameConstants.SERVER_DPS_UID, resolveDpsAccount()));
+        if (emu.grasscutter.game.lab.Lab.enabled())
+            proto.addFriendList(buildBotFriend(GameConstants.SERVER_LAB_UID, labAccount()));
 
         for (Friendship friendship : player.getFriendsList().getFriends().values()) {
             proto.addFriendList(friendship.toProto());

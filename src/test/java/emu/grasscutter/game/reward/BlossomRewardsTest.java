@@ -54,7 +54,7 @@ class BlossomRewardsTest {
                         .filter(line -> line.stripLeading().startsWith("&[type="))
                         .count());
         var warnings = new java.util.ArrayList<String>();
-        assertEquals(15, RewardCssParser.parse(selectors, warnings::add).size());
+        assertEquals(21, RewardCssParser.parse(selectors, warnings::add).size());
         assertTrue(warnings.isEmpty(), warnings.toString());
         assertFalse(selectors.contains("astaps.loot."));
         return new RewardConfiguration(loot, CssRewards.parse(selectors, items, loot));
@@ -63,8 +63,9 @@ class BlossomRewardsTest {
     @Test
     void wealthSupportsSingleDoubleAndTripleClaims() throws IOException {
         var config = rewards();
-        int[] mora = {12000, 20000, 28000, 36000, 44000, 52000, 60000, 60000, 60000, 60000};
+        int[] mora = {12000, 20000, 28000, 36000, 44000, 52000, 60000, 70000, 80000, 90000};
         int[] friendship = {10, 15, 15, 15, 15, 20, 20, 20, 20, 20};
+        int[] primogems = {25, 50, 75, 100, 125, 150, 175, 225, 250, 275};
         for (int wl = 0; wl <= 9; wl++) {
             assertEquals(
                     Map.of(102, 100, 105, friendship[wl], 202, mora[wl]),
@@ -85,7 +86,7 @@ class BlossomRewardsTest {
         int[][] adventurer = {{3, 4}, {5, 6}, {10, 11}, {13, 14}, {6, 7}, {6, 7}, {6, 7}};
         int[][] hero = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, {2, 3}, {3, 4}, {4, 5}};
         for (int wl = 0; wl <= 9; wl++) {
-            int tier = Math.min(wl, 6);
+            int tier = Math.min(wl, 9);
             var result = config.rollBlossom("revelation", wl, 1, new Random(wl));
             assertEquals(100, result.get(102));
             assertTrue(result.get(105) > 0);

@@ -6,6 +6,7 @@ import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.ClimateType;
 import emu.grasscutter.net.packet.*;
 import emu.grasscutter.net.proto.SceneAreaWeatherNotifyOuterClass.SceneAreaWeatherNotify;
+import java.util.Map;
 
 public class PacketSceneAreaWeatherNotify extends BasePacket {
 

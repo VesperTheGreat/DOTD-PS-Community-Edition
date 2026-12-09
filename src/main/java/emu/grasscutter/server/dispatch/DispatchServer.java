@@ -35,6 +35,9 @@ public final class DispatchServer extends WebSocketServer implements IDispatcher
      */
     public DispatchServer(String address, int port) {
         super(new InetSocketAddress(address, port));
+        // The other regions' game servers hold connections to this port, so a restart leaves them
+        // in TIME_WAIT and a plain bind fails with "Address already in use".
+        this.setReuseAddr(true);
 
         this.registerHandler(PacketIds.LoginNotify, this::handleLogin);
         this.registerHandler(PacketIds.TokenValidateReq, this::validateToken);

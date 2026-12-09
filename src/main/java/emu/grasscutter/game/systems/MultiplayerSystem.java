@@ -24,6 +24,8 @@ public class MultiplayerSystem extends BaseGameSystem {
     }
 
     private static boolean isFull(World world) {
+        if (emu.grasscutter.game.coop.CoopWorld.isShared(world))
+            return world.getPlayerCount() >= emu.grasscutter.game.coop.CoopWorld.capacity();
         return world.getPlayerCount() >= GAME_OPTIONS.avatarLimits.multiplayerTeam;
     }
 
@@ -60,6 +62,10 @@ public class MultiplayerSystem extends BaseGameSystem {
         target.getCoopRequests().put(player.getUid(), request);
 
         target.sendPacket(new PacketPlayerApplyEnterMpNotify(player));
+
+        // Shared co-op world: a request to its host is accepted on the host's behalf, on the tick
+        // thread once the host has settled (CoopWorld.autoAccept schedules the reply).
+        emu.grasscutter.game.coop.CoopWorld.autoAccept(target, player);
     }
 
     public synchronized void applyEnterMpReply(Player hostPlayer, int applyUid, boolean isAgreed) {

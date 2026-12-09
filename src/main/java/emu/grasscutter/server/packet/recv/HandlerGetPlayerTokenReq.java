@@ -206,7 +206,19 @@ public class HandlerGetPlayerTokenReq extends PacketHandler {
                 throw new IllegalStateException("Could not create a " + playerClass.getName(), e);
             }
 
-            DatabaseHelper.generatePlayerUid(player, nextPlayerUid);
+            try {
+                DatabaseHelper.generatePlayerUid(player, nextPlayerUid);
+            } catch (IllegalStateException e) {
+                // A concurrent login for this same account created the player first (both
+                // logins took the same next uid). The winner's insert exists now; load it.
+                player = DatabaseHelper.getPlayerByAccount(session.getAccount(), playerClass);
+                if (player == null) {
+                    throw e;
+                }
+                Grasscutter.getLogger()
+                    .info("Player for account {} was created by a concurrent login; reusing uid {}.",
+                        session.getAccount().getId(), player.getUid());
+            }
         }
 
         // An IP ban takes the account with it: without that, the same person just registers again

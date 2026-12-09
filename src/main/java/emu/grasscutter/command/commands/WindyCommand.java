@@ -16,7 +16,7 @@ import java.util.List;
 import picocli.CommandLine;
 import picocli.CommandLine.Parameters;
 
-@Command(label = "windy")
+@Command(permission = "server.dev", label = "windy")
 public final class WindyCommand implements CommandHandler {
     @Override
     public CommandLine createCommandLine(Player sender, Player targetPlayer) {

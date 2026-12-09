@@ -24,7 +24,7 @@ public final class MondstadtStoryQuestSupport {
         if (type == QuestCond.QUEST_COND_PLAYER_LEVEL_EQUAL_GREATER) return true;
         if (type != QuestCond.QUEST_COND_STATE_EQUAL
                 && type != QuestCond.QUEST_COND_STATE_NOT_EQUAL) return false;
-        if (params[0] == 30904 || params[0] == 39604) return true;
+        if (params[0] == 30904 || params[0] == 39604 || params[0] == 31101) return true;
         var data = GameData.getQuestDataMap().get(params[0]);
         return data != null && MAIN_QUEST_IDS.contains(data.getMainId());
     }
@@ -57,6 +57,28 @@ public final class MondstadtStoryQuestSupport {
                             && params[0] > 0
                             && params[0] != 99902;
                 });
+    }
+
+    /**
+     * "First Stage Ended" (31101) finishes on Paimon's talk 30902/30904, and both talks also need
+     * quest 46904 accepted or finished. 46904 opens main quest 469, whose first step waits on the
+     * exported "quest 0 finished" placeholder, so it never started and the talk never offered:
+     * the starter-region border (open state 47), co-op (49) and Marjorie's shop (1002) all wait
+     * on 31101. Start 469 as soon as 31101 is reached.
+     */
+    static final int FIRST_STAGE_ENDED = 31101;
+    static final int MONDSTADT_STATUE_MAIN = 469;
+
+    static void ensureStatueQuest(QuestManager manager) {
+        if (manager.getQuestById(FIRST_STAGE_ENDED) == null) return;
+        manager.startMainQuestIfUnlinked(MONDSTADT_STATUE_MAIN);
+        var statue = manager.getQuestById(46904);
+        if (statue == null || statue.getState() != QuestState.QUEST_STATE_UNFINISHED) return;
+        // 7.2: the first Anemoculus is often picked up before 46904 exists, so its
+        // "obtain item" finish event was never recorded. Replay that proof from the
+        // inventory; otherwise Paimon's second talk (30904) stays locked forever.
+        var inventory = manager.getPlayer().getInventory();
+        if (inventory != null && inventory.getItemById(107001) != null) statue.finish();
     }
 
     static void resumeOnLogin(QuestManager manager) {

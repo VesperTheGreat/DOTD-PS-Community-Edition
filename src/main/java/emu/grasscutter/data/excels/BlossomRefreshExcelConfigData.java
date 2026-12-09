@@ -38,6 +38,10 @@ public class BlossomRefreshExcelConfigData extends GameResource {
     // @Getter private int reviseLevel;
     // @Getter private int campUpdateNeedCount;  // Always 1 if specified
 
+    public int getBlossomChestId() {
+        return blossomChestIdSnake > 0 ? blossomChestIdSnake : blossomChestId;
+    }
+
     @Getter
     public static class Drop {
         @SerializedName(value = "drop_id", alternate = "dropId")

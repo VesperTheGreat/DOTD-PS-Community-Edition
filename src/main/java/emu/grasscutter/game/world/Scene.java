@@ -791,6 +791,11 @@ public class Scene {
             }
         }
 
+        if (target instanceof EntityMonster monster && this.getSceneType() == SceneType.SCENE_DUNGEON
+                && this.getDungeonManager() != null) {
+            emu.grasscutter.game.drop.InvestigationMonsterDropHelper.tryDrop(monster);
+        }
+
         if (target instanceof EntityGadget gadget) {
             if (gadget.getMetaGadget() != null) {
                 world.getServer()

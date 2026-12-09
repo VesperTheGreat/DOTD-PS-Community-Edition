@@ -15,6 +15,7 @@ import picocli.CommandLine.Unmatched;
 
 @Command(
         label = "account",
+        permission = "server.dev",
         targetRequirement = Command.TargetRequirement.NONE,
         inlineTarget = false)
 public final class AccountCommand implements CommandHandler {

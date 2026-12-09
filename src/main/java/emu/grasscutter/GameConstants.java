@@ -25,8 +25,11 @@ public final class GameConstants {
     /** DPS commander friend. */
     public static final int SERVER_DPS_UID = 97;
 
+    /** Diamonds Lab "Lab Feedback" friend (testing server only). */
+    public static final int SERVER_LAB_UID = 96;
+
     public static boolean isServerBotUid(int uid) {
-        return uid == SERVER_CONSOLE_UID || uid == SERVER_DPS_UID;
+        return uid == SERVER_CONSOLE_UID || uid == SERVER_DPS_UID || uid == SERVER_LAB_UID;
     }
 
     public static final int BATTLE_PASS_MAX_LEVEL = 50;

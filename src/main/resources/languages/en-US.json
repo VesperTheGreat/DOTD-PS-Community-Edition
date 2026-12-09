@@ -517,6 +517,12 @@
     },
     "windy": {
       "description": "Send client-side Lua scripts or apply supported client presentation settings."
+    },
+    "coopworld": {
+      "description": "Join or leave the shared co-op world (up to 16 players, everyone loots). Usage: coopworld [join|leave]"
+    },
+    "fly": {
+      "description": "Lift yourself straight up (default 150 m, max 1500) so you can glide anywhere."
     }
   },
   "gacha": {

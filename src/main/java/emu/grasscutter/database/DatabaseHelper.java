@@ -676,6 +676,26 @@ public final class DatabaseHelper {
         return AccountCreationService.insert(account, ACCOUNT_CREATION_STORE);
     }
 
+    public static void saveAccountAndWait(Account account) {
+        var datastore = DatabaseManager.getAccountDatastore();
+        var completed = new CompletableFuture<Void>();
+        submitAccountSave(account, () -> {
+            try {
+                datastore.save(account);
+                completed.complete(null);
+            } catch (RuntimeException | Error failure) {
+                completed.completeExceptionally(failure);
+            }
+        });
+        try {
+            completed.join();
+        } catch (java.util.concurrent.CompletionException failure) {
+            if (failure.getCause() instanceof RuntimeException cause) throw cause;
+            if (failure.getCause() instanceof Error cause) throw cause;
+            throw failure;
+        }
+    }
+
     public static void saveAccount(Account account) {
         DatabaseHelper.saveAccountAsync(account);
     }

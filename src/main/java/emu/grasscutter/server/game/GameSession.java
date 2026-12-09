@@ -45,6 +45,7 @@ public class GameSession implements GameSessionManager.KcpChannel {
 
     // Whether this session has already reported a frame that would not decrypt.
     private boolean reportedBadMagic;
+    private boolean reportedBadLength;
 
     // Both shutdown and the transport's close callback close a session; only the first counts.
     private boolean closeHandled;
@@ -293,6 +294,18 @@ public class GameSession implements GameSessionManager.KcpChannel {
                 int opcode = packet.readShort();
                 int headerLength = packet.readShort();
                 int payloadLength = packet.readInt();
+                // Lengths come off the wire: some clients send frames whose payload length reads as
+                // 0x7FFFF000, and allocating that (~2 GB) per frame pinned the packet thread for everyone.
+                if (headerLength < 0 || payloadLength < 0
+                        || (long) headerLength + payloadLength + 2 > packet.readableBytes()) {
+                    if (!this.reportedBadLength) {
+                        this.reportedBadLength = true;
+                        Grasscutter.getLogger().warn(
+                                "Ignoring frame from {} with header={} payload={} but only {} bytes left (logged once per session)",
+                                this.getAddress(), headerLength, payloadLength, packet.readableBytes());
+                    }
+                    return; // Bad packet
+                }
                 byte[] header = new byte[headerLength];
                 byte[] payload = new byte[payloadLength];
 

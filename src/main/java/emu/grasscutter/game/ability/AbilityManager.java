@@ -1697,6 +1697,8 @@ public final class AbilityManager extends BasePlayerManager {
         return s;
     }
 
+    private static final int MAX_ABILITY_PAD = 1024;
+
     private void handleAddNewAbility(AbilityInvokeEntry invoke)
             throws InvalidProtocolBufferException {
         var entity = this.player.getScene().getEntityById(invoke.getEntityId());
@@ -1716,7 +1718,15 @@ public final class AbilityManager extends BasePlayerManager {
         int targetIndex = invoke.getHead().getInstancedAbilityId() - 1;
         if (targetIndex < 0) return;
 
-        while (abilities.size() < targetIndex) abilities.add(null);
+        // instancedAbilityId is client-supplied; padding a CopyOnWriteArrayList one add at a time is
+        // O(n^2) and pinned the single packet thread for every player when a client sent a huge id.
+        if (targetIndex > abilities.size() + MAX_ABILITY_PAD) {
+            log.debug("handleAddNewAbility: ignoring instancedAbilityId {} on entity {} (size {})",
+                targetIndex + 1, entity.getId(), abilities.size());
+            return;
+        }
+        if (abilities.size() < targetIndex)
+            abilities.addAll(java.util.Collections.nCopies(targetIndex - abilities.size(), null));
 
         int abHash = abString.hasHash() ? abString.getHash() : 0;
         boolean isTeamMoonPhase =

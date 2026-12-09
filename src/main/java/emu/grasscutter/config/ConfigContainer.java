@@ -562,6 +562,11 @@ public class ConfigContainer {
         public static class Rates {
             public float adventureExp = 1.0f;
             public float mora = 1.0f;
+            /* Ley-line blossom rewards (mora and materials together). Applied by RewardRates. */
+            public float leyLines = 1.0f;
+            /* World rewards that are not Mora: monster drops, chests, domain statue rewards.
+             * Gacha, shop, mail, crafting and quest items are never multiplied. */
+            public float drops = 1.0f;
         }
 
         /** Spiral Abyss. */
@@ -629,6 +634,9 @@ public class ConfigContainer {
             /* Protobuf field number the Lua payload is written to, flat at the top level.
              * 0 (recommended) uses `payload` on WindSeedType1Notify, 5 in 7.1 (7.0 had 6). */
             public int payloadField = 0;
+            /* Server-wide watermark text, Unity rich text allowed, at most 254 UTF-8 bytes.
+             * Blank keeps the built-in LuaShell chunk. */
+            public String text = "<b><color=#7FE7FF>DIAMONDS</color> <color=#C9B8FF>OF THE DARK</color></b>";
         }
 
         public static class BirthdayMailOptions {

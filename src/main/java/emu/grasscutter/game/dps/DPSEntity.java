@@ -42,7 +42,7 @@ public class DPSEntity extends EntityMonster {
         // rely on.
         this.setGroupId(DPSChallenge.GROUP_ID);
         this.setConfigId(DPSChallenge.CONFIG_ID);
-        this.setAiId(DPSChallenge.AI_CONFIG_ID);
+        // No aiId override: the NoAI brute's own config ships with its AI switched off.
     }
 
     public float getTotalDamage() {

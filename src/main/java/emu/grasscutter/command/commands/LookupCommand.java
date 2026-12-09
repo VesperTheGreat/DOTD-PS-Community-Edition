@@ -12,6 +12,7 @@ import picocli.CommandLine.Parameters;
 /** Find names and IDs in the loaded game data, with ranked paginated results. */
 @Command(
         label = "lookup",
+        permission = "server.dev",
         aliases = {"find", "search"},
         targetRequirement = Command.TargetRequirement.NONE)
 public final class LookupCommand implements CommandHandler {

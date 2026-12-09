@@ -244,9 +244,10 @@ public class GadgetChest extends GadgetContent {
         return false;
     }
 
-    /** Ordinary chests open once, for the world host. */
+    /** Ordinary chests open once, for the world host (anyone, in the shared co-op world). */
     private boolean canOpenOrdinary(Player player) {
-        return player == player.getWorld().getHost()
+        return (player == player.getWorld().getHost()
+                        || emu.grasscutter.game.coop.CoopWorld.isShared(player.getWorld()))
                 && !ordinaryClaimed
                 && getGadget().getState() != CHEST_OPENED_STATE;
     }

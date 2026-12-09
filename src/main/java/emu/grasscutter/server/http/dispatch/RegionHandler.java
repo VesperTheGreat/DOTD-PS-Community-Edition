@@ -544,12 +544,51 @@ public final class RegionHandler implements Router {
 
         // A downloaded hotfix contains official gate addresses. The game server must still point
         // to this deployment, while all resource/data version fields remain from the hotfix.
-        regionInfo.setGateserverIp(getEffectiveGameAddress(ctx));
+        // A configured region hosted elsewhere (another box's GAME_ONLY server) keeps its own
+        // address; only this box's own region is rewritten to the effective local address.
+        var configuredIp = configuredRegion == null ? "" : baseQuery.getRegionInfo().getGateserverIp();
+        boolean remote =
+                !configuredIp.isEmpty()
+                        && !configuredIp.equals(GAME_INFO.accessAddress)
+                        && !configuredIp.equals(GAME_INFO.bindAddress)
+                        && !configuredIp.equals("127.0.0.1")
+                        && !configuredIp.equals("0.0.0.0");
+        regionInfo.setGateserverIp(remote ? configuredIp : getEffectiveGameAddress(ctx));
         if (configuredRegion != null) {
             regionInfo.setGateserverPort(baseQuery.getRegionInfo().getGateserverPort());
         }
 
+        String[] dynamicGate = dynamicGameAddress();
+        if (dynamicGate != null && !remote) {
+            regionInfo.setGateserverIp(dynamicGate[0]);
+            regionInfo.setGateserverPort(Integer.parseInt(dynamicGate[1]));
+        }
+
         return baseQuery.toBuilder().setRegionInfo(regionInfo).build();
+    }
+
+    private static final java.nio.file.Path DYNAMIC_GATE_FILE = java.nio.file.Path.of("game-address.txt");
+    private static volatile long dynamicGateMtime = -1;
+    private static volatile String[] dynamicGate = null;
+
+    /** Public game address written by the tunnel watcher (host:port), re-read whenever it changes. */
+    private static String[] dynamicGameAddress() {
+        try {
+            if (!java.nio.file.Files.exists(DYNAMIC_GATE_FILE)) return null;
+            long mtime = java.nio.file.Files.getLastModifiedTime(DYNAMIC_GATE_FILE).toMillis();
+            if (mtime != dynamicGateMtime) {
+                String line = java.nio.file.Files.readString(DYNAMIC_GATE_FILE).trim();
+                int colon = line.lastIndexOf(':');
+                dynamicGate = colon > 0 ? new String[] {line.substring(0, colon), line.substring(colon + 1)} : null;
+                if (dynamicGate != null) Integer.parseInt(dynamicGate[1]);
+                dynamicGateMtime = mtime;
+                Grasscutter.getLogger().info("[Dispatch] game gate is now {}", line);
+            }
+            return dynamicGate;
+        } catch (Exception e) {
+            Grasscutter.getLogger().warn("[Dispatch] bad game-address.txt: {}", e.getMessage());
+            return null;
+        }
     }
 
     public static void queryServerAddress(Context ctx) {
@@ -587,7 +626,7 @@ public final class RegionHandler implements Router {
      */
     public static QueryCurrRegionHttpRsp getCurrentRegion() {
         return Grasscutter.getRunMode() == ServerRunMode.HYBRID
-                ? regions.get("os_usa").getRegionQuery()
+                ? regions.get(DISPATCH_INFO.regions.isEmpty() ? "os_usa" : DISPATCH_INFO.regions.get(0).Name).getRegionQuery()
                 : null;
     }
 }

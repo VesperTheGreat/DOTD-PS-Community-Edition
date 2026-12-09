@@ -214,6 +214,11 @@ public final class TeamManager extends BasePlayerDataManager {
         boolean changed = false;
         for (TeamInfo team : this.getTeams().values()) {
             changed |= team.getAvatars().removeIf(id -> avatars.getAvatarById(id) == null);
+            // A trial once appended as a fifth slot can leave an owned copy of it behind.
+            while (team.getAvatars().size() > this.getMaxTeamSize()) {
+                team.getAvatars().remove(team.getAvatars().size() - 1);
+                changed = true;
+            }
             if (team.getAvatars().isEmpty() && team == this.getCurrentSinglePlayerTeamInfo()) {
                 var main = avatars.getAvatarById(this.getPlayer().getMainCharacterId());
                 if (main != null) team.getAvatars().add(main.getAvatarId());
@@ -1298,20 +1303,25 @@ public final class TeamManager extends BasePlayerDataManager {
 
     public synchronized void addNewCustomTeam() {
 
-        if (this.teams.size() == GameConstants.MAX_TEAMS) {
+        if (this.teams.size() >= GameConstants.MAX_TEAMS) {
             player.sendPacket(new PacketAddBackupAvatarTeamRsp(Retcode.RET_FAIL));
             return;
         }
 
         int id = -1;
-        for (int i = 5; i <= GameConstants.MAX_TEAMS; i++) {
+        for (int i = GameConstants.DEFAULT_TEAMS + 1; i <= GameConstants.MAX_TEAMS; i++) {
             if (!this.teams.containsKey(i)) {
                 id = i;
                 break;
             }
         }
 
+        if (id < 0) {
+            player.sendPacket(new PacketAddBackupAvatarTeamRsp(Retcode.RET_FAIL));
+            return;
+        }
         this.teams.put(id, new TeamInfo());
+        player.save();
 
         player.sendPacket(new PacketAvatarTeamAllDataNotify(player));
         player.sendPacket(new PacketAddBackupAvatarTeamRsp());
@@ -1327,6 +1337,7 @@ public final class TeamManager extends BasePlayerDataManager {
         }
 
         this.teams.remove(id);
+        player.save();
 
         player.sendPacket(new PacketAvatarTeamAllDataNotify(player));
         player.sendPacket(new PacketDelBackupAvatarTeamRsp(id));

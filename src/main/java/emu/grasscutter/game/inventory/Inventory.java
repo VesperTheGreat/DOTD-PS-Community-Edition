@@ -18,12 +18,16 @@ import emu.grasscutter.server.event.player.PlayerObtainItemEvent;
 import emu.grasscutter.server.packet.send.*;
 import emu.grasscutter.utils.Utils;
 import emu.grasscutter.utils.WeaponSkinData;
+
 import it.unimi.dsi.fastutil.ints.*;
 import it.unimi.dsi.fastutil.longs.*;
+
+import lombok.val;
+
 import java.util.*;
 import java.util.function.BooleanSupplier;
+
 import javax.annotation.Nullable;
-import lombok.val;
 
 public class Inventory extends BasePlayerManager implements Iterable<GameItem> {
     /** Material types already reported as missing isUseOnGain, so each is named once. */
@@ -263,6 +267,8 @@ public class Inventory extends BasePlayerManager implements Iterable<GameItem> {
         if (items == null || items.isEmpty()) {
             return new InventoryAddResult(List.of());
         }
+        // Every grant funnels through here exactly once, so the multiplier is applied here.
+        RewardRates.scaleAll(items, reason);
         Set<GameItem> changedItems = new LinkedHashSet<>();
         Set<GameItem> seen = Collections.newSetFromMap(new IdentityHashMap<>());
         List<GameItem> hintedItems = new ArrayList<>();

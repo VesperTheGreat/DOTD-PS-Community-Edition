@@ -278,7 +278,9 @@ public final class GameServer extends KcpServer implements Iterable<Player> {
     public SocialDetail.Builder getSocialDetailByUid(int id) {
         if (GameConstants.isServerBotUid(id)) {
             var serverAccount =
-                    id == GameConstants.SERVER_DPS_UID && GAME_INFO.dpsAccount != null
+                    id == GameConstants.SERVER_LAB_UID
+                            ? emu.grasscutter.server.packet.send.PacketGetPlayerFriendListRsp.labAccount()
+                            : id == GameConstants.SERVER_DPS_UID && GAME_INFO.dpsAccount != null
                             ? GAME_INFO.dpsAccount
                             : GAME_INFO.serverAccount;
             return SocialDetail.newBuilder()
@@ -453,7 +455,8 @@ public final class GameServer extends KcpServer implements Iterable<Player> {
     public void start() {
         this.init(GameSessionManager.getListener(), this.channelConfig, this.address);
 
-        if (Grasscutter.getRunMode() == ServerRunMode.GAME_ONLY) {
+        if (Grasscutter.getRunMode() == ServerRunMode.GAME_ONLY
+                && !emu.grasscutter.utils.DispatchUtils.directAccounts()) {
             // Connect to dispatch server.
             this.dispatchClient.connect();
         }

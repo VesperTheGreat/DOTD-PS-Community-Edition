@@ -57,6 +57,8 @@ class AchievementReadFailureTest {
             assertEquals(0, mutations.get(), "Existing history must survive a failed read");
             assertNull(player.getAchievements());
         } finally {
+            try (var barrier = DatabaseHelper.getWriterManager()
+                    .acquireBarrier(java.time.Duration.ofSeconds(10))) {}
             field.set(null, previous);
         }
     }

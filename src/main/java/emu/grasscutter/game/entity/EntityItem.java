@@ -175,7 +175,7 @@ public class EntityItem extends EntityBaseGadget {
                         .setTrifleGadget(
                                 _TrifleGadgetInfo.newBuilder().setItem(this.getItem().toProto()))
                         .setBornType(GadgetBornType.GadgetBornType_GADGET_BORN_IN_AIR)
-                        .setAuthorityPeerId(this.getWorld().getHostPeerId())
+                        .setAuthorityPeerId(this.getWorld().getAuthorityPeerId())
                         .setIsEnableInteract(true);
 
         entityInfo.setGadget(gadgetInfo);

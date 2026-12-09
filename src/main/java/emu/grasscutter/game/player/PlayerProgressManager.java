@@ -121,6 +121,11 @@ public final class PlayerProgressManager extends BasePlayerDataManager {
         if (this.getOpenState(OPEN_STATE_LIMIT_REGION_GLOBAL) == 0) {
             this.setOpenState(OPEN_STATE_LIMIT_REGION_GLOBAL, 1, false);
         }
+        // Co-op (49) normally waits on AR 16 plus Mondstadt's first chapter; here it is open from AR 1,
+        // so anyone can join friends or the shared co-op world straight away.
+        if (this.getOpenState(49) == 0) {
+            this.setOpenState(49, 1, false);
+        }
 
         // Disabling quests must not activate the first Statue of the Seven or reveal
         // its map area. Point (3,7) is unlocked only by normal gameplay/commands.

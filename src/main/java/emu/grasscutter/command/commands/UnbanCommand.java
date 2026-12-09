@@ -10,7 +10,7 @@ import emu.grasscutter.game.player.Player;
 import picocli.CommandLine;
 import picocli.CommandLine.Parameters;
 
-@Command(label = "unban", targetRequirement = Command.TargetRequirement.NONE, inlineTarget = false)
+@Command(permission = "server.dev", label = "unban", targetRequirement = Command.TargetRequirement.NONE, inlineTarget = false)
 public final class UnbanCommand implements CommandHandler {
     @Override
     public CommandLine createCommandLine(Player sender, Player targetPlayer) {

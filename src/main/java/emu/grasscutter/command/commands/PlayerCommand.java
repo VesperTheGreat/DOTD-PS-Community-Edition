@@ -12,7 +12,7 @@ import java.util.Map;
 import picocli.CommandLine;
 import picocli.CommandLine.Parameters;
 
-@Command(label = "player", targetRequirement = Command.TargetRequirement.NONE, inlineTarget = false)
+@Command(permission = "server.dev", label = "player", targetRequirement = Command.TargetRequirement.NONE, inlineTarget = false)
 public final class PlayerCommand implements CommandHandler {
     @Override
     public CommandLine createCommandLine(Player sender, Player targetPlayer) {

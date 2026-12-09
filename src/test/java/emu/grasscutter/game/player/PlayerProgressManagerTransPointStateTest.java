@@ -14,6 +14,9 @@ import java.util.HashSet;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
+import java.util.HashSet;
+import java.util.List;
+
 final class PlayerProgressManagerTransPointStateTest {
     @Test
     void unlockingARealPointEmitsTheListedPointEventOnlyOnce() {

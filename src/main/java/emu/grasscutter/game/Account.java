@@ -149,10 +149,11 @@ public class Account {
     }
 
     public boolean verifyPassword(String password) {
+        // No stored password and no typed password both fail: nothing logs in on a name alone.
         if (this.password == null || this.password.isEmpty()) {
-            return true;
+            return false;
         }
-        if (password == null) {
+        if (password == null || password.isEmpty()) {
             return false;
         }
         // BCrypt-hashed password (new-style accounts).

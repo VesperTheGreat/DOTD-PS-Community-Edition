@@ -165,7 +165,7 @@ public class PacketPlayerEnterSceneInfoNotify extends BasePacket {
         proto.setMpLevelEntityInfo(
                 MPLevelEntityInfo.newBuilder()
                         .setEntityId(player.getWorld().getLevelEntityId())
-                        .setAuthorityPeerId(player.getWorld().getHostPeerId())
+                        .setAuthorityPeerId(player.getWorld().getAuthorityPeerId())
                         .setAbilityInfo(empty));
 
         for (EntityAvatar avatarEntity : player.getTeamManager().getActiveTeam()) {

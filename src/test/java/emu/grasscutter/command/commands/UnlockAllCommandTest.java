@@ -12,7 +12,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
+
 import picocli.CommandLine;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Set;
 
 public final class UnlockAllCommandTest {
     private static final Gson GSON = new Gson();

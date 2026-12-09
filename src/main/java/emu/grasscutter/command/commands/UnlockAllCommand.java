@@ -22,6 +22,9 @@ import java.util.List;
 import picocli.CommandLine;
 import picocli.CommandLine.Option;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Command(
         label = "unlock",
         permission = "player.unlockall",

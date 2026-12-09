@@ -110,26 +110,37 @@ public final class DefaultAuthenticators {
                 return response;
             }
 
+            // Every login needs a password the server can read. An undecryptable one used to
+            // skip the check entirely, and an empty one created or claimed accounts on a bare name.
+            String rawPassword = plainPassword(requestData, useIntegrationPassword);
+            if (rawPassword == null || rawPassword.isEmpty()) {
+                response.retcode = -3201;
+                response.message =
+                        rawPassword == null
+                                ? "Your password could not be read. Update the client patch."
+                                : "A password is required.";
+                Grasscutter.getLogger()
+                        .info(
+                                "[Dispatch] Client {} refused for {}: {} password.",
+                                address,
+                                requestData.account,
+                                rawPassword == null ? "undecryptable" : "no");
+                return response;
+            }
+            if (rawPassword.getBytes(StandardCharsets.UTF_8).length > 72) {
+                response.retcode = -3201;
+                response.message = "Password must be at most 72 bytes.";
+                return response;
+            }
+
             // Get account from database.
             Account account = DatabaseHelper.getAccountByName(requestData.account);
-            // Signing in with a name nobody holds registers it, so there is no separate sign-up
-            // step: the launcher's login box is the sign-up form. autoCreate turns this off for a
-            // closed server.
-            //
-            // The cost is that a mistyped username registers that typo rather than reporting a bad
-            // login - unavoidable when the credential comes from one free-text box, and the reason
-            // the password is checked below for names that already exist.
-            if (account == null && ACCOUNT.autoCreate) {
-                // This account has been created AUTOMATICALLY. There will be no permissions added.
-                account =
-                        useIntegrationPassword
-                                // The password came in with the name, so store it now, hashed. The
-                                // other path has none to store and locks one in on first sign-in.
-                                ? DatabaseHelper.createAccountWithHashedPassword(
-                                        requestData.account, requestData.password, null)
-                                : DatabaseHelper.createAccountWithUid(requestData.account, 0);
-
-                // Check if the account was created successfully.
+            // Signing in with a name nobody holds registers it with the password typed, so the
+            // launcher's login box is the sign-up form and no account is ever passwordless.
+            if (account == null
+                    && ACCOUNT.autoCreate
+                    && emu.grasscutter.server.http.AbuseGuard.allowAccountCreation()) {
+                account = DatabaseHelper.createAccountWithUid(requestData.account, 0);
                 if (account == null) {
                     responseMessage = translate("messages.dispatch.account.username_create_error");
                     Grasscutter.getLogger()
@@ -138,10 +149,10 @@ public final class DefaultAuthenticators {
                                             "messages.dispatch.account.account_login_create_error",
                                             address));
                 } else {
-                    // Continue with login.
+                    account.setPassword(
+                            BCrypt.withDefaults().hashToString(10, rawPassword.toCharArray()));
+                    account.save();
                     successfulLogin = true;
-
-                    // Log the creation.
                     Grasscutter.getLogger()
                             .info(
                                     translate(
@@ -180,11 +191,7 @@ public final class DefaultAuthenticators {
                         }
                     }
                 }
-                // Verify the password for accounts that have one set.
-                if (successfulLogin
-                        || account.getPassword() == null
-                        || account.getPassword().isEmpty()
-                        || verifyPassword(account, rawPassword)) {
+                if (verifyPassword(account, rawPassword)) {
                     successfulLogin = true;
                 } else {
                     responseMessage = translate("messages.dispatch.account.password_error");
@@ -469,7 +476,16 @@ public final class DefaultAuthenticators {
                     response.message = "OK";
                     response.data.open_id = account.getId();
                     response.data.combo_id = "157795300";
-                    response.data.combo_token = account.generateLoginToken();
+                    // Stock Grasscutter re-issues the stored token here. Regenerating it on every
+                    // exchange raced any client that cached the token between the exchange and the
+                    // gateway's token check (and every client whose gateway request is built from
+                    // an earlier response): each cycle made the stored value change under them and
+                    // the check failed forever. Keep the token stable; only mint one when absent.
+                    var comboToken = account.getToken();
+                    if (comboToken == null || comboToken.isBlank()) {
+                        comboToken = account.generateLoginToken();
+                    }
+                    response.data.combo_token = comboToken;
 
                     // Log the login.
                     loggerMessage =

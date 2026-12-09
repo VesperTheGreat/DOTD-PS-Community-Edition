@@ -131,8 +131,9 @@ public final class Grasscutter {
         // Initialize server.
         logger.info(translate("messages.status.starting"));
         logger.info(translate("messages.status.game_version", GameConstants.VERSION));
-        logger.info(translate("messages.status.version", GameConstants.VERSION, "Asta"));
+        logger.info(translate("messages.status.version", GameConstants.VERSION, "Diamonds Of The Dark"));
         logger.info("Commit: {} | Built: {}", BuildConfig.GIT_HASH, BuildConfig.BUILD_DATETIME);
+        logger.info("[rates] {}", emu.grasscutter.game.inventory.RewardRates.describe());
 
         // Initialize database.
         DatabaseManager.initialize();
@@ -381,6 +382,11 @@ public final class Grasscutter {
     }
 
     public static void startConsole() {
+        try {
+            emu.grasscutter.game.coop.CoopWorld.boot();
+        } catch (Throwable error) {
+            logger.warn("[coopworld] boot failed: {}", error.toString());
+        }
         // Console should not start in dispatch only mode.
         if (Grasscutter.getRunMode() == ServerRunMode.DISPATCH_ONLY && Grasscutter.noConsole) {
             logger.info(translate("messages.dispatch.no_commands_error"));
