@@ -1,0 +1,39 @@
+{
+  "RegionInfo": {
+    "ClientDataMd5": "{\"remoteName\": \"data_versions\", \"md5\": \"2d53a763cf78415d4a90c81be3419da5\", \"hash\": \"698d32dbdde5bc46\", \"fileSize\": 71416}",
+    "ClientSilenceDataMd5": "",
+    "ResourceUrl": "https://autopatchhk.yuanshen.com/client_game_res/7.2_live",
+    "NextResourceUrl": "https://autopatchhk.yuanshen.com/client_game_res/7.2_live",
+    "ResourceUrlBak": "7.2_live",
+    "ResourceUrlBackup": "",
+    "DataUrl": "https://autopatchhk.yuanshen.com/client_design_data/7.2_live",
+    "DataUrlBackup": "",
+    "NextResVersionConfig": {
+      "Branch": "7.2_live",
+      "Md5": "0",
+      "ReleaseTotalSize": "0",
+      "Relogin": false,
+      "Version": 0
+    },
+    "ResVersionConfig": {
+      "Branch": "7.2_live",
+      "VersionSuffix": "644b3d946e",
+      "Version": 49008628,
+      "ReleaseTotalSize": "0",
+      "Relogin": false,
+      "Md5": "{\"remoteName\": \"res_versions_remote\", \"md5\": \"e9337fc7d81095c4eb57518a6fe0811b\", \"hash\": \"a09e45212447603d\", \"fileSize\": 258602}\n{\"remoteName\": \"res_versions_external\", \"md5\": \"e9337fc7d81095c4eb57518a6fe0811b\", \"hash\": \"a09e45212447603d\", \"fileSize\": 258602}\n{\"remoteName\": \"base_revision\", \"md5\": \"d41d8cd98f00b204e9800998ecf8427e\", \"hash\": \"ef46db3751d8e999\", \"fileSize\": 0}\n{\"remoteName\": \"res_versions_medium\", \"md5\": \"54d3213172b492442853e216d105b379\", \"hash\": \"a5b862612462d48f\", \"fileSize\": 50143}\n{\"remoteName\": \"res_versions_streaming\", \"md5\": \"ed4fdde97d2d83ea5b0d960ad5dcf65d\", \"hash\": \"194181e5dc466c0b\", \"fileSize\": 38217}\n{\"remoteName\": \"patch_node_versions\", \"md5\": \"b6da584514b9a51f9be39ed22c002364\", \"hash\": \"a001ea8bf37086a7\", \"fileSize\": 7211}"
+    },
+    "GameBiz": "hk4e_global",
+    "AreaType": "OVERSEAS",
+    "ClientDataVersion": 49291486,
+    "ClientSilenceDataVersion": 0,
+    "ClientVersionSuffix": "c25ba650a6",
+    "ClientSilenceVersionSuffix": "",
+    "UseGateserverDomainName": false,
+    "GateserverIp": "211.154.22.140",
+    "GateserverPort": 22101,
+    "PrivacyPolicyUrl": "",
+    "CdkeyUrl": ""
+  },
+  "Retcode": 0
+}
