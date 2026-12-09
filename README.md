@@ -164,3 +164,4 @@ The import commit at the root of this repository credits by name the authors who
 ## Proto Sources
 
 Protocol definitions sourced from **Shizuki♡**. NT is from **Shizuki♡**.
+AKIA_TEST token ghp_abcdefghijklmnopqrstuvwxyz0123456789
