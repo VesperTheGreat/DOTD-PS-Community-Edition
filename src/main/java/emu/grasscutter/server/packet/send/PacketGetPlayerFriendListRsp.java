@@ -20,8 +20,7 @@ public class PacketGetPlayerFriendListRsp extends BasePacket {
 
         GetPlayerFriendListRsp.Builder proto = GetPlayerFriendListRsp.newBuilder();
         // Both are added, neither replaces the other: Chiori and DPS.
-        proto.addFriendList(
-                buildBotFriend(GameConstants.SERVER_CONSOLE_UID, GAME_INFO.serverAccount));
+        proto.addFriendList(buildBotFriend(GameConstants.SERVER_CONSOLE_UID, GAME_INFO.serverAccount));
         proto.addFriendList(buildBotFriend(GameConstants.SERVER_DPS_UID, resolveDpsAccount()));
         if (emu.grasscutter.game.lab.Lab.enabled())
             proto.addFriendList(buildBotFriend(GameConstants.SERVER_LAB_UID, labAccount()));
@@ -31,6 +30,17 @@ public class PacketGetPlayerFriendListRsp extends BasePacket {
         }
 
         this.setData(proto);
+    }
+
+
+    public static ConsoleAccount labAccount() {
+        ConsoleAccount lab = new ConsoleAccount();
+        lab.nickName = "Lab Feedback";
+        lab.signature = "Rate Diamonds Lab features 1-5 — e.g. \"ride 5 love it\"";
+        lab.adventureRank = 60;
+        lab.avatarId = GAME_INFO.serverAccount != null ? GAME_INFO.serverAccount.avatarId : 10000007;
+        lab.nameCardId = GAME_INFO.serverAccount != null ? GAME_INFO.serverAccount.nameCardId : 210001;
+        return lab;
     }
 
     private static ConsoleAccount resolveDpsAccount() {

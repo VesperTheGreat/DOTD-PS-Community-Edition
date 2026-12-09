@@ -9,9 +9,7 @@ public class PacketStartCoopPointRsp extends BasePacket {
         super(PacketOpcodes.StartCoopPointRsp);
 
         StartCoopPointRspOuterClass.StartCoopPointRsp proto =
-                StartCoopPointRspOuterClass.StartCoopPointRsp.newBuilder()
-                        .setCoopPoint(coopPoint)
-                        .build();
+                StartCoopPointRspOuterClass.StartCoopPointRsp.newBuilder().setCoopPoint(coopPoint).build();
 
         this.setData(proto);
     }

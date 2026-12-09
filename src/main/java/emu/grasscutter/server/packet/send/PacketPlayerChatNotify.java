@@ -40,8 +40,7 @@ public class PacketPlayerChatNotify extends BasePacket {
         this.setData(proto);
     }
 
-    public PacketPlayerChatNotify(
-            Player sender, int channelId, SystemHintOuterClass.SystemHint systemHint) {
+    public PacketPlayerChatNotify(Player sender, int channelId, SystemHintOuterClass.SystemHint systemHint) {
         super(PacketOpcodes.PlayerChatNotify);
 
         ChatInfo info =
@@ -50,7 +49,8 @@ public class PacketPlayerChatNotify extends BasePacket {
                         .setUid(sender.getUid())
                         // 7.0 nests SystemHint inside ChatInfo, and it kept only `type`.
                         .setSystemHint(
-                                ChatInfo.SystemHint.newBuilder().setType(systemHint.getType()))
+                                ChatInfo.SystemHint.newBuilder()
+                                        .setType(systemHint.getType()))
                         .build();
 
         PlayerChatNotify proto =

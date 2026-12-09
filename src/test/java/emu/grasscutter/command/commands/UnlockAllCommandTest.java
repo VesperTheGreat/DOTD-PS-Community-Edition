@@ -3,14 +3,13 @@ package emu.grasscutter.command.commands;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.google.gson.Gson;
+
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.binout.ScenePointEntry;
 import emu.grasscutter.data.common.PointData;
 import emu.grasscutter.data.excels.world.WorldAreaData;
 import emu.grasscutter.game.player.Player;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Set;
+
 import org.junit.jupiter.api.Test;
 
 import picocli.CommandLine;
@@ -105,8 +104,11 @@ public final class UnlockAllCommandTest {
     void preservesMapAndForceSyntax() {
         var command = new UnlockAllCommand().createCommandLine(null, null);
         assertDoesNotThrow(() -> command.parseArgs("map"));
-        assertDoesNotThrow(() ->
-                new UnlockAllCommand().createCommandLine(null, null).parseArgs("map", "--force"));
+        assertDoesNotThrow(
+                () ->
+                        new UnlockAllCommand()
+                                .createCommandLine(null, null)
+                                .parseArgs("map", "--force"));
         assertThrows(
                 CommandLine.ParameterException.class,
                 () ->

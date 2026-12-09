@@ -12,8 +12,8 @@ import java.util.stream.Stream;
 /**
  * Regenerates the checked-in protocol Java from the split 7.2 sources.
  *
- * <p>Usage: {@code ProtocolJavaGenerator <protoc> <proto-dir> <java-out>}. Every {@code .proto} in
- * the proto directory is compiled with protoc, in batches so the command line stays short on
+ * <p>Usage: {@code ProtocolJavaGenerator <protoc> <proto-dir> <java-out>}. Every {@code .proto}
+ * in the proto directory is compiled with protoc, in batches so the command line stays short on
  * Windows, into a fresh copy of the output directory.
  */
 public final class ProtocolJavaGenerator {
@@ -38,11 +38,10 @@ public final class ProtocolJavaGenerator {
 
         List<String> protoFiles;
         try (Stream<Path> files = Files.list(protoDir)) {
-            protoFiles =
-                    files.map(path -> path.getFileName().toString())
-                            .filter(name -> name.endsWith(".proto"))
-                            .sorted()
-                            .toList();
+            protoFiles = files.map(path -> path.getFileName().toString())
+                    .filter(name -> name.endsWith(".proto"))
+                    .sorted()
+                    .toList();
         }
         if (protoFiles.isEmpty()) {
             throw new IllegalStateException("no .proto files in " + protoDir);
@@ -55,13 +54,10 @@ public final class ProtocolJavaGenerator {
             command.add(protoc.toString());
             command.add("--proto_path=" + protoDir);
             command.add("--java_out=" + javaOut);
-            command.addAll(
-                    protoFiles.subList(
-                            offset,
-                            Math.min(offset + FILES_PER_PROTOC_INVOCATION, protoFiles.size())));
+            command.addAll(protoFiles.subList(
+                    offset, Math.min(offset + FILES_PER_PROTOC_INVOCATION, protoFiles.size())));
             var process = new ProcessBuilder(command).redirectErrorStream(true).start();
-            var output =
-                    new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+            var output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
             if (process.waitFor() != 0) {
                 throw new IllegalStateException("protoc failed:\n" + output);
             }
@@ -73,10 +69,7 @@ public final class ProtocolJavaGenerator {
         }
         if (javaFiles != protoFiles.size()) {
             throw new IllegalStateException(
-                    "protoc generated "
-                            + javaFiles
-                            + " Java files from "
-                            + protoFiles.size()
+                    "protoc generated " + javaFiles + " Java files from " + protoFiles.size()
                             + " .proto files");
         }
         System.out.println("Generated " + javaFiles + " protocol Java files into " + javaOut);

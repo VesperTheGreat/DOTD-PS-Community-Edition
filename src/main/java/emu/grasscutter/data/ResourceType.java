@@ -35,9 +35,7 @@ public @interface ResourceType {
         }
 
         public static List<LoadPriority> getInOrder() {
-            return Stream.of(LoadPriority.values())
-                    .sorted((x, y) -> y.value() - x.value())
-                    .toList();
+            return Stream.of(LoadPriority.values()).sorted((x, y) -> y.value() - x.value()).toList();
         }
 
         public int value() {

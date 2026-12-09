@@ -10,8 +10,7 @@ public class HandlerUpdatePlayerShowAvatarListReq extends PacketHandler {
     @Override
     public void handle(GameSession session, byte[] header, byte[] payload) throws Exception {
         UpdatePlayerShowAvatarListReqOuterClass.UpdatePlayerShowAvatarListReq req =
-                UpdatePlayerShowAvatarListReqOuterClass.UpdatePlayerShowAvatarListReq.parseFrom(
-                        payload);
+                UpdatePlayerShowAvatarListReqOuterClass.UpdatePlayerShowAvatarListReq.parseFrom(payload);
 
         session.getPlayer().setShowAvatars(req.getIsShowAvatar());
         session.getPlayer().setShowConstellationNum(req.getIsShowConstellationNum());

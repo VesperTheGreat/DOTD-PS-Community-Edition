@@ -34,14 +34,12 @@ public interface StartupArguments {
                                     },
                                     "-game",
                                     parameter -> {
-                                        Grasscutter.setRunModeOverride(
-                                                Grasscutter.ServerRunMode.GAME_ONLY);
+                                        Grasscutter.setRunModeOverride(Grasscutter.ServerRunMode.GAME_ONLY);
                                         return false;
                                     },
                                     "-dispatch",
                                     parameter -> {
-                                        Grasscutter.setRunModeOverride(
-                                                Grasscutter.ServerRunMode.DISPATCH_ONLY);
+                                        Grasscutter.setRunModeOverride(Grasscutter.ServerRunMode.DISPATCH_ONLY);
                                         return false;
                                     },
                                     "-noconsole",
@@ -104,8 +102,7 @@ public interface StartupArguments {
      * @return True to exit early.
      */
     private static boolean printVersion(String parameter) {
-        System.out.println(
-                "Grasscutter version: " + BuildConfig.VERSION + "-" + BuildConfig.GIT_HASH);
+        System.out.println("Grasscutter version: " + BuildConfig.VERSION + "-" + BuildConfig.GIT_HASH);
         return true;
     }
 
@@ -120,7 +117,6 @@ public interface StartupArguments {
             // Override default debug configs
             GAME_INFO.isShowLoopPackets = DEBUG_MODE_INFO.isShowLoopPackets;
             GAME_INFO.isShowPacketPayload = DEBUG_MODE_INFO.isShowPacketPayload;
-            GAME_INFO.isShowPacketRawFields = DEBUG_MODE_INFO.isShowPacketRawFields;
             GAME_INFO.logPackets = DEBUG_MODE_INFO.logPackets;
             DISPATCH_INFO.logRequests = DEBUG_MODE_INFO.logRequests;
 

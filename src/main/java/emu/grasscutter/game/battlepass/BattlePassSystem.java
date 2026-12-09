@@ -13,8 +13,7 @@ import java.util.*;
 public class BattlePassSystem extends BaseGameSystem {
     private final Map<WatcherTriggerType, List<BattlePassMissionData>> cachedTriggers;
 
-    // BP Mission manager for the server, contains cached triggers so we dont have to load it for
-    // each
+    // BP Mission manager for the server, contains cached triggers so we dont have to load it for each
     // player
     public BattlePassSystem(GameServer server) {
         super(server);
@@ -22,10 +21,9 @@ public class BattlePassSystem extends BaseGameSystem {
         this.cachedTriggers = new HashMap<>();
 
         for (BattlePassMissionData missionData : GameData.getBattlePassMissionDataMap().values()) {
-            var trigger = missionData.getTriggerType();
-            if (missionData.isValidRefreshType() && trigger != WatcherTriggerType.TRIGGER_NONE) {
+            if (missionData.isValidRefreshType()) {
                 List<BattlePassMissionData> triggerList =
-                        getTriggers().computeIfAbsent(trigger, e -> new ArrayList<>());
+                        getTriggers().computeIfAbsent(missionData.getTriggerType(), e -> new ArrayList<>());
                 triggerList.add(missionData);
             }
         }
@@ -51,9 +49,10 @@ public class BattlePassSystem extends BaseGameSystem {
 
         for (BattlePassMissionData data : triggerList) {
             // Skip params check if param == 0
-            if (param != 0
-                    && (data.getMainParams() == null || !data.getMainParams().contains(param))) {
-                continue;
+            if (param != 0) {
+                if (!data.getMainParams().contains(param)) {
+                    continue;
+                }
             }
 
             // Get mission from player, if it doesnt exist, then we make one
@@ -78,8 +77,7 @@ public class BattlePassSystem extends BaseGameSystem {
             try {
                 player.sendPacket(new PacketBeyondBattlePassMissionUpdateNotify(mission));
             } catch (Throwable ignored) {
-                // Beyond battle-pass data is a compatibility extension; the normal BP packet is
-                // authoritative.
+                // Beyond battle-pass data is a compatibility extension; the normal BP packet is authoritative.
             }
         }
     }

@@ -1,6 +1,5 @@
 package emu.grasscutter.game.props.ItemUseAction;
 
-import emu.grasscutter.data.GameData;
 import emu.grasscutter.game.props.ItemUseOp;
 
 public class ItemUseUnlockCookRecipe extends ItemUseInt {
@@ -15,9 +14,7 @@ public class ItemUseUnlockCookRecipe extends ItemUseInt {
 
     @Override
     public boolean useItem(UseItemParams params) {
-        return params.count == 1
-                && GameData.getCookRecipeDataMap().containsKey(this.i)
-                && !params.player.getCookingManager().isRecipeUnlocked(this.i);
+        return true;
     }
 
     @Override

@@ -47,10 +47,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class OfferingHelper {
     /** Sacred Sakura OfferingGadget. */
     public static final int GADGET_SACRED_SAKURA = 70290094;
-
     /** Sacred Sakura offeringId (OPEN_STATE_ORAIONOKAMI). */
     public static final int OFFERING_ORAIONOKAMI = 2;
-
     /** OPEN_STATE_ORAIONOKAMI */
     public static final int OPEN_STATE_ORAIONOKAMI = 2000;
 
@@ -82,8 +80,7 @@ public final class OfferingHelper {
             new ConcurrentHashMap<>();
 
     /** Claimed level rewards: uid to offeringId to levels. */
-    private static final ConcurrentHashMap<
-                    Integer, ConcurrentHashMap<Integer, java.util.Set<Integer>>>
+    private static final ConcurrentHashMap<Integer, ConcurrentHashMap<Integer, java.util.Set<Integer>>>
             TAKEN = new ConcurrentHashMap<>();
 
     /** questGlobalVariables key: 910000 + offeringId. */
@@ -175,8 +172,7 @@ public final class OfferingHelper {
     private static java.util.Set<Integer> getTakenSet(Player player, int offeringId) {
         ensureProgressLoaded(player);
         return TAKEN.computeIfAbsent(player.getUid(), u -> new ConcurrentHashMap<>())
-                .computeIfAbsent(
-                        offeringId, o -> java.util.concurrent.ConcurrentHashMap.newKeySet());
+                .computeIfAbsent(offeringId, o -> java.util.concurrent.ConcurrentHashMap.newKeySet());
     }
 
     private static void markTaken(Player player, int offeringId, int level) {
@@ -192,8 +188,7 @@ public final class OfferingHelper {
         TAKEN.computeIfAbsent(player.getUid(), u -> loadPlayerTaken(player));
     }
 
-    private static synchronized ConcurrentHashMap<Integer, Integer> loadPlayerLevels(
-            Player player) {
+    private static synchronized ConcurrentHashMap<Integer, Integer> loadPlayerLevels(Player player) {
         ConcurrentHashMap<Integer, Integer> map = new ConcurrentHashMap<>();
         try {
             var offeringIds = new java.util.HashSet<>(GADGET_TO_OFFERING.values());
@@ -236,8 +231,7 @@ public final class OfferingHelper {
         return map;
     }
 
-    private static synchronized ConcurrentHashMap<Integer, java.util.Set<Integer>> loadPlayerTaken(
-            Player player) {
+    private static synchronized ConcurrentHashMap<Integer, java.util.Set<Integer>> loadPlayerTaken(Player player) {
         ConcurrentHashMap<Integer, java.util.Set<Integer>> map = new ConcurrentHashMap<>();
         try {
             ensureLevelsFile();
@@ -299,8 +293,7 @@ public final class OfferingHelper {
             }
             root.add(String.valueOf(uid), o);
             java.nio.file.Files.writeString(
-                    LEVELS_FILE,
-                    new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(root));
+                    LEVELS_FILE, new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(root));
         } catch (Throwable t) {
             Grasscutter.getLogger().warn("OfferingHelper save json failed: {}", t.toString());
         }
@@ -511,10 +504,12 @@ public final class OfferingHelper {
                         if (!result.allAccepted()) {
                             int error =
                                     result.entries().stream()
-                                                    .anyMatch(entry ->
-                                                            entry.status()
-                                                                    == InventoryAddResult.Status
-                                                                            .AUTHORIZATION_FAILED)
+                                                    .anyMatch(
+                                                            entry ->
+                                                                    entry.status()
+                                                                            == InventoryAddResult
+                                                                                    .Status
+                                                                                    .AUTHORIZATION_FAILED)
                                             ? Retcode.RET_ITEM_COUNT_NOT_ENOUGH_VALUE
                                             : Retcode.RET_ITEM_EXCEED_LIMIT_VALUE;
                             sendOfferingRsp(player, offeringId, error, null, requestHeader);
@@ -735,17 +730,19 @@ public final class OfferingHelper {
         if (player == null || !levelsLoaded) return levels;
         LEVEL_ROWS.entrySet().stream()
                 .sorted(Map.Entry.comparingByKey())
-                .forEach(entry -> {
-                    var row = entry.getValue();
-                    for (var action : row.actions) {
-                        if (action.type != OfferingActionType.SET_GADGET_CHAIN_LEVEL) continue;
-                        var config = gadgetChains.get(action.first);
-                        if (config == null || action.second > config.maximum) continue;
-                        levels.putIfAbsent(action.first, config.initial);
-                        if (row.level <= getLevel(player, row.offeringId))
-                            levels.put(action.first, action.second);
-                    }
-                });
+                .forEach(
+                        entry -> {
+                            var row = entry.getValue();
+                            for (var action : row.actions) {
+                                if (action.type != OfferingActionType.SET_GADGET_CHAIN_LEVEL)
+                                    continue;
+                                var config = gadgetChains.get(action.first);
+                                if (config == null || action.second > config.maximum) continue;
+                                levels.putIfAbsent(action.first, config.initial);
+                                if (row.level <= getLevel(player, row.offeringId))
+                                    levels.put(action.first, action.second);
+                            }
+                        });
         return levels;
     }
 
@@ -888,12 +885,9 @@ public final class OfferingHelper {
             byte[] requestHeader) {
         try {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
-            ProtoWire.writeUint32(
-                    out, TakeOfferingLevelRewardRsp.OFFERING_ID_FIELD_NUMBER, offeringId);
-            ProtoWire.writeUint32(
-                    out, TakeOfferingLevelRewardRsp.TAKE_LEVEL_FIELD_NUMBER, takeLevel);
-            ProtoWire.writeUint32Force(
-                    out, TakeOfferingLevelRewardRsp.RETCODE_FIELD_NUMBER, retcode);
+            ProtoWire.writeUint32(out, TakeOfferingLevelRewardRsp.OFFERING_ID_FIELD_NUMBER, offeringId);
+            ProtoWire.writeUint32(out, TakeOfferingLevelRewardRsp.TAKE_LEVEL_FIELD_NUMBER, takeLevel);
+            ProtoWire.writeUint32Force(out, TakeOfferingLevelRewardRsp.RETCODE_FIELD_NUMBER, retcode);
             if (items != null) {
                 for (var it : items) {
                     if (it == null || it.getId() <= 0 || it.getCount() <= 0) {
@@ -905,11 +899,7 @@ public final class OfferingHelper {
                             wireItemParam(it.getId(), it.getCount()));
                 }
             }
-            sendRaw(
-                    player,
-                    PacketOpcodes.TakeOfferingLevelRewardRsp,
-                    out.toByteArray(),
-                    requestHeader);
+            sendRaw(player, PacketOpcodes.TakeOfferingLevelRewardRsp, out.toByteArray(), requestHeader);
         } catch (Throwable t) {
             Grasscutter.getLogger().warn("OfferingHelper sendTakeRewardRsp: {}", t.toString());
         }
@@ -1022,7 +1012,7 @@ public final class OfferingHelper {
             Grasscutter.getLogger()
                     .debug(
                             "OfferingHelper Rsp uid={} offeringId={} level={} ret={} items={}"
-                                    + " op={}",
+                                + " op={}",
                             player.getUid(),
                             offeringId,
                             getLevel(player, offeringId),

@@ -13,8 +13,7 @@ public final class ServerLogEventAppender<E> extends AppenderBase<E> {
     protected void append(E event) {
         byte[] byteArray = this.encoder.encode(event);
         ServerLogEvent sle =
-                new ServerLogEvent(
-                        (ILoggingEvent) event, new String(byteArray, StandardCharsets.UTF_8));
+                new ServerLogEvent((ILoggingEvent) event, new String(byteArray, StandardCharsets.UTF_8));
         sle.call();
     }
 

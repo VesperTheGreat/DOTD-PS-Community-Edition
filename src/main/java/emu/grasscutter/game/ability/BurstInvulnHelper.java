@@ -3,6 +3,7 @@
  */
 package emu.grasscutter.game.ability;
 
+import emu.grasscutter.game.ability.AbilityManager;
 import emu.grasscutter.game.player.Player;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -15,7 +16,8 @@ public final class BurstInvulnHelper {
     private static final Method GET_PLAYER;
     private static final Field PLAYER_FIELD;
 
-    private BurstInvulnHelper() {}
+    private BurstInvulnHelper() {
+    }
 
     public static void clearPlayerState(int uid) {
         UNTIL_MS.remove(uid);
@@ -27,22 +29,21 @@ public final class BurstInvulnHelper {
             return null;
         }
         try {
-            if (GET_PLAYER != null
-                    && (object = GET_PLAYER.invoke(abilityManager, new Object[0]))
-                            instanceof Player) {
-                Player player = (Player) object;
+            if (GET_PLAYER != null && (object = GET_PLAYER.invoke(abilityManager, new Object[0])) instanceof Player) {
+                Player player = (Player)object;
                 return player;
             }
-        } catch (Throwable throwable) {
+        }
+        catch (Throwable throwable) {
             // empty catch block
         }
         try {
-            if (PLAYER_FIELD != null
-                    && (object = PLAYER_FIELD.get(abilityManager)) instanceof Player) {
-                Player player = (Player) object;
+            if (PLAYER_FIELD != null && (object = PLAYER_FIELD.get(abilityManager)) instanceof Player) {
+                Player player = (Player)object;
                 return player;
             }
-        } catch (Throwable throwable) {
+        }
+        catch (Throwable throwable) {
             // empty catch block
         }
         return null;
@@ -62,7 +63,8 @@ public final class BurstInvulnHelper {
             if (INVULN_FIELD != null) {
                 INVULN_FIELD.setBoolean(abilityManager, true);
             }
-        } catch (Throwable throwable) {
+        }
+        catch (Throwable throwable) {
             // empty catch block
         }
     }
@@ -88,10 +90,11 @@ public final class BurstInvulnHelper {
             if (INVULN_FIELD != null) {
                 try {
                     INVULN_FIELD.setBoolean(abilityManager, false);
-                } catch (Throwable throwable) {
                 }
+                catch (Throwable throwable) {}
             }
-        } catch (Throwable throwable) {
+        }
+        catch (Throwable throwable) {
             // empty catch block
         }
         return false;
@@ -109,7 +112,8 @@ public final class BurstInvulnHelper {
             if (INVULN_FIELD != null) {
                 INVULN_FIELD.setBoolean(abilityManager, false);
             }
-        } catch (Throwable throwable) {
+        }
+        catch (Throwable throwable) {
             // empty catch block
         }
     }
@@ -120,17 +124,20 @@ public final class BurstInvulnHelper {
         try {
             field = AbilityManager.class.getDeclaredField("abilityInvulnerable");
             field.setAccessible(true);
-        } catch (Throwable throwable) {
+        }
+        catch (Throwable throwable) {
             // empty catch block
         }
         try {
             method = AbilityManager.class.getDeclaredMethod("getPlayer", new Class[0]);
             method.setAccessible(true);
-        } catch (Throwable throwable) {
+        }
+        catch (Throwable throwable) {
             try {
                 Field field2 = AbilityManager.class.getDeclaredField("player");
                 field2.setAccessible(true);
-            } catch (Throwable throwable2) {
+            }
+            catch (Throwable throwable2) {
                 // empty catch block
             }
         }
@@ -140,7 +147,8 @@ public final class BurstInvulnHelper {
         try {
             field = AbilityManager.class.getDeclaredField("player");
             field.setAccessible(true);
-        } catch (Throwable throwable) {
+        }
+        catch (Throwable throwable) {
             // empty catch block
         }
         PLAYER_FIELD = field;

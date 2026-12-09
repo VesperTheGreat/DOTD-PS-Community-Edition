@@ -12,10 +12,7 @@ import emu.grasscutter.data.excels.world.WorldAreaData;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.net.proto.GetSceneAreaRspOuterClass.GetSceneAreaRsp;
 import emu.grasscutter.net.proto.GetScenePointRspOuterClass.GetScenePointRsp;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,18 +26,13 @@ import java.util.Set;
 final class PacketGetSceneAreaRspTest {
     private boolean previousFogEnabled;
     private Map<Integer, WorldAreaData> previousAreas;
-    private Map<Integer, List<Integer>> previousScenePoints;
 
     @BeforeEach
     void enableFog() {
         previousFogEnabled = GAME_OPTIONS.mapFogEnabled;
         GAME_OPTIONS.mapFogEnabled = true;
         previousAreas = new HashMap<>(GameData.getWorldAreaDataMap());
-        previousScenePoints = new HashMap<>(GameData.getScenePointsPerScene());
         GameData.getWorldAreaDataMap().clear();
-        // Fog-off lists configured areas, which also include areas discovered through scene
-        // points. Isolate that table so a loaded resource pack does not add every real area.
-        GameData.getScenePointsPerScene().clear();
         for (var json :
                 new String[] {
                     "{\"sceneID\":3,\"areaID1\":1,\"areaID2\":3}",
@@ -56,8 +48,6 @@ final class PacketGetSceneAreaRspTest {
         GAME_OPTIONS.mapFogEnabled = previousFogEnabled;
         GameData.getWorldAreaDataMap().clear();
         GameData.getWorldAreaDataMap().putAll(previousAreas);
-        GameData.getScenePointsPerScene().clear();
-        GameData.getScenePointsPerScene().putAll(previousScenePoints);
     }
 
     @Test

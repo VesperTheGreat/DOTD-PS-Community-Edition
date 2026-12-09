@@ -151,12 +151,7 @@ final class GadgetChestBossClaimTest {
     @Test
     void playersFarFromTheFlowerDoNotQualify() {
         var far = new TestPlayer(TestPlayers.server(), 300);
-        far.getPosition()
-                .set(
-                        new Position(
-                                a.getPosition().getX() + 500,
-                                a.getPosition().getY(),
-                                a.getPosition().getZ()));
+        far.getPosition().set(new Position(a.getPosition().getX() + 500, a.getPosition().getY(), a.getPosition().getZ()));
         scene.getPlayers().add(far);
         var other = new EntityGadget(scene, FLOWER_ID, new Position(a.getPosition()));
         other.setMetaGadget(flower.getMetaGadget());
@@ -258,9 +253,7 @@ final class GadgetChestBossClaimTest {
     private void claim(Player player) {
         chest.onInteract(
                 player,
-                GadgetInteractReq.newBuilder()
-                        .setOpType(InterOpType.InterOpType_INTER_OP_FINISH)
-                        .build());
+                GadgetInteractReq.newBuilder().setOpType(InterOpType.InterOpType_INTER_OP_FINISH).build());
     }
 
     private static final class TestChest extends GadgetChest {

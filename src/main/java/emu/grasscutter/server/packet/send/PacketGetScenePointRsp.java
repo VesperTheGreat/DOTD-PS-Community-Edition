@@ -69,18 +69,12 @@ public class PacketGetScenePointRsp extends BasePacket {
         p.addAllLockedPointList(
                 player.getForceLockedScenePoints(sceneId).stream().sorted().toList());
         synchronized (player) {
-            var visibility = new java.util.TreeMap<>(player.getScenePointVisibility(sceneId));
-            // Activation and visibility are separate client states, including model-hidden
-            // waypoints. Repair old snapshots without replacing quest hide/unhide flags.
-            for (int pointId : pointIds) {
-                if (ScenePointVisibility.shouldRevealOnUnlock(player, sceneId, pointId)) {
-                    visibility.putIfAbsent(pointId, true);
-                }
-            }
-            visibility.forEach((pointId, visible) -> {
-                if (visible) p.addUnhidePointList(pointId);
-                else p.addHidePointList(pointId);
-            });
+            new java.util.TreeMap<>(player.getScenePointVisibility(sceneId))
+                    .forEach(
+                            (pointId, visible) -> {
+                                if (visible) p.addUnhidePointList(pointId);
+                                else p.addHidePointList(pointId);
+                            });
         }
 
         // Scene-point and scene-area snapshots must agree about visible map regions.

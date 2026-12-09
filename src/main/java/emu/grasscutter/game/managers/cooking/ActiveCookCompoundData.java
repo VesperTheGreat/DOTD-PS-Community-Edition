@@ -41,8 +41,7 @@ public class ActiveCookCompoundData {
     }
 
     public void addCompound(int count, int currentTime) {
-        if (getOutputCount(currentTime) == totalCount)
-            startTime = currentTime - totalCount * costTime;
+        if (getOutputCount(currentTime) == totalCount) startTime = currentTime - totalCount * costTime;
         totalCount += count;
     }
 

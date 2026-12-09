@@ -41,10 +41,7 @@ public class GadgetObject extends GadgetContent {
         player.getInventory().addItem(item, ActionReason.Gather);
 
         var ScriptArgs =
-                new ScriptArgs(
-                        getGadget().getGroupId(),
-                        EventType.EVENT_GATHER,
-                        getGadget().getConfigId());
+                new ScriptArgs(getGadget().getGroupId(), EventType.EVENT_GATHER, getGadget().getConfigId());
         if (getGadget().getMetaGadget() != null) {
             ScriptArgs.setEventSource(getGadget().getMetaGadget().config_id);
         }
@@ -54,8 +51,7 @@ public class GadgetObject extends GadgetContent {
                 .getScene()
                 .broadcastPacket(
                         new PacketGadgetInteractRsp(
-                                getGadget(),
-                                InteractTypeOuterClass.InteractType.InteractType_INTERACT_GATHER));
+                                getGadget(), InteractTypeOuterClass.InteractType.InteractType_INTERACT_GATHER));
         return true;
     }
 

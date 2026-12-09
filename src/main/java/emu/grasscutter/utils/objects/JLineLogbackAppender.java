@@ -10,7 +10,6 @@ public final class JLineLogbackAppender extends ConsoleAppender<ILoggingEvent> {
     protected void append(ILoggingEvent eventObject) {
         if (!this.started) return;
 
-        Grasscutter.getConsole()
-                .printAbove(new String(encoder.encode(eventObject), StandardCharsets.UTF_8));
+        Grasscutter.getConsole().printAbove(new String(encoder.encode(eventObject), StandardCharsets.UTF_8));
     }
 }

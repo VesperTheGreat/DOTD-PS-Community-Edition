@@ -1,5 +1,6 @@
 package emu.grasscutter.data.excels.scene;
 
+import com.google.gson.annotations.SerializedName;
 import emu.grasscutter.data.*;
 import java.util.List;
 import lombok.Getter;

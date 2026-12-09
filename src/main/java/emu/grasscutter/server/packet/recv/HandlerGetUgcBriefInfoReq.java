@@ -25,7 +25,6 @@ public class HandlerGetUgcBriefInfoReq extends PacketHandler {
             }
         }
 
-        session.send(
-                new PacketGetUgcBriefInfoRsp(Retcode.RET_UGC_BRIEF_NOT_FOUND, req.getUgcType()));
+        session.send(new PacketGetUgcBriefInfoRsp(Retcode.RET_UGC_BRIEF_NOT_FOUND, req.getUgcType()));
     }
 }

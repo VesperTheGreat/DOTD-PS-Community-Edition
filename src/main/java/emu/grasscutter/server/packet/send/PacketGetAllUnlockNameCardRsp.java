@@ -13,10 +13,7 @@ public class PacketGetAllUnlockNameCardRsp extends BasePacket {
         java.util.List<Integer> sorted = new java.util.ArrayList<>(player.getNameCardList());
         java.util.Collections.sort(sorted);
         GetAllUnlockNameCardRsp proto =
-                GetAllUnlockNameCardRsp.newBuilder()
-                        .addAllNameCardList(sorted)
-                        .setRetcode(0)
-                        .build();
+                GetAllUnlockNameCardRsp.newBuilder().addAllNameCardList(sorted).setRetcode(0).build();
 
         this.setData(proto);
     }

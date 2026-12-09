@@ -17,11 +17,9 @@ public final class RestoreLegacyRoutesTest {
         var handler = new RestoreCommand();
         assertDoesNotThrow(() -> handler.createCommandLine(null, null).parseArgs("hp"));
         assertDoesNotThrow(() -> handler.createCommandLine(null, null).parseArgs("hp", "--all"));
-        assertThrows(
-                CommandLine.ParameterException.class,
+        assertThrows(CommandLine.ParameterException.class,
                 () -> handler.createCommandLine(null, null).parseArgs("hp", "all"));
-        assertThrows(
-                CommandLine.ParameterException.class,
+        assertThrows(CommandLine.ParameterException.class,
                 () -> handler.createCommandLine(null, null).parseArgs("hp", "--all", "--bad"));
     }
 
@@ -31,11 +29,9 @@ public final class RestoreLegacyRoutesTest {
         for (String[] args : new String[][] {{"energy"}, {"all"}}) {
             assertDoesNotThrow(() -> handler.createCommandLine(null, null).parseArgs(args));
         }
-        assertThrows(
-                CommandLine.ParameterException.class,
+        assertThrows(CommandLine.ParameterException.class,
                 () -> handler.createCommandLine(null, null).parseArgs("energy", "--all"));
-        assertThrows(
-                CommandLine.ParameterException.class,
+        assertThrows(CommandLine.ParameterException.class,
                 () -> handler.createCommandLine(null, null).parseArgs("all", "--all"));
     }
 }

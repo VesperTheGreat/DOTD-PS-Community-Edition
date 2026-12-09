@@ -6,8 +6,6 @@ import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.excels.RewardData;
 import emu.grasscutter.game.activity.*;
 import emu.grasscutter.game.dungeons.DungeonTrialTeam;
-import emu.grasscutter.game.inventory.GameItem;
-import emu.grasscutter.game.inventory.InventoryGrantBuilder;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.*;
 import emu.grasscutter.net.proto.ActivityInfoOuterClass.ActivityInfo;
@@ -51,8 +49,7 @@ public class TrialAvatarActivityHandler extends ActivityHandler {
 
         watcher.setActivityHandler(this);
         getWatchersMap()
-                .computeIfAbsent(
-                        WatcherTriggerType.TRIGGER_FINISH_CHALLENGE, k -> new ArrayList<>());
+                .computeIfAbsent(WatcherTriggerType.TRIGGER_FINISH_CHALLENGE, k -> new ArrayList<>());
         getWatchersMap().get(WatcherTriggerType.TRIGGER_FINISH_CHALLENGE).add(watcher);
     }
 
@@ -76,15 +73,14 @@ public class TrialAvatarActivityHandler extends ActivityHandler {
     }
 
     public boolean enterTrialDungeon(Player player, int trialAvatarIndexId, int enterPointId) {
-        // TODO, not sure if this will cause problem in MP, since we are entering trial activity
-        // dungeon
+        // TODO, not sure if this will cause problem in MP, since we are entering trial activity dungeon
         player.sendPacket(
                 new PacketScenePlayerLocationNotify(player.getScene())); // official does send this
 
-        if (!player.getServer()
+        if (!player
+                .getServer()
                 .getDungeonSystem()
-                .enterDungeon(
-                        player, enterPointId, getTrialActivityDungeonId(trialAvatarIndexId), true))
+                .enterDungeon(player, enterPointId, getTrialActivityDungeonId(trialAvatarIndexId), true))
             return false;
 
         setSelectedTrialAvatarIndex(trialAvatarIndexId);
@@ -117,65 +113,45 @@ public class TrialAvatarActivityHandler extends ActivityHandler {
 
     public boolean getReward(Player player, int trialAvatarIndexId) {
         val playerActivityData =
-                player.getActivityManager()
-                        .getPlayerActivityDataByActivityType(
-                                ActivityType.NEW_ACTIVITY_TRIAL_AVATAR);
+                player
+                        .getActivityManager()
+                        .getPlayerActivityDataByActivityType(ActivityType.NEW_ACTIVITY_TRIAL_AVATAR);
 
         if (playerActivityData.isEmpty()) {
             return false;
         }
 
-        var activity = playerActivityData.get();
-        synchronized (activity) {
-            var trialData = getTrialAvatarPlayerData(activity);
-            var rewardInfo = trialData.getRewardInfo(trialAvatarIndexId);
-            if (rewardInfo == null
-                    || !rewardInfo.isPassedDungeon()
-                    || rewardInfo.isReceivedReward()) {
-                return false;
-            }
-            RewardData reward = GameData.getRewardDataMap().get(rewardInfo.getRewardId());
-            if (reward == null || reward.getRewardItemList() == null) return false;
+        TrialAvatarPlayerData trialAvatarPlayerData =
+                getTrialAvatarPlayerData(playerActivityData.get());
+        TrialAvatarPlayerData.RewardInfoItem rewardInfo =
+                trialAvatarPlayerData.getRewardInfo(trialAvatarIndexId);
+        if (rewardInfo == null) return false;
 
-            List<GameItem> items = new ArrayList<>();
-            try {
-                for (var item : reward.getRewardItemList()) {
-                    items.addAll(
-                            InventoryGrantBuilder.create(
-                                    GameData.getItemDataMap().get(item.getId()),
-                                    item.getCount(),
-                                    1));
-                }
-            } catch (IllegalArgumentException invalidReward) {
-                return false;
-            }
-            if (!player.getInventory()
-                    .addItems(items, ActionReason.TrialAvatarActivityFirstPassReward)
-                    .allAccepted()) {
-                return false;
-            }
+        RewardData rewardParam = GameData.getRewardDataMap().get(rewardInfo.getRewardId());
+        if (rewardParam == null) return false;
 
-            rewardInfo.setReceivedReward(true);
-            activity.setDetail(trialData);
-            activity.save();
-            return true;
-        }
+        player
+                .getInventory()
+                .addItemParamDatas(
+                        rewardParam.getRewardItemList(), ActionReason.TrialAvatarActivityFirstPassReward);
+        rewardInfo.setReceivedReward(true);
+        playerActivityData.get().setDetail(trialAvatarPlayerData);
+        playerActivityData.get().save();
+        return true;
     }
 
     public void setPassDungeon(PlayerActivityData playerActivityData) {
-        synchronized (playerActivityData) {
-            var trialData = getTrialAvatarPlayerData(playerActivityData);
-            var rewardInfo = trialData.getRewardInfo(getSelectedTrialAvatarIndex());
-            if (rewardInfo == null || rewardInfo.isPassedDungeon()) return;
-            rewardInfo.setPassedDungeon(true);
-            playerActivityData.setDetail(trialData);
-            playerActivityData.save();
-        }
+        TrialAvatarPlayerData trialAvatarPlayerData = getTrialAvatarPlayerData(playerActivityData);
+        TrialAvatarPlayerData.RewardInfoItem rewardInfo =
+                trialAvatarPlayerData.getRewardInfo(getSelectedTrialAvatarIndex());
+        if (rewardInfo == null) return;
+
+        rewardInfo.setPassedDungeon(true);
+        playerActivityData.setDetail(trialAvatarPlayerData);
+        playerActivityData.save();
         Player player = Grasscutter.getGameServer().getPlayerByUid(playerActivityData.getUid());
         player.sendPacket(
                 new PacketActivityInfoNotify(
-                        toProto(
-                                playerActivityData,
-                                player.getActivityManager().getConditionExecutor())));
+                        toProto(playerActivityData, player.getActivityManager().getConditionExecutor())));
     }
 }

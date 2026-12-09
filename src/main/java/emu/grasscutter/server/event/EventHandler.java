@@ -29,10 +29,7 @@ public final class EventHandler<T extends Event> {
      * @param priority The handler's priority.
      */
     public static <T extends Event> void newHandler(
-            Plugin plugin,
-            Class<T> eventClass,
-            EventConsumer<T> listener,
-            HandlerPriority priority) {
+            Plugin plugin, Class<T> eventClass, EventConsumer<T> listener, HandlerPriority priority) {
         new EventHandler<>(eventClass).listener(listener).priority(priority).register(plugin);
     }
 

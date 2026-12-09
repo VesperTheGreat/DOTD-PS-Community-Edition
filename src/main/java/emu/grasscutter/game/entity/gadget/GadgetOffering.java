@@ -29,8 +29,7 @@ public final class GadgetOffering extends GadgetContent {
 
     @Override
     public void onBuildProto(SceneGadgetInfo.Builder gadgetInfo) {
-        gadgetInfo.setOfferingInfo(
-                OfferingInfo.newBuilder().setOfferingId(this.offeringId).build());
+        gadgetInfo.setOfferingInfo(OfferingInfo.newBuilder().setOfferingId(this.offeringId).build());
         gadgetInfo.setIsEnableInteract(true);
     }
 }

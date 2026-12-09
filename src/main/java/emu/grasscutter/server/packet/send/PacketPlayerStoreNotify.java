@@ -39,8 +39,7 @@ public class PacketPlayerStoreNotify extends BasePacket {
                 .scheduleDelayedTask(
                         () -> {
                             try {
-                                if (player.getSession() != null
-                                        && player.getSession().isConnected()) {
+                                if (player.getSession() != null && player.getSession().isConnected()) {
                                     ArtifactTransmuterSystem.sendLoginNotifyOnce(player);
                                 } else {
                                     Grasscutter.getLogger()
@@ -50,10 +49,7 @@ public class PacketPlayerStoreNotify extends BasePacket {
                                 }
                             } catch (Throwable t) {
                                 Grasscutter.getLogger()
-                                        .warn(
-                                                "ArtifactTransmuter login Offer failed uid={}: {}",
-                                                player.getUid(),
-                                                t.toString());
+                                        .warn("ArtifactTransmuter login Offer failed uid={}: {}", player.getUid(), t.toString());
                             }
                         },
                         8);

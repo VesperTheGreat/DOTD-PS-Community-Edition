@@ -9,8 +9,7 @@ public class PacketUpdatePlayerShowNameCardListRsp extends BasePacket {
         super(PacketOpcodes.UpdatePlayerShowNameCardListRsp);
 
         var rsp =
-                UpdatePlayerShowNameCardListRspOuterClass.UpdatePlayerShowNameCardListRsp
-                        .newBuilder()
+                UpdatePlayerShowNameCardListRspOuterClass.UpdatePlayerShowNameCardListRsp.newBuilder()
                         .addAllShowNameCardIdList(cardIds)
                         .setRetcode(0)
                         .build();

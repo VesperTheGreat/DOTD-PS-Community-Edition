@@ -27,7 +27,6 @@ public final class GivingData extends GameResource {
     private int givingGroupCount;
 
     private boolean isRemoveItem;
-
     @SerializedName(value = "givingType", alternate = "giveType")
     private GiveType giveType;
 

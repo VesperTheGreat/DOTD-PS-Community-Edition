@@ -29,10 +29,11 @@ public enum TalkExec {
     static {
         Stream.of(TalkExec.values())
                 .filter(e -> e.name().startsWith("TALK_EXEC_"))
-                .forEach(entry -> {
-                    execMap.put(entry.getValue(), entry);
-                    execStringMap.put(entry.name(), entry);
-                });
+                .forEach(
+                        entry -> {
+                            execMap.put(entry.getValue(), entry);
+                            execStringMap.put(entry.name(), entry);
+                        });
     }
 
     /**

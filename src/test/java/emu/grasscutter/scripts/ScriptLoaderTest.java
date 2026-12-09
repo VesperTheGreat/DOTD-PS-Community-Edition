@@ -26,7 +26,9 @@ public final class ScriptLoaderTest {
     @Test
     @DisplayName("ordinary Lua lines are not parsed as requires")
     public void nonRequireLineIsIgnored() {
-        assertNull(ScriptLoader.extractRequiredScriptName("local value = \"CommonConfig\""));
+        assertNull(
+                ScriptLoader.extractRequiredScriptName(
+                        "local value = \"CommonConfig\""));
     }
 
     @Test

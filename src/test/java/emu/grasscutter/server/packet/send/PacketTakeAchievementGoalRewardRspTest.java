@@ -40,12 +40,10 @@ final class PacketTakeAchievementGoalRewardRspTest {
         assertTrue(items.isRepeated());
         assertEquals(ItemParam.getDescriptor(), items.getMessageType());
         assertEquals(1, items.getMessageType().findFieldByName("item_id").getNumber());
-        assertEquals(
-                FieldDescriptor.Type.UINT32,
+        assertEquals(FieldDescriptor.Type.UINT32,
                 items.getMessageType().findFieldByName("item_id").getType());
         assertEquals(2, items.getMessageType().findFieldByName("count").getNumber());
-        assertEquals(
-                FieldDescriptor.Type.UINT32,
+        assertEquals(FieldDescriptor.Type.UINT32,
                 items.getMessageType().findFieldByName("count").getType());
     }
 

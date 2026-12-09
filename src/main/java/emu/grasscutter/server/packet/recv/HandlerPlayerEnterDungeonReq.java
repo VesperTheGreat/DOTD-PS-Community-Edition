@@ -17,16 +17,12 @@ public class HandlerPlayerEnterDungeonReq extends PacketHandler {
         var success =
                 DomainDungeonHelper.canEnterDungeonFromOpenWorld(
                                 session.getPlayer(), req.getPointId(), req.getDungeonId())
-                        && session.getServer()
+                        && session
+                                .getServer()
                                 .getDungeonSystem()
-                                .enterDungeon(
-                                        session.getPlayer(),
-                                        req.getPointId(),
-                                        req.getDungeonId(),
-                                        true);
-        session.getPlayer()
-                .sendPacket(
-                        new PacketPlayerEnterDungeonRsp(
-                                req.getPointId(), req.getDungeonId(), success));
+                                .enterDungeon(session.getPlayer(), req.getPointId(), req.getDungeonId(), true);
+        session
+                .getPlayer()
+                .sendPacket(new PacketPlayerEnterDungeonRsp(req.getPointId(), req.getDungeonId(), success));
     }
 }

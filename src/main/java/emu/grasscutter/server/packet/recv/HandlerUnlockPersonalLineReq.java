@@ -39,8 +39,7 @@ public class HandlerUnlockPersonalLineReq extends PacketHandler {
 
         if (!locked) {
             var rsp =
-                    NALBKOPFIFD
-                            .newBuilder()
+                    NALBKOPFIFD.newBuilder()
                             .setPersonalLineId(id)
                             .setRetcode(data != null ? 0 : Retcode.RET_FAIL.getNumber())
                             .build();

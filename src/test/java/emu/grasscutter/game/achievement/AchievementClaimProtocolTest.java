@@ -139,8 +139,7 @@ final class AchievementClaimProtocolTest {
         handle("6203f98005");
         assertEquals(1, achievements.calls);
         assertEquals(1, session.sent.size());
-        assertEquals(
-                Retcode.RET_REWARD_HAS_TAKEN_VALUE,
+        assertEquals(Retcode.RET_REWARD_HAS_TAKEN_VALUE,
                 TakeAchievementRewardRsp.parseFrom(session.sent.get(0).getData()).getRetcode());
     }
 
@@ -166,8 +165,7 @@ final class AchievementClaimProtocolTest {
     }
 
     private void handle(String hex) throws Exception {
-        new HandlerTakeAchievementRewardReq()
-                .handle(session, new byte[0], HexFormat.of().parseHex(hex));
+        new HandlerTakeAchievementRewardReq().handle(session, new byte[0], HexFormat.of().parseHex(hex));
     }
 
     private void assertRejected() {
@@ -195,23 +193,10 @@ final class AchievementClaimProtocolTest {
         List<Integer> claimed;
         boolean eligible = true;
         int calls;
-
-        RecordingAchievements() {
-            super(null, 1, null, new HashMap<>(), 0, new ArrayList<>());
-        }
-
-        @Override
-        public boolean isInvalid(int id) {
-            return invalid.contains(id);
-        }
-
-        @Override
-        public boolean isRewardLeft(int id) {
-            return eligible;
-        }
-
-        @Override
-        public synchronized void takeReward(List<Integer> ids) {
+        RecordingAchievements() { super(null, 1, null, new HashMap<>(), 0, new ArrayList<>()); }
+        @Override public boolean isInvalid(int id) { return invalid.contains(id); }
+        @Override public boolean isRewardLeft(int id) { return eligible; }
+        @Override public synchronized void takeReward(List<Integer> ids) {
             claimed = List.copyOf(ids);
             eligible = false;
             calls++;
@@ -220,30 +205,14 @@ final class AchievementClaimProtocolTest {
 
     private static final class RecordingPlayer extends Player {
         RecordingAchievements achievements;
-
-        @Override
-        public Achievements getAchievements() {
-            return achievements;
-        }
+        @Override public Achievements getAchievements() { return achievements; }
     }
 
     private static final class CaptureSession extends GameSession {
         final List<BasePacket> sent = new ArrayList<>();
         Player player;
-
-        CaptureSession() {
-            super(null);
-            setState(SessionState.ACTIVE);
-        }
-
-        @Override
-        public Player getPlayer() {
-            return player;
-        }
-
-        @Override
-        public void send(BasePacket packet) {
-            sent.add(packet);
-        }
+        CaptureSession() { super(null); setState(SessionState.ACTIVE); }
+        @Override public Player getPlayer() { return player; }
+        @Override public void send(BasePacket packet) { sent.add(packet); }
     }
 }

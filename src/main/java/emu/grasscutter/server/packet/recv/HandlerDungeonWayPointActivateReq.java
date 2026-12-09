@@ -11,12 +11,11 @@ public class HandlerDungeonWayPointActivateReq extends PacketHandler {
     @Override
     public void handle(GameSession session, byte[] header, byte[] payload) throws Exception {
         var req = DungeonWayPointActivateReq.parseFrom(payload);
-        var scene = session.getPlayer().getScene();
-        var dungeonManager = scene != null ? scene.getDungeonManager() : null;
+        var dungeonManager = session.getPlayer().getScene().getDungeonManager();
 
         boolean success = false;
         if (dungeonManager != null) {
-            success = dungeonManager.activateRespawnPoint(req.getWayPointId(), "DungeonWayPoint");
+            success = dungeonManager.activateRespawnPoint(req.getWayPointId());
         }
 
         session.send(new PacketDungeonWayPointActivateRsp(success, req.getWayPointId()));

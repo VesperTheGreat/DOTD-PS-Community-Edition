@@ -34,11 +34,16 @@ public abstract class BaseConditionQuestVar extends BaseCondition {
             Grasscutter.getLogger().debug("mainQuest for quest var not available yet");
             return -1;
         }
-        if (!mainQuest.hasQuestVarSlot(index)) {
+        val questVars = mainQuest.getQuestVars();
+        if (index >= questVars.length) {
             Grasscutter.getLogger()
-                    .error("questVar out of bounds for {} index {}", questData.getSubId(), index);
+                    .error(
+                            "questVar out of bounds for {} index {} size {}",
+                            questData.getSubId(),
+                            index,
+                            questVars.length);
             return -2;
         }
-        return mainQuest.getQuestVar(index);
+        return questVars[index];
     }
 }

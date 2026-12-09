@@ -34,8 +34,7 @@ public final class StatNameTest {
     }
 
     @Test
-    @DisplayName(
-            "and answers nothing for a word that is not a stat, so the caller can still complain")
+    @DisplayName("and answers nothing for a word that is not a stat, so the caller can still complain")
     public void unknownNamesResolveToNone() {
         assertEquals(FightProperty.FIGHT_PROP_NONE, FightProperty.getPropByShortName("nonsense"));
         assertEquals(FightProperty.FIGHT_PROP_NONE, FightProperty.getPropByShortName(""));

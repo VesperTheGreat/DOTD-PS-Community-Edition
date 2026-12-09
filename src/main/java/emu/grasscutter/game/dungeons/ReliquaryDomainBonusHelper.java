@@ -1,6 +1,6 @@
 /*
  * Decompiled with CFR 0.152.
- *
+ * 
  * Could not load the following classes:
  *  emu.grasscutter.data.excels.dungeon.DungeonData
  *  emu.grasscutter.game.dungeons.DungeonManager
@@ -10,6 +10,8 @@
 package emu.grasscutter.game.dungeons;
 
 import emu.grasscutter.data.excels.dungeon.DungeonData;
+import emu.grasscutter.game.dungeons.DungeonManager;
+import emu.grasscutter.game.dungeons.MaterialDomainTripleHelper;
 import emu.grasscutter.game.dungeons.enums.DungeonSubType;
 import emu.grasscutter.game.inventory.GameItem;
 import java.util.List;
@@ -20,7 +22,8 @@ public final class ReliquaryDomainBonusHelper {
     private static final int SANCTIFYING_UNCTION = 105002;
     private static final int SANCTIFYING_ELIXIR = 105005;
 
-    private ReliquaryDomainBonusHelper() {}
+    private ReliquaryDomainBonusHelper() {
+    }
 
     public static void appendToRewards(DungeonManager dungeonManager, List<GameItem> list) {
         if (dungeonManager == null || list == null) {
@@ -28,8 +31,7 @@ public final class ReliquaryDomainBonusHelper {
         }
         MaterialDomainTripleHelper.multiplyRewards(dungeonManager, list);
         DungeonData dungeonData = dungeonManager.getDungeonData();
-        if (dungeonData == null
-                || dungeonData.getSubType() != DungeonSubType.DUNGEON_SUB_RELIQUARY) {
+        if (dungeonData == null || dungeonData.getSubType() != DungeonSubType.DUNGEON_SUB_RELIQUARY) {
             return;
         }
         list.removeIf(gameItem -> gameItem != null && gameItem.getItemId() == 105005);
@@ -49,3 +51,4 @@ public final class ReliquaryDomainBonusHelper {
         return n + ThreadLocalRandom.current().nextInt(n2 - n + 1);
     }
 }
+

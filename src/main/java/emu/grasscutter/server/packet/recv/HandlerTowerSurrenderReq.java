@@ -70,10 +70,7 @@ public class HandlerTowerSurrenderReq extends PacketHandler {
                 scene.setDontDestroyWhenEmpty(false);
             }
             Grasscutter.getLogger()
-                    .info(
-                            "Tower surrender uid={} reconfigure=false seq={}",
-                            player.getUid(),
-                            clientSeq);
+                    .info("Tower surrender uid={} reconfigure=false seq={}", player.getUid(), clientSeq);
         }
 
         session.send(new PacketTowerSurrenderRsp(0, clientSeq));

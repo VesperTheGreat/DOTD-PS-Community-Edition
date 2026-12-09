@@ -20,10 +20,8 @@ import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 @EnabledIfEnvironmentVariable(named = "ASTAPS_CLONE_ID_MONGO_TEST", matches = "1")
 class PlayerCloneStringIdMongoTest {
     @Test
-    @SuppressWarnings("removal") // Morphia 2.4+ deprecates Mapper.map in favour of config mapping.
     void clonedStringIdCanBeReadAndSavedWithoutDuplicatingTheOwner() {
-        String databaseName =
-                "astaps_clone_id_test_" + UUID.randomUUID().toString().replace("-", "");
+        String databaseName = "astaps_clone_id_test_" + UUID.randomUUID().toString().replace("-", "");
         try (var client =
                 MongoClients.create("mongodb://localhost:27018/?serverSelectionTimeoutMS=3000")) {
             var database = client.getDatabase(databaseName);
@@ -48,7 +46,7 @@ class PlayerCloneStringIdMongoTest {
                         datastore
                                 .find(StringIdHome.class)
                                 .filter(
-                                        dev.morphia.query.filters.Filters.eq(
+                                        dev.morphia.query.experimental.filters.Filters.eq(
                                                 "ownerUid", 900100L))
                                 .first();
                 assertNotNull(brokenHome);
@@ -60,7 +58,7 @@ class PlayerCloneStringIdMongoTest {
                         datastore
                                 .find(StringIdHome.class)
                                 .filter(
-                                        dev.morphia.query.filters.Filters.eq(
+                                        dev.morphia.query.experimental.filters.Filters.eq(
                                                 "ownerUid", 900101L))
                                 .first();
                 assertNotNull(home);

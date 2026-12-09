@@ -34,8 +34,7 @@ public class GameDepot {
                 continue;
             }
             List<ReliquaryMainPropData> list =
-                    relicMainPropDepot.computeIfAbsent(
-                            data.getPropDepotId(), k -> new ArrayList<>());
+                    relicMainPropDepot.computeIfAbsent(data.getPropDepotId(), k -> new ArrayList<>());
             list.add(data);
             WeightedList<ReliquaryMainPropData> weightedList =
                     relicRandomMainPropDepot.computeIfAbsent(
@@ -92,13 +91,14 @@ public class GameDepot {
         depot.stream()
                 .collect(Collectors.groupingBy(ReliquaryAffixData::getFightProp))
                 .values()
-                .forEach(rolls -> {
-                    rolls.sort(Comparator.comparingDouble(ReliquaryAffixData::getPropValue));
-                    for (int i = 0; i < rolls.size(); i++) {
-                        relicAffixValueTier.put(rolls.get(i).getId(), i);
-                        relicAffixValueTierCount.put(rolls.get(i).getId(), rolls.size());
-                    }
-                });
+                .forEach(
+                        rolls -> {
+                            rolls.sort(Comparator.comparingDouble(ReliquaryAffixData::getPropValue));
+                            for (int i = 0; i < rolls.size(); i++) {
+                                relicAffixValueTier.put(rolls.get(i).getId(), i);
+                                relicAffixValueTierCount.put(rolls.get(i).getId(), rolls.size());
+                            }
+                        });
     }
 
     public static void addSpawnListById(

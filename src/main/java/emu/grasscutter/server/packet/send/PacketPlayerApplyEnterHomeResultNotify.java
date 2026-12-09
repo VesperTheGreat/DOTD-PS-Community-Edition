@@ -8,13 +8,11 @@ public class PacketPlayerApplyEnterHomeResultNotify extends BasePacket {
             int targetUid,
             String nickname,
             boolean agreed,
-            PlayerApplyEnterHomeResultNotifyOuterClass.PlayerApplyEnterHomeResultNotify.Reason
-                    reason) {
+            PlayerApplyEnterHomeResultNotifyOuterClass.PlayerApplyEnterHomeResultNotify.Reason reason) {
         super(PacketOpcodes.PlayerApplyEnterHomeResultNotify);
 
         this.setData(
-                PlayerApplyEnterHomeResultNotifyOuterClass.PlayerApplyEnterHomeResultNotify
-                        .newBuilder()
+                PlayerApplyEnterHomeResultNotifyOuterClass.PlayerApplyEnterHomeResultNotify.newBuilder()
                         .setTargetUid(targetUid)
                         .setTargetNickname(nickname)
                         .setIsAgreed(agreed)

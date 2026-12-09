@@ -40,14 +40,10 @@ public final class JsonUtils {
                     .registerTypeAdapter(Double.class, LenientNumberAdapter.DOUBLE)
                     .create();
 
-    /**
-     * Like {@link #loadToList(Path, Class)}, but tolerant of non-numeric values in number fields.
-     */
-    public static <T> List<T> loadToListLenient(Path filename, Class<T> classType)
-            throws IOException {
+    /** Like {@link #loadToList(Path, Class)}, but tolerant of non-numeric values in number fields. */
+    public static <T> List<T> loadToListLenient(Path filename, Class<T> classType) throws IOException {
         try (var fileReader = Files.newBufferedReader(filename, StandardCharsets.UTF_8)) {
-            return lenientGson.fromJson(
-                    fileReader, TypeToken.getParameterized(List.class, classType).getType());
+            return lenientGson.fromJson(fileReader, TypeToken.getParameterized(List.class, classType).getType());
         }
     }
 
@@ -93,8 +89,7 @@ public final class JsonUtils {
     }
 
     public static <T> List<T> loadToList(Reader fileReader, Class<T> classType) throws IOException {
-        return gson.fromJson(
-                fileReader, TypeToken.getParameterized(List.class, classType).getType());
+        return gson.fromJson(fileReader, TypeToken.getParameterized(List.class, classType).getType());
     }
 
     @Deprecated(forRemoval = true)
@@ -139,8 +134,7 @@ public final class JsonUtils {
             throws IOException {
         try (var fileReader = Files.newBufferedReader(filename, StandardCharsets.UTF_8)) {
             return gson.fromJson(
-                    fileReader,
-                    TypeToken.getParameterized(Map.class, keyType, valueType).getType());
+                    fileReader, TypeToken.getParameterized(Map.class, keyType, valueType).getType());
         }
     }
 

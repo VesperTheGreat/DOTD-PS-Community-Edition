@@ -19,7 +19,8 @@ public class HandlerHomeTransferReq extends PacketHandler {
         var pos =
                 req.getIsTransferToMainHousePoint()
                         ? item.getBornPos()
-                        : player.getCurHomeWorld()
+                        : player
+                                .getCurHomeWorld()
                                 .getSceneById(player.getSceneId())
                                 .getScriptManager()
                                 .getConfig()

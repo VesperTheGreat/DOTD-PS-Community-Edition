@@ -17,10 +17,11 @@ public enum RefreshType {
 
     static {
         Stream.of(values())
-                .forEach(e -> {
-                    map.put(e.getValue(), e);
-                    stringMap.put(e.name(), e);
-                });
+                .forEach(
+                        e -> {
+                            map.put(e.getValue(), e);
+                            stringMap.put(e.name(), e);
+                        });
     }
 
     private RefreshType(int value) {

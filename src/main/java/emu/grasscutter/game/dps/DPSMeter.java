@@ -18,8 +18,8 @@ import java.util.regex.Pattern;
 /**
  * Entry point for the DPS test.
  *
- * <p>Send "dps30" in any chat to start a 30 second run; "dpsstop" ends it early. The {@code /dps}
- * command routes here too, so both paths behave identically.
+ * <p>Send "dps30" in any chat to start a 30 second run; "dpsstop" ends it early.
+ * The {@code /dps} command routes here too, so both paths behave identically.
  */
 public final class DPSMeter {
 
@@ -29,10 +29,12 @@ public final class DPSMeter {
     public static final int MAX_TARGETS = 10;
 
     /**
-     * Hilichurl brute. Without a weapon its AI never starts, so it stands still and acts as a
-     * target.
+     * Brute_None_Axe_NoAI, the game's own AI-less training brute: same model and resistances as 21020201
+     * (10% elemental), but its ConfigMonster has the AI switched off, so it can be sent complete - with its
+     * axe - and still stand still. The old dummy (21020201 with its weapon withheld) was a monster whose
+     * client entity never finished initialising, and elements did not apply to it.
      */
-    private static final int TARGET_MONSTER_ID = 21020201;
+    private static final int TARGET_MONSTER_ID = 21020299;
 
     private static final int TARGET_LEVEL = 90;
 
@@ -87,10 +89,8 @@ public final class DPSMeter {
         return true;
     }
 
-    /**
-     * Strips whitespace, folds full-width digits to ASCII and lowercases, so input typed with a CJK
-     * IME still matches.
-     */
+    /** Strips whitespace, folds full-width digits to ASCII and lowercases, so input typed with a CJK IME
+     * still matches. */
     private static String normalize(String message) {
         var builder = new StringBuilder(message.length());
         for (var i = 0; i < message.length(); i++) {
@@ -130,11 +130,7 @@ public final class DPSMeter {
 
         var monsterData = GameData.getMonsterDataMap().get(TARGET_MONSTER_ID);
         if (monsterData == null) {
-            reply(
-                    player,
-                    "No target monster data for "
-                            + TARGET_MONSTER_ID
-                            + "; check the resource files.");
+            reply(player, "No target monster data for " + TARGET_MONSTER_ID + "; check the resource files.");
             return;
         }
 
@@ -147,12 +143,10 @@ public final class DPSMeter {
         }
 
         List<ChallengeTrigger> triggers = new ArrayList<>(2);
-        triggers.add(
-                new KillMonsterTrigger(DPSChallenge.CONFIG_ID)); // killing the target settles early
+        triggers.add(new KillMonsterTrigger(DPSChallenge.CONFIG_ID)); // killing the target settles early
         triggers.add(new DPSTimeTrigger()); // settle when the timer runs out
 
-        // Reset the party before starting so leftover low HP or spent bursts do not skew the
-        // reading.
+        // Reset the party before starting so leftover low HP or spent bursts do not skew the reading.
         player.getTeamManager().getActiveTeam().forEach(DPSMeter::resetForTest);
 
         var challenge =
@@ -165,9 +159,7 @@ public final class DPSMeter {
         reply(
                 player,
                 count == 1
-                        ? String.format(
-                                "DPS test started: %d seconds. Send \"dpsstop\" to end early.",
-                                timeLimit)
+                        ? String.format("DPS test started: %d seconds. Send \"dpsstop\" to end early.", timeLimit)
                         : String.format(
                                 "DPS test started: %d seconds / %d targets. Send \"dpsstop\" to end early.",
                                 timeLimit, count));
@@ -192,7 +184,8 @@ public final class DPSMeter {
         }
         entity.heal(entity.getFightProperty(FightProperty.FIGHT_PROP_MAX_HP), true);
         entity.addEnergy(100f, PropChangeReason.PropChangeReason_PROP_CHANGE_ENERGY_BALL);
-        entity.getWorld()
+        entity
+                .getWorld()
                 .broadcastPacket(
                         new PacketAvatarFightPropUpdateNotify(
                                 entity.getAvatar(), FightProperty.FIGHT_PROP_CUR_HP));

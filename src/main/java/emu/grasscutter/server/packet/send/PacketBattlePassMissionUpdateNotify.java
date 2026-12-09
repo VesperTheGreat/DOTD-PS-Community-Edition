@@ -11,9 +11,7 @@ public class PacketBattlePassMissionUpdateNotify extends BasePacket {
         super(PacketOpcodes.BattlePassMissionUpdateNotify);
 
         var proto =
-                BattlePassMissionUpdateNotify.newBuilder()
-                        .addMissionList(mission.toProto())
-                        .build();
+                BattlePassMissionUpdateNotify.newBuilder().addMissionList(mission.toProto()).build();
 
         this.setData(proto);
     }
@@ -23,9 +21,10 @@ public class PacketBattlePassMissionUpdateNotify extends BasePacket {
 
         var proto = BattlePassMissionUpdateNotify.newBuilder();
 
-        missions.forEach(mission -> {
-            proto.addMissionList(mission.toProto());
-        });
+        missions.forEach(
+                mission -> {
+                    proto.addMissionList(mission.toProto());
+                });
 
         this.setData(proto.build());
     }

@@ -37,8 +37,7 @@ public final class Crypto {
             CUR_SIGNING_KEY =
                     KeyFactory.getInstance("RSA")
                             .generatePrivate(
-                                    new PKCS8EncodedKeySpec(
-                                            FileUtils.readResource("/keys/SigningKey.der")));
+                                    new PKCS8EncodedKeySpec(FileUtils.readResource("/keys/SigningKey.der")));
 
             Pattern pattern = Pattern.compile("([0-9]*)_Pub\\.der");
             for (Path path : FileUtils.getPathsFromResource("/keys/game_keys")) {
@@ -49,8 +48,7 @@ public final class Crypto {
                     if (m.matches()) {
                         var key =
                                 KeyFactory.getInstance("RSA")
-                                        .generatePublic(
-                                                new X509EncodedKeySpec(FileUtils.read(path)));
+                                        .generatePublic(new X509EncodedKeySpec(FileUtils.read(path)));
 
                         EncryptionKeys.put(Integer.valueOf(m.group(1)), key);
                     }
@@ -62,13 +60,12 @@ public final class Crypto {
     }
 
     public static void xor(byte[] packet, byte[] key) {
-        // Keys are optional before loadKeys() runs (and in unit tests); XOR without a key is a
-        // no-op, not an error. A zero-length key cannot be indexed either.
-        if (packet == null || packet.length == 0 || key == null || key.length == 0) {
-            return;
-        }
-        for (int i = 0; i < packet.length; i++) {
-            packet[i] ^= key[i % key.length];
+        try {
+            for (int i = 0; i < packet.length; i++) {
+                packet[i] ^= key[i % key.length];
+            }
+        } catch (Exception e) {
+            Grasscutter.getLogger().error("Crypto error.", e);
         }
     }
 
@@ -120,9 +117,7 @@ public final class Crypto {
         for (int i = 0; i < numChunks; i++) {
             byte[] chunk =
                     Arrays.copyOfRange(
-                            regionInfo,
-                            i * chunkSize,
-                            Math.min((i + 1) * chunkSize, regionInfoLength));
+                            regionInfo, i * chunkSize, Math.min((i + 1) * chunkSize, regionInfoLength));
             byte[] encryptedChunk = cipher.doFinal(chunk);
             encryptedRegionInfoStream.write(encryptedChunk);
         }

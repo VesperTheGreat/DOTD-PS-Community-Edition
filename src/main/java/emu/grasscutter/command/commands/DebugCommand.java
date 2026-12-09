@@ -71,8 +71,7 @@ public final class DebugCommand implements CommandHandler {
         @Override
         public void run() {
             if (targetPlayer == null || !targetPlayer.isOnline()) {
-                CommandOutput.sendMessage(
-                        sender, "This debug operation requires an online target player.");
+                CommandOutput.sendMessage(sender, "This debug operation requires an online target player.");
                 return;
             }
             var scene = targetPlayer.getScene();
@@ -127,8 +126,7 @@ public final class DebugCommand implements CommandHandler {
         @Override
         public void run() {
             if (targetPlayer == null || !targetPlayer.isOnline()) {
-                CommandOutput.sendMessage(
-                        sender, "This debug operation requires an online target player.");
+                CommandOutput.sendMessage(sender, "This debug operation requires an online target player.");
                 return;
             }
             var avatarEntity = targetPlayer.getTeamManager().getCurrentAvatarEntity();
@@ -136,8 +134,7 @@ public final class DebugCommand implements CommandHandler {
                 CommandOutput.sendMessage(sender, "No current avatar entity.");
                 return;
             }
-            CommandOutput.sendMessage(
-                    sender,
+            CommandOutput.sendMessage(sender, 
                     "Current avatar entityId="
                             + avatarEntity.getId()
                             + " avatarId="
@@ -172,8 +169,7 @@ public final class DebugCommand implements CommandHandler {
         @Override
         public void run() {
             if (targetPlayer == null || !targetPlayer.isOnline()) {
-                CommandOutput.sendMessage(
-                        sender, "This debug operation requires an online target player.");
+                CommandOutput.sendMessage(sender, "This debug operation requires an online target player.");
                 return;
             }
             var entry =
@@ -181,10 +177,11 @@ public final class DebugCommand implements CommandHandler {
                             .setKey(AbilityString.newBuilder().setStr(varName).build())
                             .setFloatValue(value)
                             .build();
-            var overrideMap =
-                    AbilityMetaReInitOverrideMap.newBuilder().addOverrideMap(entry).build();
+            var overrideMap = AbilityMetaReInitOverrideMap.newBuilder().addOverrideMap(entry).build();
             var head =
-                    AbilityInvokeEntryHead.newBuilder().setInstancedAbilityId(abilityIndex).build();
+                    AbilityInvokeEntryHead.newBuilder()
+                            .setInstancedAbilityId(abilityIndex)
+                            .build();
             var reinit =
                     AbilityInvokeEntry.newBuilder()
                             .setEntityId(entityId)
@@ -208,8 +205,7 @@ public final class DebugCommand implements CommandHandler {
                             .setAbilityData(entry.toByteString())
                             .build();
             targetPlayer.sendPacket(new PacketAbilityInvocationsNotify(override));
-            CommandOutput.sendMessage(
-                    sender,
+            CommandOutput.sendMessage(sender, 
                     "Sent REINIT_OVERRIDEMAP+OVERRIDE_PARAM: entity="
                             + entityId
                             + " ability="
@@ -234,8 +230,7 @@ public final class DebugCommand implements CommandHandler {
         @Override
         public void run() {
             if (targetPlayer == null || !targetPlayer.isOnline()) {
-                CommandOutput.sendMessage(
-                        sender, "This debug operation requires an online target player.");
+                CommandOutput.sendMessage(sender, "This debug operation requires an online target player.");
                 return;
             }
             var entity = targetPlayer.getTeamManager().getCurrentAvatarEntity();
@@ -261,15 +256,13 @@ public final class DebugCommand implements CommandHandler {
                     var skillCfg = GameData.getAvatarSkillDataMap().get(skillId);
                     if (skillCfg == null || skillCfg.getProudSkillGroupId() == 0) continue;
                     int level = skillLevelMap.getOrDefault(skillId, 1);
-                    total +=
-                            dumpProudSkillVars(
-                                    skillCfg.getProudSkillGroupId() * 100 + level,
-                                    "skill " + skillId + " lv" + level);
+                    total += dumpProudSkillVars(
+                            skillCfg.getProudSkillGroupId() * 100 + level,
+                            "skill " + skillId + " lv" + level);
                 }
             }
             Grasscutter.getLogger().info("=== total entries: {} ===", total);
-            CommandOutput.sendMessage(
-                    sender, "Check console for dynamicValueMap (" + total + " entries).");
+            CommandOutput.sendMessage(sender, "Check console for dynamicValueMap (" + total + " entries).");
         }
     }
 

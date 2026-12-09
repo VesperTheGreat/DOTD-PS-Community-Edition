@@ -15,8 +15,7 @@ public final class ArlecchinoBoLSync {
     private static final long POST_CLEAR_BLOCK_MS = 1500L;
 
     /** entityId → block AddHPDebts until this time (after Q clear). */
-    private static final ConcurrentHashMap<Integer, Long> BLOCK_ADD_UNTIL =
-            new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<Integer, Long> BLOCK_ADD_UNTIL = new ConcurrentHashMap<>();
 
     private ArlecchinoBoLSync() {}
 
@@ -35,12 +34,11 @@ public final class ArlecchinoBoLSync {
     /**
      * Push FightProp + ability globals the client BoL bar/mesh reads.
      *
-     * <p><b>Highest priority:</b> while {@link ArlecchinoBurstBoL#isConsumeBlocked}, any decrease
-     * is refused and the client bar is re-pinned. Increases still apply. Authoritative Q clear uses
-     * a short bypass inside {@code ArlecchinoBurstBoL.applyClear}.
+     * <p><b>Highest priority:</b> while {@link ArlecchinoBurstBoL#isConsumeBlocked}, any decrease is
+     * refused and the client bar is re-pinned. Increases still apply. Authoritative Q clear uses a
+     * short bypass inside {@code ArlecchinoBurstBoL.applyClear}.
      */
-    public static void pushBoL(
-            EntityAvatar avatar, float newDebt, float change, _ChangeHpDebtsReason reason) {
+    public static void pushBoL(EntityAvatar avatar, float newDebt, float change, _ChangeHpDebtsReason reason) {
         if (avatar == null || avatar.getScene() == null) {
             return;
         }
@@ -64,8 +62,7 @@ public final class ArlecchinoBoLSync {
 
         var scene = avatar.getScene();
         scene.broadcastPacket(
-                new PacketEntityFightPropUpdateNotify(
-                        avatar, FightProperty.FIGHT_PROP_CUR_HP_DEBTS));
+                new PacketEntityFightPropUpdateNotify(avatar, FightProperty.FIGHT_PROP_CUR_HP_DEBTS));
         if (change != 0f) {
             scene.broadcastPacket(
                     new PacketEntityFightPropChangeReasonNotify(
@@ -75,8 +72,7 @@ public final class ArlecchinoBoLSync {
                             PropChangeReason.PropChangeReason_PROP_CHANGE_ABILITY,
                             reason));
         }
-        scene.broadcastPacket(
-                new PacketServerGlobalValueChangeNotify(avatar, "Cur_HPDebts", newDebt));
+        scene.broadcastPacket(new PacketServerGlobalValueChangeNotify(avatar, "Cur_HPDebts", newDebt));
         scene.broadcastPacket(new PacketServerGlobalValueChangeNotify(avatar, "_HPDebts", newDebt));
         repinUiBar(avatar);
         // Arm the ~1s re-push so a later client-side predicted wipe self-corrects.
@@ -84,8 +80,8 @@ public final class ArlecchinoBoLSync {
     }
 
     /**
-     * {@code AvatarFightPropNotify} is what the UI bar often follows; fight-prop entity packets
-     * alone can leave the client showing 0 while server still holds BoL during the delayed Q clear.
+     * {@code AvatarFightPropNotify} is what the UI bar often follows; fight-prop entity packets alone
+     * can leave the client showing 0 while server still holds BoL during the delayed Q clear.
      */
     public static void repinUiBar(EntityAvatar avatar) {
         if (avatar == null || avatar.getAvatar() == null || avatar.getPlayer() == null) {
@@ -110,8 +106,7 @@ public final class ArlecchinoBoLSync {
                     .broadcastPacket(
                             new PacketServerGlobalValueChangeNotify(avatar, "Cur_HPDebts", debt));
             avatar.getScene()
-                    .broadcastPacket(
-                            new PacketServerGlobalValueChangeNotify(avatar, "_HPDebts", debt));
+                    .broadcastPacket(new PacketServerGlobalValueChangeNotify(avatar, "_HPDebts", debt));
         }
     }
 }

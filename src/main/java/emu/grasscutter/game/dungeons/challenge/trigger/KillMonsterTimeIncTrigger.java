@@ -19,11 +19,8 @@ public class KillMonsterTimeIncTrigger extends ChallengeTrigger {
 
     @Override
     public void onMonsterDeath(WorldChallenge challenge, EntityMonster monster) {
-        // The kill-count trigger can complete the challenge before this trigger runs.
-        if (!challenge.inProgress()) return;
         var scene = challenge.getScene();
-        var sceneTime = scene.getSceneTimeSeconds();
-        var elapsed = sceneTime - challenge.getStartedAt();
+        var elapsed = scene.getSceneTimeSeconds() - challenge.getStartedAt();
         var timeLeft = challenge.getTimeLimit() - elapsed;
         var increment = this.increment;
         if (increment == 0) {
@@ -35,6 +32,7 @@ public class KillMonsterTimeIncTrigger extends ChallengeTrigger {
         }
         challenge.setTimeLimit(challenge.getTimeLimit() + increment);
         scene.broadcastPacket(
-                new PacketChallengeDataNotify(challenge, 2, timeLeft + increment + sceneTime));
+                new PacketChallengeDataNotify(
+                        challenge, 2, timeLeft + increment + scene.getSceneTimeSeconds()));
     }
 }

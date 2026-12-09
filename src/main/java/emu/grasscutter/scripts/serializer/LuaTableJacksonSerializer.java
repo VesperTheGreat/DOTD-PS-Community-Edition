@@ -123,9 +123,7 @@ public class LuaTableJacksonSerializer extends JsonSerializer<LuaTable> implemen
         JsonNode jsonNode = objectMapper.valueToTree(luaTable);
         Grasscutter.getLogger()
                 .trace(
-                        "[LuaTableToList] className={},data={}",
-                        type.getCanonicalName(),
-                        jsonNode.toString());
+                        "[LuaTableToList] className={},data={}", type.getCanonicalName(), jsonNode.toString());
         if (jsonNode.isEmpty()) {
             return list;
         }
@@ -182,9 +180,7 @@ public class LuaTableJacksonSerializer extends JsonSerializer<LuaTable> implemen
         JsonNode jsonNode = objectMapper.valueToTree(luaTable);
         Grasscutter.getLogger()
                 .trace(
-                        "[LuaTableToMap] className={},data={}",
-                        type.getCanonicalName(),
-                        jsonNode.toString());
+                        "[LuaTableToMap] className={},data={}", type.getCanonicalName(), jsonNode.toString());
         try {
             Object o = objectMapper.treeToValue(jsonNode, mapStringType);
             if (o != null) {

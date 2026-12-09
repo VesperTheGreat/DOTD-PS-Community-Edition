@@ -54,7 +54,6 @@ public class ShopInfo {
     }
 
     public ShopRefreshType getShopRefreshType() {
-        if (shopRefreshType != null) return shopRefreshType;
         if (refreshType == null) return ShopRefreshType.NONE;
         return switch (refreshType) {
             case "SHOP_REFRESH_DAILY" -> ShopInfo.ShopRefreshType.SHOP_REFRESH_DAILY;
@@ -79,8 +78,7 @@ public class ShopInfo {
     }
 
     public void removeVirtualCosts() {
-        if (this.costItemList != null)
-            this.costItemList.removeIf(item -> evaluateVirtualCost(item));
+        if (this.costItemList != null) this.costItemList.removeIf(item -> evaluateVirtualCost(item));
     }
 
     public enum ShopRefreshType {

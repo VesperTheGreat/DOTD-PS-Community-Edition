@@ -3,16 +3,18 @@ package emu.grasscutter.game.dailytask;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.google.gson.Gson;
+
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.binout.ScriptSceneData;
 import emu.grasscutter.data.excels.DailyTaskData;
-import emu.grasscutter.game.world.SceneDummyPoints;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+
 import java.io.StringReader;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 @ExtendWith(emu.grasscutter.ServerResourceFixture.class)
 class DailyTaskCentersTest {
@@ -21,7 +23,7 @@ class DailyTaskCentersTest {
     @Test
     void readsAuthoredLuaCentersWithBareAndQuotedNames() {
         var points =
-                SceneDummyPoints.read(
+                DailyTaskCenters.read(
                         new StringReader(
                                 """
                                 dummy_points = {
@@ -48,10 +50,10 @@ class DailyTaskCentersTest {
             map.clear();
             var state = new DailyTaskGroupLifecycle.State(null, null);
             state.luaCenters =
-                    SceneDummyPoints.read(
+                    DailyTaskCenters.read(
                             new StringReader(
                                     "dummy_points = { Event_10100V2 = { pos = { x = 10, y = 20, z ="
-                                            + " 30 } } }"));
+                                        + " 30 } } }"));
             var row =
                     JSON.fromJson(
                             """
@@ -88,14 +90,14 @@ class DailyTaskCentersTest {
     @Test
     void missingOrMalformedFileFailsClosedAndNoScriptLibrariesAreExposed() throws Exception {
         assertTrue(
-                SceneDummyPoints.load(Path.of("resources", "absent-commission-centers.lua"))
+                DailyTaskCenters.load(Path.of("resources", "absent-commission-centers.lua"))
                         .isEmpty());
         assertThrows(
                 RuntimeException.class,
-                () -> SceneDummyPoints.read(new StringReader("dummy_points = {")));
+                () -> DailyTaskCenters.read(new StringReader("dummy_points = {")));
         assertThrows(
                 RuntimeException.class,
-                () -> SceneDummyPoints.read(new StringReader("io.open('anything')")));
-        assertTrue(SceneDummyPoints.read(new StringReader("unused = {} ")).isEmpty());
+                () -> DailyTaskCenters.read(new StringReader("io.open('anything')")));
+        assertTrue(DailyTaskCenters.read(new StringReader("unused = {} ")).isEmpty());
     }
 }

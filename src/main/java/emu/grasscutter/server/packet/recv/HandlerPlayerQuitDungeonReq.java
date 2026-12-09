@@ -1,6 +1,5 @@
 package emu.grasscutter.server.packet.recv;
 
-import emu.grasscutter.game.activity.leylinechallenge.LeyLineChallengeCombat;
 import emu.grasscutter.net.packet.*;
 import emu.grasscutter.server.game.GameSession;
 
@@ -9,9 +8,7 @@ public class HandlerPlayerQuitDungeonReq extends PacketHandler {
 
     @Override
     public void handle(GameSession session, byte[] header, byte[] payload) throws Exception {
-        if (!LeyLineChallengeCombat.exit(session.getPlayer())) {
-            session.getPlayer().getServer().getDungeonSystem().exitDungeon(session.getPlayer());
-        }
+        session.getPlayer().getServer().getDungeonSystem().exitDungeon(session.getPlayer());
         session.getPlayer().sendPacket(new BasePacket(PacketOpcodes.PlayerQuitDungeonRsp));
     }
 }

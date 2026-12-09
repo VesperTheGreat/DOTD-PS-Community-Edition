@@ -42,9 +42,7 @@ public final class AccountDeletionService {
             while (gameServer.getPlayerByAccountId(accountId) == online) {
                 if (System.nanoTime() >= deadline) {
                     throw new IllegalStateException(
-                            "Timed out waiting for account "
-                                    + accountId
-                                    + " to log out before deletion");
+                            "Timed out waiting for account " + accountId + " to log out before deletion");
                 }
 
                 try {
@@ -52,8 +50,7 @@ public final class AccountDeletionService {
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                     throw new IllegalStateException(
-                            "Interrupted while waiting for account " + accountId + " to log out",
-                            e);
+                            "Interrupted while waiting for account " + accountId + " to log out", e);
                 }
             }
 
@@ -84,14 +81,14 @@ public final class AccountDeletionService {
 
         DatabaseManager.getGameDatastore()
                 .find(Player.class)
-                .filter(dev.morphia.query.filters.Filters.eq("_id", uid))
+                .filter(dev.morphia.query.experimental.filters.Filters.eq("_id", uid))
                 .delete();
     }
 
     private static void deleteAccountDocument(String accountId) {
         DatabaseManager.getAccountDatastore()
                 .find(Account.class)
-                .filter(dev.morphia.query.filters.Filters.eq("_id", accountId))
+                .filter(dev.morphia.query.experimental.filters.Filters.eq("_id", accountId))
                 .delete();
     }
 }

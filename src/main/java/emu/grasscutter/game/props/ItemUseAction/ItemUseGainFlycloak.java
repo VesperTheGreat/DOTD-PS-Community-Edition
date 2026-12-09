@@ -15,8 +15,9 @@ public class ItemUseGainFlycloak extends ItemUseInt {
 
     @Override
     public boolean useItem(UseItemParams params) {
-        if (this.i <= 0 || !GameData.getAvatarFlycloakDataMap().containsKey(this.i)) return false;
-        params.player.addFlycloak(this.i);
+        if (GameData.getAvatarFlycloakDataMap().containsKey(this.i)) {
+            params.player.addFlycloak(this.i);
+        }
         return true;
     }
 }

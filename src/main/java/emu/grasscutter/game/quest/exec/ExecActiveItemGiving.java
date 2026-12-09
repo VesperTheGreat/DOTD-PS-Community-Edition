@@ -22,10 +22,7 @@ public final class ExecActiveItemGiving extends QuestExecHandler {
             return true;
         } catch (IllegalStateException ignored) {
             Grasscutter.getLogger()
-                    .warn(
-                            "Quest {} attempted to add give action {} twice.",
-                            quest.getSubQuestId(),
-                            givingId);
+                    .warn("Quest {} attempted to add give action {} twice.", quest.getSubQuestId(), givingId);
             return false;
         }
     }

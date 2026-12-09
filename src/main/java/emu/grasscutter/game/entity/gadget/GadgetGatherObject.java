@@ -15,6 +15,7 @@ import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.ActionReason;
 import emu.grasscutter.game.world.OpenWorldSpawnHelper;
 import emu.grasscutter.game.world.Scene;
+import emu.grasscutter.net.packet.BasePacket;
 import emu.grasscutter.net.proto.GadgetInteractReqOuterClass;
 import emu.grasscutter.net.proto.GatherGadgetInfoOuterClass;
 import emu.grasscutter.net.proto.InteractTypeOuterClass;
@@ -26,10 +27,9 @@ import emu.grasscutter.server.packet.send.PacketSceneEntityDisappearNotify;
 import emu.grasscutter.utils.Utils;
 
 /**
- * 7.0 gather + 6.6 GatherInteractHelper gating. Interact uses inventory; ore break uses onMined
- * ground drop.
+ * 7.0 gather + 6.6 GatherInteractHelper gating. Interact uses inventory; ore break uses onMined ground drop.
  */
-public final class GadgetGatherObject extends GadgetContent implements CreditsOwnInteraction {
+public final class GadgetGatherObject extends GadgetContent {
     private int itemId;
     private boolean isForbidGuest;
     private boolean minedRewardGiven;
@@ -37,8 +37,7 @@ public final class GadgetGatherObject extends GadgetContent implements CreditsOw
     public GadgetGatherObject(EntityGadget entityGadget) {
         super(entityGadget);
         GatherData gatherData = GatherInteractHelper.resolveGatherData(entityGadget);
-        if (entityGadget.getSpawnEntry() != null
-                && entityGadget.getSpawnEntry().getGatherItemId() > 0) {
+        if (entityGadget.getSpawnEntry() != null && entityGadget.getSpawnEntry().getGatherItemId() > 0) {
             this.itemId = entityGadget.getSpawnEntry().getGatherItemId();
         }
         if (gatherData != null) {
@@ -63,13 +62,7 @@ public final class GadgetGatherObject extends GadgetContent implements CreditsOw
     }
 
     @Override
-    public synchronized boolean onInteract(
-            Player player, GadgetInteractReqOuterClass.GadgetInteractReq req) {
-        if (minedRewardGiven) return false;
-        if (this.isForbidGuest() && this.getGadget().getScene().getHost() != player) {
-            player.sendPacket(new PacketGadgetInteractRsp());
-            return false;
-        }
+    public boolean onInteract(Player player, GadgetInteractReqOuterClass.GadgetInteractReq req) {
         if (!GatherInteractHelper.isGatherInteractAllowed(this.getGadget())) {
             GatherInteractHelper.logBlockedInteract(this.getGadget());
             return false;
@@ -78,19 +71,14 @@ public final class GadgetGatherObject extends GadgetContent implements CreditsOw
         if (itemData == null) {
             return false;
         }
-        int yield = resolveGatherYield(this.getItemId());
-        if (!player.getInventory().addItem(new GameItem(itemData, yield), ActionReason.Gather)) {
-            player.sendPacket(new PacketGadgetInteractRsp());
-            return false;
-        }
         this.minedRewardGiven = true;
-        ScriptArgs scriptArgs =
-                new ScriptArgs(this.getGadget().getGroupId(), 20, this.getGadget().getConfigId());
+        int yield = resolveGatherYield(this.getItemId());
+        player.getInventory().addItem(new GameItem(itemData, yield), ActionReason.Gather);
+        ScriptArgs scriptArgs = new ScriptArgs(this.getGadget().getGroupId(), 20, this.getGadget().getConfigId());
         if (this.getGadget().getMetaGadget() != null) {
             scriptArgs.setEventSource(this.getGadget().getMetaGadget().config_id);
         }
         this.getGadget().getScene().getScriptManager().callEvent(scriptArgs);
-        player.onGadgetInteracted(this.getGadget().getGadgetId());
         this.getGadget()
                 .getScene()
                 .broadcastPacket(
@@ -120,7 +108,7 @@ public final class GadgetGatherObject extends GadgetContent implements CreditsOw
                         .build());
     }
 
-    public synchronized void onMined(int killerId) {
+    public void onMined(int killerId) {
         if (this.minedRewardGiven) {
             return;
         }
@@ -146,8 +134,7 @@ public final class GadgetGatherObject extends GadgetContent implements CreditsOw
         this.minedRewardGiven = true;
         try {
             Scene scene = this.getGadget().getScene();
-            // Official: ore and crystal breaks become ground pickups. useOnGain items apply on
-            // collect.
+            // Official: ore and crystal breaks become ground pickups. useOnGain items apply on collect.
             int count = itemData.isUseOnGain() ? 1 : Utils.randomRange(1, 2);
             for (int i = 0; i < count; ++i) {
                 EntityItem drop =
@@ -209,8 +196,7 @@ public final class GadgetGatherObject extends GadgetContent implements CreditsOw
             gadget.getScene()
                     .broadcastPacket(
                             new PacketSceneEntityDisappearNotify(
-                                    gadget,
-                                    VisionTypeOuterClass.VisionType.VisionType_VISION_REMOVE));
+                                    gadget, VisionTypeOuterClass.VisionType.VisionType_VISION_REMOVE));
         } catch (Throwable ignored) {
         }
     }
@@ -222,8 +208,7 @@ public final class GadgetGatherObject extends GadgetContent implements CreditsOw
         this.onMined(player.getTeamManager().getCurrentAvatarEntity().getId());
         Scene scene = this.getGadget().getScene();
         if (scene != null) {
-            scene.killEntity(
-                    this.getGadget(), player.getTeamManager().getCurrentAvatarEntity().getId());
+            scene.killEntity(this.getGadget(), player.getTeamManager().getCurrentAvatarEntity().getId());
         }
     }
 
@@ -245,12 +230,10 @@ public final class GadgetGatherObject extends GadgetContent implements CreditsOw
                     }
                 }
             }
-            if (gadget.getScene().getWorld() != null
-                    && gadget.getScene().getWorld().getHost() != null) {
+            if (gadget.getScene().getWorld() != null && gadget.getScene().getWorld().getHost() != null) {
                 return gadget.getScene().getWorld().getHost();
             }
-            if (gadget.getScene().getPlayers() != null
-                    && !gadget.getScene().getPlayers().isEmpty()) {
+            if (gadget.getScene().getPlayers() != null && !gadget.getScene().getPlayers().isEmpty()) {
                 return gadget.getScene().getPlayers().get(0);
             }
         } catch (Throwable ignored) {
@@ -259,8 +242,8 @@ public final class GadgetGatherObject extends GadgetContent implements CreditsOw
     }
 
     /**
-     * Official specialty plants that grant more than 1 item per interact. e.g. Lumidouce Bell = 3
-     * per plant.
+     * Official specialty plants that grant more than 1 item per interact.
+     * e.g. Lumidouce Bell = 3 per plant.
      */
     private static int resolveGatherYield(int itemId) {
         switch (itemId) {

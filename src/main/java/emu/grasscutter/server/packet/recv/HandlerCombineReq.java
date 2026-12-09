@@ -46,11 +46,12 @@ public class HandlerCombineReq extends PacketHandler {
                         toItemParamList(result.getMaterial()),
                         // 客户端按合成次数计算总产量，这里只传单次产量。
                         result.getResult().stream()
-                                .map(item ->
-                                        ItemParamOuterClass.ItemParam.newBuilder()
-                                                .setItemId(item.getId())
-                                                .setCount(item.getCount() / count)
-                                                .build())
+                                .map(
+                                        item ->
+                                                ItemParamOuterClass.ItemParam.newBuilder()
+                                                        .setItemId(item.getId())
+                                                        .setCount(item.getCount() / count)
+                                                        .build())
                                 .toList(),
                         List.of(),
                         toItemParamList(result.getBack()),
@@ -59,11 +60,12 @@ public class HandlerCombineReq extends PacketHandler {
 
     private List<ItemParamOuterClass.ItemParam> toItemParamList(List<ItemParamData> list) {
         return list.stream()
-                .map(item ->
-                        ItemParamOuterClass.ItemParam.newBuilder()
-                                .setItemId(item.getId())
-                                .setCount(item.getCount())
-                                .build())
+                .map(
+                        item ->
+                                ItemParamOuterClass.ItemParam.newBuilder()
+                                        .setItemId(item.getId())
+                                        .setCount(item.getCount())
+                                        .build())
                 .collect(Collectors.toList());
     }
 }

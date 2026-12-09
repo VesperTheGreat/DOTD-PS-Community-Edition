@@ -8,11 +8,7 @@ import emu.grasscutter.server.game.GameSession;
 import emu.grasscutter.server.packet.send.PacketTakeDailyTaskScoreRewardRsp;
 import java.util.List;
 
-/**
- * Claims the bonus for finishing the day's four commissions.
- *
- * <p>A successful automatic claim also needs a confirmation when the player presses the button.
- */
+/** Claims the bonus for finishing the day's four commissions. */
 @Opcodes(PacketOpcodes.TakeDailyTaskScoreRewardReq)
 public class HandlerTakeDailyTaskScoreRewardReq extends PacketHandler {
 
@@ -28,24 +24,22 @@ public class HandlerTakeDailyTaskScoreRewardReq extends PacketHandler {
             return;
         }
 
-        if (!manager.hasCurrentBoard()
-                || manager.getFinishedCount() < DailyTaskManager.getDailyTaskCount()) {
+        if (manager.getFinishedCount() < DailyTaskManager.getDailyTaskCount()) {
             session.send(
                     new PacketTakeDailyTaskScoreRewardRsp(
                             Retcode.RET_DAILY_TASK_NOT_FINISH_VALUE, fromAttendance));
             return;
         }
 
-        if (!manager.claimScoreReward() && !manager.isScoreRewardTaken()) {
-            session.send(
-                    new PacketTakeDailyTaskScoreRewardRsp(Retcode.RET_FAIL_VALUE, fromAttendance));
+        boolean claimed = manager.claimScoreReward();
+        if (!claimed && !manager.isScoreRewardTaken()) {
+            session.send(new PacketTakeDailyTaskScoreRewardRsp(Retcode.RET_FAIL_VALUE, fromAttendance));
             return;
         }
 
         List<emu.grasscutter.data.common.ItemParamData> items =
                 claimed ? manager.getScoreRewardItems() : List.of();
         session.send(
-                new PacketTakeDailyTaskScoreRewardRsp(
-                        Retcode.RET_SUCC_VALUE, fromAttendance, items));
+                new PacketTakeDailyTaskScoreRewardRsp(Retcode.RET_SUCC_VALUE, fromAttendance, items));
     }
 }

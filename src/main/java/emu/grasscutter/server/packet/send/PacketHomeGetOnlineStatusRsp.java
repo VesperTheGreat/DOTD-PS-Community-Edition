@@ -11,7 +11,6 @@ public class PacketHomeGetOnlineStatusRsp extends BasePacket {
 
         this.setData(
                 HomeGetOnlineStatusRspOuterClass.HomeGetOnlineStatusRsp.newBuilder()
-                        .addAllPlayerInfoList(
-                                guests.stream().map(Player::getOnlinePlayerInfo).toList()));
+                        .addAllPlayerInfoList(guests.stream().map(Player::getOnlinePlayerInfo).toList()));
     }
 }

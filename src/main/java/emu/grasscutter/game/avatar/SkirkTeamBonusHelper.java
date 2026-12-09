@@ -7,6 +7,8 @@ import emu.grasscutter.Grasscutter;
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.excels.avatar.AvatarSkillData;
 import emu.grasscutter.data.excels.avatar.AvatarSkillDepotData;
+import emu.grasscutter.game.avatar.Avatar;
+import emu.grasscutter.game.avatar.SkirkTeamBonusNotify;
 import emu.grasscutter.game.entity.EntityAvatar;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.player.TeamInfo;
@@ -38,7 +40,8 @@ public final class SkirkTeamBonusHelper {
     private static final ConcurrentHashMap<Integer, Long> LAST_REFRESH_MS;
     private static final ThreadLocal<Boolean> REFRESH_IN_PROGRESS;
 
-    private SkirkTeamBonusHelper() {}
+    private SkirkTeamBonusHelper() {
+    }
 
     public static void clearPlayerState(Player player) {
         if (player == null) {
@@ -81,13 +84,7 @@ public final class SkirkTeamBonusHelper {
             return;
         }
         LAST_STATE_BY_PLAYER.put(n, string);
-        logger.debug(
-                "SkirkTeamBonus refresh uid={} teamSize={} elements=[{}] apply={} reason={}",
-                n,
-                list.size(),
-                SkirkTeamBonusHelper.describeElements(list),
-                bl,
-                SkirkTeamBonusHelper.explainReason(list, bl));
+        logger.debug("SkirkTeamBonus refresh uid={} teamSize={} elements=[{}] apply={} reason={}", n, list.size(), SkirkTeamBonusHelper.describeElements(list), bl, SkirkTeamBonusHelper.explainReason(list, bl));
         REFRESH_IN_PROGRESS.set(Boolean.TRUE);
         try {
             SkirkTeamBonusHelper.clearAppliedBonuses(player, n, !bl);
@@ -97,20 +94,17 @@ public final class SkirkTeamBonusHelper {
             }
             HashSet<Long> hashSet = new HashSet<Long>();
             for (Avatar avatar : list) {
-                if (!SkirkTeamBonusHelper.isOwnAvatar(avatar)
-                        || !SkirkTeamBonusHelper.applyBonus(avatar, player)) continue;
+                if (!SkirkTeamBonusHelper.isOwnAvatar(avatar) || !SkirkTeamBonusHelper.applyBonus(avatar, player)) continue;
                 hashSet.add(avatar.getGuid());
             }
             if (hashSet.isEmpty()) {
                 APPLIED_BY_PLAYER.remove(n);
             } else {
                 APPLIED_BY_PLAYER.put(n, hashSet);
-                logger.debug(
-                        "Skirk shared-arts bonus active for player {} ({} avatars)",
-                        (Object) n,
-                        (Object) hashSet.size());
+                logger.debug("Skirk shared-arts bonus active for player {} ({} avatars)", (Object)n, (Object)hashSet.size());
             }
-        } finally {
+        }
+        finally {
             REFRESH_IN_PROGRESS.set(Boolean.FALSE);
         }
     }
@@ -181,9 +175,7 @@ public final class SkirkTeamBonusHelper {
         }
         if (teamInfo != null) {
             for (Integer object : teamInfo.getAvatars()) {
-                if (object == null
-                        || object <= 0
-                        || (avatar = player.getAvatars().getAvatarById(object)) == null) continue;
+                if (object == null || object <= 0 || (avatar = player.getAvatars().getAvatarById(object)) == null) continue;
                 linkedHashMap.put(avatar.getGuid(), avatar);
             }
         }
@@ -199,8 +191,7 @@ public final class SkirkTeamBonusHelper {
         if (list.isEmpty()) {
             return false;
         }
-        return SkirkTeamBonusHelper.hasSkirkWithPassiveUnlocked(list)
-                && SkirkTeamBonusHelper.matchesIceWaterTeamRule(list);
+        return SkirkTeamBonusHelper.hasSkirkWithPassiveUnlocked(list) && SkirkTeamBonusHelper.matchesIceWaterTeamRule(list);
     }
 
     private static boolean matchesIceWaterTeamRule(List<Avatar> list) {
@@ -223,8 +214,7 @@ public final class SkirkTeamBonusHelper {
 
     private static boolean hasSkirkWithPassiveUnlocked(List<Avatar> list) {
         for (Avatar avatar : list) {
-            if (avatar.getAvatarId() != 10000114
-                    || !SkirkTeamBonusHelper.hasPermanentSkill3Unlocked(avatar)) continue;
+            if (avatar.getAvatarId() != 10000114 || !SkirkTeamBonusHelper.hasPermanentSkill3Unlocked(avatar)) continue;
             return true;
         }
         return false;
@@ -243,14 +233,7 @@ public final class SkirkTeamBonusHelper {
     }
 
     private static String buildStateKey(List<Avatar> list, boolean bl) {
-        String string =
-                list.stream()
-                        .map(avatar ->
-                                avatar.getGuid()
-                                        + ":"
-                                        + SkirkTeamBonusHelper.getAvatarElement(avatar).name())
-                        .sorted()
-                        .collect(Collectors.joining("|"));
+        String string = list.stream().map(avatar -> avatar.getGuid() + ":" + SkirkTeamBonusHelper.getAvatarElement(avatar).name()).sorted().collect(Collectors.joining("|"));
         return bl + ":" + string;
     }
 
@@ -288,12 +271,7 @@ public final class SkirkTeamBonusHelper {
     }
 
     private static String describeElements(List<Avatar> list) {
-        return list.stream()
-                .map(avatar ->
-                        avatar.getAvatarId()
-                                + ":"
-                                + SkirkTeamBonusHelper.getAvatarElement(avatar).name())
-                .collect(Collectors.joining(","));
+        return list.stream().map(avatar -> avatar.getAvatarId() + ":" + SkirkTeamBonusHelper.getAvatarElement(avatar).name()).collect(Collectors.joining(","));
     }
 
     private static ElementType getAvatarElement(Avatar avatar) {
@@ -323,20 +301,17 @@ public final class SkirkTeamBonusHelper {
 
     private static Map<Integer, Integer> bonusMap(Avatar avatar) {
         try {
-            return (Map) PROUD_SKILL_BONUS_MAP.get(avatar);
-        } catch (IllegalAccessException illegalAccessException) {
-            throw new IllegalStateException(
-                    "Unable to access proudSkillBonusMap", illegalAccessException);
+            return (Map)PROUD_SKILL_BONUS_MAP.get(avatar);
+        }
+        catch (IllegalAccessException illegalAccessException) {
+            throw new IllegalStateException("Unable to access proudSkillBonusMap", illegalAccessException);
         }
     }
 
     private static boolean applyBonus(Avatar avatar, Player player) {
         int n = SkirkTeamBonusHelper.getElementalSkillProudGroupId(avatar);
         if (n <= 0) {
-            logger.warn(
-                    "SkirkTeamBonus skip avatarId={} guid={}: missing elemental skill proud group",
-                    (Object) avatar.getAvatarId(),
-                    (Object) avatar.getGuid());
+            logger.warn("SkirkTeamBonus skip avatarId={} guid={}: missing elemental skill proud group", (Object)avatar.getAvatarId(), (Object)avatar.getGuid());
             return false;
         }
         if (SkirkTeamBonusHelper.getSkirkContribution(avatar, n) >= 1) {
@@ -344,11 +319,7 @@ public final class SkirkTeamBonusHelper {
         }
         SkirkTeamBonusHelper.setSkirkContribution(avatar, n, 1);
         avatar.recalcStats(true);
-        SkirkTeamBonusNotify.send(
-                player,
-                avatar,
-                2,
-                SkirkTeamBonusHelper.getTotalElementalSkillExtraLevel(avatar, n));
+        SkirkTeamBonusNotify.send(player, avatar, 2, SkirkTeamBonusHelper.getTotalElementalSkillExtraLevel(avatar, n));
         player.sendPacket(new PacketAvatarSkillDepotChangeNotify(avatar));
         return true;
     }
@@ -361,11 +332,7 @@ public final class SkirkTeamBonusHelper {
         SkirkTeamBonusHelper.setSkirkContribution(avatar, n, 0);
         avatar.recalcStats(true);
         if (bl) {
-            SkirkTeamBonusNotify.send(
-                    player,
-                    avatar,
-                    2,
-                    SkirkTeamBonusHelper.getTotalElementalSkillExtraLevel(avatar, n));
+            SkirkTeamBonusNotify.send(player, avatar, 2, SkirkTeamBonusHelper.getTotalElementalSkillExtraLevel(avatar, n));
             player.sendPacket(new PacketAvatarSkillDepotChangeNotify(avatar));
         }
     }
@@ -406,12 +373,10 @@ public final class SkirkTeamBonusHelper {
         if (n4 == 0) {
             return;
         }
-        map.compute(
-                n,
-                (n2, n3) -> {
-                    int updated = (n3 == null ? 0 : n3) + n4;
-                    return updated > 0 ? Integer.valueOf(updated) : null;
-                });
+        map.compute(n, (n2, n3) -> {
+            int updated = (n3 == null ? 0 : n3) + n4;
+            return updated > 0 ? Integer.valueOf(updated) : null;
+        });
     }
 
     static {
@@ -422,7 +387,8 @@ public final class SkirkTeamBonusHelper {
         try {
             PROUD_SKILL_BONUS_MAP = Avatar.class.getDeclaredField("proudSkillBonusMap");
             PROUD_SKILL_BONUS_MAP.setAccessible(true);
-        } catch (ReflectiveOperationException reflectiveOperationException) {
+        }
+        catch (ReflectiveOperationException reflectiveOperationException) {
             throw new ExceptionInInitializerError(reflectiveOperationException);
         }
     }

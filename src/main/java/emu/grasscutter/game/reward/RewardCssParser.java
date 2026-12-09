@@ -9,12 +9,11 @@ import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
 /**
- * Parser for the reward stylesheet language. This is deliberately a small independent grammar, not
- * a CSS browser compatibility implementation.
+ * Parser for the reward stylesheet language. This is deliberately a small
+ * independent grammar, not a CSS browser compatibility implementation.
  */
 final class RewardCssParser {
     record Declaration(String name, String value) {}
-
     record Rule(List<Selector> selectors, List<Declaration> declarations) {}
 
     record Selector(String type, List<Condition> predicates) {
@@ -31,9 +30,7 @@ final class RewardCssParser {
         }
 
         // Only type and attribute selectors exist in this grammar.
-        int specificity() {
-            return predicates.size();
-        }
+        int specificity() { return predicates.size(); }
     }
 
     sealed interface Condition permits Exists, Missing, Compare, Between, In {
@@ -53,18 +50,13 @@ final class RewardCssParser {
     }
 
     record Literal(Object value) {
-        boolean isNumber() {
-            return value instanceof Integer;
-        }
+        boolean isNumber() { return value instanceof Integer; }
 
-        boolean matches(Object actual) {
-            return value.equals(actual);
-        }
+        boolean matches(Object actual) { return value.equals(actual); }
 
         Integer compare(Object actual) {
             return isNumber() && actual instanceof Integer number
-                    ? Integer.compare(number, (Integer) value)
-                    : null;
+                    ? Integer.compare(number, (Integer) value) : null;
         }
     }
 
@@ -86,24 +78,19 @@ final class RewardCssParser {
         }
     }
 
-    record Between(
-            String name, Literal low, boolean lowInclusive, Literal high, boolean highInclusive)
-            implements Condition {
+    record Between(String name, Literal low, boolean lowInclusive,
+                   Literal high, boolean highInclusive) implements Condition {
         public boolean matches(Map<String, ?> attributes) {
             Object actual = attributes.get(name);
             Integer lower = low.compare(actual), upper = high.compare(actual);
-            return lower != null
-                    && upper != null
+            return lower != null && upper != null
                     && (lower > 0 || lower == 0 && lowInclusive)
                     && (upper < 0 || upper == 0 && highInclusive);
         }
     }
 
     record In(String name, List<Literal> values) implements Condition {
-        In {
-            values = List.copyOf(values);
-        }
-
+        In { values = List.copyOf(values); }
         public boolean matches(Map<String, ?> attributes) {
             Object actual = attributes.get(name);
             if (actual == null) return false;
@@ -114,9 +101,8 @@ final class RewardCssParser {
 
     private static final Pattern NUMBER = Pattern.compile("-?[0-9]+");
     private static final Pattern NAME = Pattern.compile("[A-Za-z_][A-Za-z0-9_-]*");
-    private static final Pattern PROPERTY =
-            Pattern.compile(
-                    "(?:--[A-Za-z_][A-Za-z0-9_-]*|genshin\\.[A-Za-z0-9_.$\\[\\]-]+(?:\\.[A-Za-z0-9_.$\\[\\]-]+)*|[a-z][a-z0-9_]*\\.loot\\..+)");
+    private static final Pattern PROPERTY = Pattern.compile(
+            "(?:--[A-Za-z_][A-Za-z0-9_-]*|genshin\\.[A-Za-z0-9_.$\\[\\]-]+(?:\\.[A-Za-z0-9_.$\\[\\]-]+)*|[a-z][a-z0-9_]*\\.loot\\..+)");
     private final String source;
     private final Consumer<String> warnings;
     private int position;
@@ -146,8 +132,8 @@ final class RewardCssParser {
 
     // Flatten nested rules in source order. Each '&[condition]' appends predicates
     // to every parent selector, preserving the existing cascade and specificity.
-    private void block(
-            List<Selector> parents, List<Rule> result, boolean nested, int selectorPosition) {
+    private void block(List<Selector> parents, List<Rule> result,
+                       boolean nested, int selectorPosition) {
         var declarations = new ArrayList<Declaration>();
         boolean hasOwnDeclarations = false, hasNestedRules = false;
         trivia();
@@ -182,10 +168,8 @@ final class RewardCssParser {
             result.add(new Rule(parents, List.copyOf(declarations)));
         }
         if (nested && hasNestedRules && !hasOwnDeclarations) {
-            warnings.accept(
-                    "LootCSS: "
-                            + location(selectorPosition)
-                            + " nested selector has no direct declarations");
+            warnings.accept("LootCSS: " + location(selectorPosition)
+                    + " nested selector has no direct declarations");
         }
     }
 
@@ -274,8 +258,8 @@ final class RewardCssParser {
             if ((Integer) low.value > (Integer) high.value) {
                 throw error("Reversed numeric range");
             }
-            return new Between(
-                    name, low, comparison.equals("<="), high, upperOperator.equals("<="));
+            return new Between(name, low, comparison.equals("<="),
+                    high, upperOperator.equals("<="));
         }
         checkAttribute(left);
         Literal value = literal();
@@ -297,12 +281,8 @@ final class RewardCssParser {
     private void checkLiteral(String name, Literal value) {
         if ((RewardCssAttributes.typeOf(name) == RewardCssAttributes.Type.INTEGER)
                 != value.isNumber()) {
-            throw error(
-                    "LootCSS attribute "
-                            + name
-                            + " requires "
-                            + RewardCssAttributes.typeOf(name)
-                            + " literal");
+            throw error("LootCSS attribute " + name + " requires "
+                    + RewardCssAttributes.typeOf(name) + " literal");
         }
     }
 
@@ -321,10 +301,7 @@ final class RewardCssParser {
             char c = current();
             if (c == ':' && round == 0 && square == 0 && angle == 0) break;
             if (c == '{' || c == '}' || c == ';') throw error("Expected ':' after property");
-            if (source.startsWith("/*", position)) {
-                trivia();
-                continue;
-            }
+            if (source.startsWith("/*", position)) { trivia(); continue; }
             if (c == '(') round++;
             else if (c == ')') round--;
             else if (c == '[') square++;
@@ -334,14 +311,10 @@ final class RewardCssParser {
             if (round < 0 || square < 0 || angle < 0) throw error("Invalid resource property");
             position++;
         }
-        if (end() || round != 0 || square != 0 || angle != 0)
-            throw error("Invalid resource declaration");
-        String property =
-                source.substring(start, position).replaceAll("(?s)/\\*.*?\\*/", "").trim();
-        if (!PROPERTY.matcher(property).matches()
-                || property.startsWith("--grant-")
-                || property.indexOf('(') >= 0
-                || property.indexOf(')') >= 0) {
+        if (end() || round != 0 || square != 0 || angle != 0) throw error("Invalid resource declaration");
+        String property = source.substring(start, position).replaceAll("(?s)/\\*.*?\\*/", "").trim();
+        if (!PROPERTY.matcher(property).matches() || property.startsWith("--grant-")
+                || property.indexOf('(') >= 0 || property.indexOf(')') >= 0) {
             throw error("Invalid reward property: " + property);
         }
         expect(':');
@@ -360,16 +333,8 @@ final class RewardCssParser {
                 } else if (c == quote) quote = 0;
                 continue;
             }
-            if (source.startsWith("/*", position)) {
-                trivia();
-                continue;
-            }
-            if (c == '"' || c == '\'') {
-                quote = c;
-                value.append(c);
-                position++;
-                continue;
-            }
+            if (source.startsWith("/*", position)) { trivia(); continue; }
+            if (c == '"' || c == '\'') { quote = c; value.append(c); position++; continue; }
             if (c == ';') break;
             if (c == '{' || c == '}') throw error("Missing ';' after declaration");
             value.append(c);
@@ -384,7 +349,7 @@ final class RewardCssParser {
         }
         if (text.length() >= 2
                 && ((text.startsWith("\"") && text.endsWith("\""))
-                        || (text.startsWith("'") && text.endsWith("'")))) {
+                || (text.startsWith("'") && text.endsWith("'")))) {
             text = text.substring(1, text.length() - 1);
         }
         return new Declaration(property, text);
@@ -418,8 +383,7 @@ final class RewardCssParser {
         int start = position;
         while (!end()) {
             char c = current();
-            if (Character.isLetterOrDigit(c) || c == '_' || c == '-' || c == '+' || c == '.')
-                position++;
+            if (Character.isLetterOrDigit(c) || c == '_' || c == '-' || c == '+' || c == '.') position++;
             else break;
         }
         if (start == position) throw error("Expected literal or attribute name");
@@ -443,15 +407,14 @@ final class RewardCssParser {
     private boolean word(String candidate) {
         if (!source.startsWith(candidate, position)) return false;
         int after = position + candidate.length();
-        if (after < source.length()
-                && (Character.isLetterOrDigit(source.charAt(after)) || source.charAt(after) == '_'))
-            return false;
+        if (after < source.length() && (Character.isLetterOrDigit(source.charAt(after))
+                || source.charAt(after) == '_')) return false;
         position = after;
         return true;
     }
 
     private void trivia() {
-        for (; ; ) {
+        for (;;) {
             while (!end() && Character.isWhitespace(current())) position++;
             if (!source.startsWith("/*", position)) return;
             int close = source.indexOf("*/", position + 2);
@@ -472,35 +435,21 @@ final class RewardCssParser {
         return true;
     }
 
-    private boolean peek(char c) {
-        return !end() && current() == c;
-    }
-
-    private char current() {
-        return source.charAt(position);
-    }
-
-    private boolean end() {
-        return position >= source.length();
-    }
-
-    private void expect(char c) {
-        if (!take(c)) throw error("Expected '" + c + "'");
-    }
+    private boolean peek(char c) { return !end() && current() == c; }
+    private char current() { return source.charAt(position); }
+    private boolean end() { return position >= source.length(); }
+    private void expect(char c) { if (!take(c)) throw error("Expected '" + c + "'"); }
 
     private String location(int offset) {
         int line = 1, column = 1;
         for (int i = 0; i < offset; i++) {
-            if (source.charAt(i) == '\n') {
-                line++;
-                column = 1;
-            } else column++;
+            if (source.charAt(i) == '\n') { line++; column = 1; }
+            else column++;
         }
         return line + ":" + column;
     }
 
     private IllegalArgumentException error(String message) {
-        return new IllegalArgumentException(
-                "Invalid reward CSS: " + location(position) + " " + message);
+        return new IllegalArgumentException("Invalid reward CSS: " + location(position) + " " + message);
     }
 }

@@ -26,13 +26,10 @@ public class SceneMeta {
 
     public SceneMeta load(int sceneId) {
         // Get compiled script if cached
-        CompiledScript cs =
-                ScriptLoader.getScript("Scene/" + sceneId + "/scene" + sceneId + ".lua");
+        CompiledScript cs = ScriptLoader.getScript("Scene/" + sceneId + "/scene" + sceneId + ".lua");
 
         if (cs == null) {
-            // ScriptLoader.reportMissingScript already logs the miss; a scene with no script of
-            // its own is routine for scenes the resources never shipped.
-            Grasscutter.getLogger().debug("No script found for scene " + sceneId);
+            Grasscutter.getLogger().warn("No script found for scene " + sceneId);
             return null;
         }
 
@@ -52,8 +49,7 @@ public class SceneMeta {
             List<Integer> blockIds =
                     ScriptLoader.getSerializer().toList(Integer.class, this.context.get("blocks"));
             List<SceneBlock> blocks =
-                    ScriptLoader.getSerializer()
-                            .toList(SceneBlock.class, this.context.get("block_rects"));
+                    ScriptLoader.getSerializer().toList(SceneBlock.class, this.context.get("block_rects"));
 
             for (int i = 0; i < blocks.size(); i++) {
                 SceneBlock block = blocks.get(i);

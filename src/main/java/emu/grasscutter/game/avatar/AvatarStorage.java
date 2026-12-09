@@ -5,19 +5,20 @@ import emu.grasscutter.data.excels.avatar.AvatarData;
 import emu.grasscutter.data.excels.avatar.AvatarSkillDepotData;
 import emu.grasscutter.database.DatabaseHelper;
 import emu.grasscutter.game.entity.EntityAvatar;
-import emu.grasscutter.game.inventory.EquipType;
 import emu.grasscutter.game.inventory.GameItem;
-import emu.grasscutter.game.player.BasePlayerManager;
-import emu.grasscutter.game.player.Player;
+import emu.grasscutter.game.inventory.EquipType;
 import emu.grasscutter.net.proto.VisionTypeOuterClass.VisionType;
-import emu.grasscutter.server.event.entity.EntityCreationEvent;
-import emu.grasscutter.server.packet.send.PacketAvatarChangeCostumeNotify;
 import emu.grasscutter.server.packet.send.PacketAvatarEquipChangeNotify;
-import emu.grasscutter.server.packet.send.PacketAvatarFlycloakChangeNotify;
-import emu.grasscutter.server.packet.send.PacketAvatarTraceEffectChangeNotify;
 import emu.grasscutter.server.packet.send.PacketAvatarWeaponSkinDataNotify;
 import emu.grasscutter.server.packet.send.PacketSceneEntityUpdateNotify;
 import emu.grasscutter.server.packet.send.PacketSceneTeamUpdateNotify;
+import emu.grasscutter.game.player.BasePlayerManager;
+import emu.grasscutter.game.player.Player;
+import emu.grasscutter.net.proto.SceneEntityInfoOuterClass.SceneEntityInfo;
+import emu.grasscutter.server.event.entity.EntityCreationEvent;
+import emu.grasscutter.server.packet.send.PacketAvatarChangeCostumeNotify;
+import emu.grasscutter.server.packet.send.PacketAvatarFlycloakChangeNotify;
+import emu.grasscutter.server.packet.send.PacketAvatarTraceEffectChangeNotify;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
@@ -82,31 +83,26 @@ public class AvatarStorage extends BasePlayerManager implements Iterable<Avatar>
         // Create weapon
         GameItem weapon = new GameItem(avatar.getAvatarData().getInitialWeapon());
 
-        // Skip weapons the avatar can't hold (10000134/10000135 are crossbow avatars whose
-        // initialWeapon is a sword). Otherwise the unequipped weapon is left in the inventory
-        // and postLoad creates another one on every login.
-        if (weapon.getItemData() != null && avatar.acceptsWeaponType(weapon.getItemData())) {
+        if (weapon.getItemData() != null) {
             this.getPlayer().getInventory().addItem(weapon);
 
             avatar.equipItem(weapon, true);
         }
     }
 
-    public boolean wearFlycloak(List<Long> avatarGuids, int flycloakId) {
-        if (avatarGuids.isEmpty() || !getPlayer().getFlyCloakList().contains(flycloakId))
-            return false;
+    public boolean wearFlycloak(long avatarGuid, int flycloakId) {
+        Avatar avatar = this.getAvatarByGuid(avatarGuid);
 
-        var targets = new java.util.LinkedHashSet<Avatar>();
-        for (long guid : avatarGuids) {
-            var avatar = this.getAvatarByGuid(guid);
-            if (avatar == null) return false;
-            targets.add(avatar);
+        if (avatar == null || !getPlayer().getFlyCloakList().contains(flycloakId)) {
+            return false;
         }
-        for (var avatar : targets) {
-            avatar.setFlyCloak(flycloakId);
-            avatar.save();
-            getPlayer().sendPacket(new PacketAvatarFlycloakChangeNotify(avatar));
-        }
+
+        avatar.setFlyCloak(flycloakId);
+        avatar.save();
+
+        // Update
+        getPlayer().sendPacket(new PacketAvatarFlycloakChangeNotify(avatar));
+
         return true;
     }
 
@@ -117,12 +113,11 @@ public class AvatarStorage extends BasePlayerManager implements Iterable<Avatar>
             return false;
         }
 
-        if (costumeId != 0) {
-            var costume = GameData.getAvatarCostumeDataMap().get(costumeId);
-            if (costume == null
-                    || costume.getCharacterId() != avatar.getAvatarId()
-                    || !getPlayer().getCostumeList().contains(costumeId)) return false;
+        if (costumeId != 0 && !getPlayer().getCostumeList().contains(costumeId)) {
+            return false;
         }
+
+        // TODO make sure avatar can wear costume
 
         avatar.setCostume(costumeId);
         avatar.save();
@@ -132,9 +127,7 @@ public class AvatarStorage extends BasePlayerManager implements Iterable<Avatar>
         if (entity == null) {
             entity =
                     EntityCreationEvent.call(
-                            EntityAvatar.class,
-                            new Class<?>[] {Avatar.class},
-                            new Object[] {avatar});
+                            EntityAvatar.class, new Class<?>[] {Avatar.class}, new Object[] {avatar});
             getPlayer().getWorld().broadcastPacket(new PacketAvatarChangeCostumeNotify(entity));
         } else {
             getPlayer().getWorld().broadcastPacket(new PacketAvatarChangeCostumeNotify(entity));
@@ -146,23 +139,19 @@ public class AvatarStorage extends BasePlayerManager implements Iterable<Avatar>
         // Done
         return true;
     }
-
-    public boolean canChangeWeaponSkin(List<Long> avatarGuids, int weaponSkinId) {
-        return avatarGuids != null
-                && !avatarGuids.isEmpty()
-                && weaponSkinId >= 0
-                && this.getPlayer().hasWeaponSkin(weaponSkinId)
-                && avatarGuids.stream()
-                        .allMatch(guid -> guid != null && this.getAvatarByGuid(guid) != null);
-    }
-
     public boolean changeWeaponSkin(List<Long> avatarGuids, int weaponSkinId) {
-        if (!this.canChangeWeaponSkin(avatarGuids, weaponSkinId)) return false;
-        Player player = this.getPlayer();
+        if (avatarGuids == null || avatarGuids.isEmpty()) return false;
 
+        Player player = this.getPlayer();
+        if (!player.hasWeaponSkin(weaponSkinId)) return false;
+
+        boolean found = false;
         List<Long> changed = new ArrayList<>();
         for (long guid : avatarGuids) {
             Avatar avatar = this.getAvatarByGuid(guid);
+            if (avatar == null) continue;
+            found = true;
+
             if (avatar.getWeaponSkinId() == weaponSkinId) continue;
 
             avatar.setWeaponSkinId(weaponSkinId);
@@ -170,8 +159,8 @@ public class AvatarStorage extends BasePlayerManager implements Iterable<Avatar>
             changed.add(guid);
         }
 
-        player.sendPacket(new PacketAvatarWeaponSkinDataNotify(player));
-        if (!changed.isEmpty()) {
+        if (found) {
+            player.sendPacket(new PacketAvatarWeaponSkinDataNotify(player));
             // Team update alone does not rebuild the weapon model. Send a REPLACE
             // disappear/appear pair per affected on-field avatar - the exact sequence
             // used when switching characters - so the client re-creates the entity
@@ -210,13 +199,10 @@ public class AvatarStorage extends BasePlayerManager implements Iterable<Avatar>
                     if (item.getItemData() == null) continue;
                     if (item.getItemData().getEquipType() != EquipType.EQUIP_WEAPON) continue;
                     if (item.getGuid() == weapon.getGuid()) continue;
-                    int tier =
-                            item.getItemId() == initialId
-                                    ? 0
-                                    : ((item.getItemId() / 1000) % 10 == wantDigit ? 1 : 2);
-                    boolean inUse =
-                            this.avatars.values().stream()
-                                    .anyMatch(a -> a.getEquips().containsValue(item));
+                    int tier = item.getItemId() == initialId ? 0
+                            : ((item.getItemId() / 1000) % 10 == wantDigit ? 1 : 2);
+                    boolean inUse = this.avatars.values().stream()
+                            .anyMatch(a -> a.getEquips().containsValue(item));
                     int score = tier * 2 + (inUse ? 1 : 0);
                     if (score < bestScore) {
                         bestScore = score;
@@ -229,27 +215,28 @@ public class AvatarStorage extends BasePlayerManager implements Iterable<Avatar>
                 player.sendPacket(new PacketAvatarEquipChangeNotify(avatar, weapon));
             }
         }
-        return true;
+        return found;
     }
 
     public boolean changeTraceEffect(long avatarGuid, int traceEffectId) {
         Avatar avatar = this.getAvatarByGuid(avatarGuid);
-        if (avatar == null
-                || (traceEffectId != 0
-                        && !getPlayer().getTraceEffectList().contains(traceEffectId))) {
+        if (avatar == null || !this.getPlayer().getTraceEffectList().contains(traceEffectId) && traceEffectId != 0) {
             return false;
         }
-        if (avatar.getTraceEffect() == traceEffectId) return true;
-
         avatar.setTraceEffect(traceEffectId);
         avatar.save();
-        var scene = getPlayer().getScene();
         EntityAvatar entity = avatar.getAsEntity();
-        if (scene != null && entity != null && scene.getEntities().get(entity.getId()) == entity) {
-            scene.broadcastPacket(new PacketAvatarTraceEffectChangeNotify(entity));
-        }
+        if (entity == null) {
+            entity =
+                    EntityCreationEvent.call(
+                            EntityAvatar.class, new Class<?>[] {Avatar.class}, new Object[] {avatar});
+            getPlayer().getWorld().broadcastPacket(new PacketAvatarTraceEffectChangeNotify(entity));
+        } else {
+            getPlayer().getWorld().broadcastPacket(new PacketAvatarTraceEffectChangeNotify(entity));
+        } 
         return true;
     }
+
 
     public void loadFromDatabase() {
         if (this.isLoaded()) return;
@@ -258,7 +245,7 @@ public class AvatarStorage extends BasePlayerManager implements Iterable<Avatar>
 
         for (Avatar avatar : avatars) {
             // Should never happen
-            if (avatar.getObjectId() == null || avatar.isTrialAvatar()) {
+            if (avatar.getObjectId() == null) {
                 continue;
             }
             // Trial avatars saved by older builds: never part of the roster.

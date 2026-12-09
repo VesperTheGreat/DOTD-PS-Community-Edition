@@ -11,12 +11,22 @@ public class HandlerAvatarWearFlycloakReq extends PacketHandler {
     public void handle(GameSession session, byte[] header, byte[] payload) throws Exception {
         AvatarWearFlycloakReq req = AvatarWearFlycloakReq.parseFrom(payload);
 
-        var player = session.getPlayer();
-        var avatars = req.getAvatarGuidListList();
-        if (player.getAvatars().wearFlycloak(avatars, req.getFlycloakId())) {
-            player.sendPacket(new PacketAvatarWearFlycloakRsp(avatars, req.getFlycloakId()));
+        // 7.0 carries a list of avatars rather than a single guid.
+        boolean success = !req.getAvatarGuidListList().isEmpty();
+        for (long guid : req.getAvatarGuidListList()) {
+            if (!session.getPlayer().getAvatars().wearFlycloak(guid, req.getFlycloakId())) {
+                success = false;
+            }
+        }
+
+        if (success) {
+            session
+                .getPlayer()
+                .sendPacket(
+                    new PacketAvatarWearFlycloakRsp(
+                        req.getAvatarGuidList(0), req.getFlycloakId()));
         } else {
-            player.sendPacket(new PacketAvatarWearFlycloakRsp());
+            session.getPlayer().sendPacket(new PacketAvatarWearFlycloakRsp());
         }
     }
 }

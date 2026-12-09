@@ -24,9 +24,7 @@ public class PacketPlayerCookRsp extends BasePacket {
         PlayerCookRsp.Builder proto =
                 PlayerCookRsp.newBuilder()
                         .setRecipeData(
-                                CookRecipeData.newBuilder()
-                                        .setRecipeId(recipeId)
-                                        .setProficiency(proficiency))
+                                CookRecipeData.newBuilder().setRecipeId(recipeId).setProficiency(proficiency))
                         .setQteQuality(quality)
                         .setCookCount(count);
 

@@ -14,7 +14,6 @@ public class HandlerGetActivityInfoReq extends PacketHandler {
 
         session.send(
                 new PacketGetActivityInfoRsp(
-                        new HashSet<>(req.getActivityIdListList()),
-                        session.getPlayer().getActivityManager()));
+                        new HashSet<>(req.getActivityIdListList()), session.getPlayer().getActivityManager()));
     }
 }

@@ -3,6 +3,7 @@ package emu.grasscutter.server.packet.send;
 import emu.grasscutter.net.packet.*;
 import emu.grasscutter.net.proto.AvatarChangeWeaponSkinRsp._AvatarChangeWeaponSkinRsp;
 import emu.grasscutter.net.proto.RetcodeOuterClass;
+
 import java.util.List;
 
 /** _AvatarChangeWeaponSkinRsp (7.1 cmd 575). */

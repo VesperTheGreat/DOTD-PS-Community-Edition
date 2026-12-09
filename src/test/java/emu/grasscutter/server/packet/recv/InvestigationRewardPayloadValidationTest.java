@@ -3,6 +3,7 @@ package emu.grasscutter.server.packet.recv;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.google.gson.Gson;
+
 import emu.grasscutter.ServerResourceFixture;
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.common.ItemParamData;
@@ -18,19 +19,22 @@ import emu.grasscutter.game.props.ActionReason;
 import emu.grasscutter.net.packet.BasePacket;
 import emu.grasscutter.net.proto.TakeInvestigationRewardRspOuterClass.TakeInvestigationRewardRsp;
 import emu.grasscutter.server.game.GameSession;
-import java.lang.reflect.Field;
-import java.util.*;
-import java.util.stream.Stream;
+
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+
 import sun.misc.Unsafe;
 
+import java.lang.reflect.Field;
+import java.util.*;
+import java.util.stream.Stream;
+
 /**
- * Whole-payload validation at the existing handlers, without accounts or external resources. The
- * 7.2 chapter and target requests use fields 3 and 15.
+ * Whole-payload validation at the existing handlers, without accounts or external resources.
+ * The 7.2 chapter and target requests use fields 3 and 15.
  */
 @ExtendWith(ServerResourceFixture.class)
 final class InvestigationRewardPayloadValidationTest {
@@ -78,8 +82,8 @@ final class InvestigationRewardPayloadValidationTest {
                                 targetClass);
         targets.put(CHAPTER, List.of(target));
         targetsById.put(TARGET, target);
-        var primogem =
-                new Gson().fromJson("{\"id\":201,\"itemType\":\"ITEM_VIRTUAL\"}", ItemData.class);
+        var primogem = new Gson().fromJson(
+                "{\"id\":201,\"itemType\":\"ITEM_VIRTUAL\"}", ItemData.class);
         oldPrimogem = GameData.getItemDataMap().put(201, primogem);
         oldReward = GameData.getRewardDataMap().get(REWARD);
         var reward = new RewardData();
@@ -146,8 +150,10 @@ final class InvestigationRewardPayloadValidationTest {
                         "{id}{group}",
                         "{id}{invalid}");
         return Stream.of(false, true)
-                .flatMap(target ->
-                        cases.stream().map(hex -> Arguments.of(target, payload(target, hex))));
+                .flatMap(
+                        target ->
+                                cases.stream()
+                                        .map(hex -> Arguments.of(target, payload(target, hex))));
     }
 
     private static Stream<Arguments> validPayloads() {
@@ -160,8 +166,10 @@ final class InvestigationRewardPayloadValidationTest {
                         "{zero}{id}",
                         "{id}{zero}{id}");
         return Stream.of(false, true)
-                .flatMap(target ->
-                        cases.stream().map(hex -> Arguments.of(target, payload(target, hex))));
+                .flatMap(
+                        target ->
+                                cases.stream()
+                                        .map(hex -> Arguments.of(target, payload(target, hex))));
     }
 
     private static String payload(boolean target, String template) {
@@ -313,18 +321,12 @@ final class InvestigationRewardPayloadValidationTest {
         @Override
         public InventoryAddResult addItems(Collection<GameItem> items, ActionReason reason) {
             assertEquals(expectedReason, reason);
-            if (refuse)
-                return InventoryAddResult.rejected(items, InventoryAddResult.Status.CAPACITY_FULL);
+            if (refuse) return InventoryAddResult.rejected(items, InventoryAddResult.Status.CAPACITY_FULL);
             grants.add(List.copyOf(items));
-            return new InventoryAddResult(
-                    items.stream()
-                            .map(item ->
-                                    new InventoryAddResult.Entry(
-                                            item.getItemId(),
-                                            item.getCount(),
-                                            item.getCount(),
-                                            InventoryAddResult.Status.ADDED))
-                            .toList());
+            return new InventoryAddResult(items.stream()
+                    .map(item -> new InventoryAddResult.Entry(item.getItemId(), item.getCount(),
+                            item.getCount(), InventoryAddResult.Status.ADDED))
+                    .toList());
         }
     }
 

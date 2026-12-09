@@ -31,75 +31,75 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
       com.google.protobuf.MessageOrBuilder {
 
     /**
-     * <code>bool is_finished = 1;</code>
-     * @return The isFinished.
-     */
-    boolean getIsFinished();
-
-    /**
-     * <code>uint32 cost_time = 3;</code>
-     * @return The costTime.
-     */
-    int getCostTime();
-
-    /**
-     * <code>.LNHPDECBPMO ILLJNLJAADM = 4;</code>
+     * <code>.LNHPDECBPMO ILLJNLJAADM = 10;</code>
      * @return Whether the iLLJNLJAADM field is set.
      */
     boolean hasILLJNLJAADM();
     /**
-     * <code>.LNHPDECBPMO ILLJNLJAADM = 4;</code>
+     * <code>.LNHPDECBPMO ILLJNLJAADM = 10;</code>
      * @return The iLLJNLJAADM.
      */
     emu.grasscutter.net.proto.LNHPDECBPMOOuterClass.LNHPDECBPMO getILLJNLJAADM();
     /**
-     * <code>.LNHPDECBPMO ILLJNLJAADM = 4;</code>
+     * <code>.LNHPDECBPMO ILLJNLJAADM = 10;</code>
      */
     emu.grasscutter.net.proto.LNHPDECBPMOOuterClass.LNHPDECBPMOOrBuilder getILLJNLJAADMOrBuilder();
 
     /**
-     * <code>repeated .JLHFIDHPJMF team_info_list = 9;</code>
+     * <code>repeated .JLHFIDHPJMF team_info_list = 15;</code>
      */
     java.util.List<emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMF> 
         getTeamInfoListList();
     /**
-     * <code>repeated .JLHFIDHPJMF team_info_list = 9;</code>
+     * <code>repeated .JLHFIDHPJMF team_info_list = 15;</code>
      */
     emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMF getTeamInfoList(int index);
     /**
-     * <code>repeated .JLHFIDHPJMF team_info_list = 9;</code>
+     * <code>repeated .JLHFIDHPJMF team_info_list = 15;</code>
      */
     int getTeamInfoListCount();
     /**
-     * <code>repeated .JLHFIDHPJMF team_info_list = 9;</code>
+     * <code>repeated .JLHFIDHPJMF team_info_list = 15;</code>
      */
     java.util.List<? extends emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMFOrBuilder> 
         getTeamInfoListOrBuilderList();
     /**
-     * <code>repeated .JLHFIDHPJMF team_info_list = 9;</code>
+     * <code>repeated .JLHFIDHPJMF team_info_list = 15;</code>
      */
     emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMFOrBuilder getTeamInfoListOrBuilder(
         int index);
 
     /**
-     * <code>repeated uint64 equip_guid_list = 13;</code>
+     * <code>repeated uint64 equip_guid_list = 3;</code>
      * @return A list containing the equipGuidList.
      */
     java.util.List<java.lang.Long> getEquipGuidListList();
     /**
-     * <code>repeated uint64 equip_guid_list = 13;</code>
+     * <code>repeated uint64 equip_guid_list = 3;</code>
      * @return The count of equipGuidList.
      */
     int getEquipGuidListCount();
     /**
-     * <code>repeated uint64 equip_guid_list = 13;</code>
+     * <code>repeated uint64 equip_guid_list = 3;</code>
      * @param index The index of the element to return.
      * @return The equipGuidList at the given index.
      */
     long getEquipGuidList(int index);
 
     /**
-     * <code>uint32 AAKAOLKKNGC = 15;</code>
+     * <code>uint32 cost_time = 1;</code>
+     * @return The costTime.
+     */
+    int getCostTime();
+
+    /**
+     * <code>bool is_finished = 9;</code>
+     * @return The isFinished.
+     */
+    boolean getIsFinished();
+
+    /**
+     * <code>uint32 AAKAOLKKNGC = 14;</code>
      * @return The aAKAOLKKNGC.
      */
     int getAAKAOLKKNGC();
@@ -149,32 +149,10 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
     }
 
     private int bitField0_;
-    public static final int IS_FINISHED_FIELD_NUMBER = 1;
-    private boolean isFinished_ = false;
-    /**
-     * <code>bool is_finished = 1;</code>
-     * @return The isFinished.
-     */
-    @java.lang.Override
-    public boolean getIsFinished() {
-      return isFinished_;
-    }
-
-    public static final int COST_TIME_FIELD_NUMBER = 3;
-    private int costTime_ = 0;
-    /**
-     * <code>uint32 cost_time = 3;</code>
-     * @return The costTime.
-     */
-    @java.lang.Override
-    public int getCostTime() {
-      return costTime_;
-    }
-
-    public static final int ILLJNLJAADM_FIELD_NUMBER = 4;
+    public static final int ILLJNLJAADM_FIELD_NUMBER = 10;
     private emu.grasscutter.net.proto.LNHPDECBPMOOuterClass.LNHPDECBPMO iLLJNLJAADM_;
     /**
-     * <code>.LNHPDECBPMO ILLJNLJAADM = 4;</code>
+     * <code>.LNHPDECBPMO ILLJNLJAADM = 10;</code>
      * @return Whether the iLLJNLJAADM field is set.
      */
     @java.lang.Override
@@ -182,7 +160,7 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
       return ((bitField0_ & 0x00000001) != 0);
     }
     /**
-     * <code>.LNHPDECBPMO ILLJNLJAADM = 4;</code>
+     * <code>.LNHPDECBPMO ILLJNLJAADM = 10;</code>
      * @return The iLLJNLJAADM.
      */
     @java.lang.Override
@@ -190,25 +168,25 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
       return iLLJNLJAADM_ == null ? emu.grasscutter.net.proto.LNHPDECBPMOOuterClass.LNHPDECBPMO.getDefaultInstance() : iLLJNLJAADM_;
     }
     /**
-     * <code>.LNHPDECBPMO ILLJNLJAADM = 4;</code>
+     * <code>.LNHPDECBPMO ILLJNLJAADM = 10;</code>
      */
     @java.lang.Override
     public emu.grasscutter.net.proto.LNHPDECBPMOOuterClass.LNHPDECBPMOOrBuilder getILLJNLJAADMOrBuilder() {
       return iLLJNLJAADM_ == null ? emu.grasscutter.net.proto.LNHPDECBPMOOuterClass.LNHPDECBPMO.getDefaultInstance() : iLLJNLJAADM_;
     }
 
-    public static final int TEAM_INFO_LIST_FIELD_NUMBER = 9;
+    public static final int TEAM_INFO_LIST_FIELD_NUMBER = 15;
     @SuppressWarnings("serial")
     private java.util.List<emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMF> teamInfoList_;
     /**
-     * <code>repeated .JLHFIDHPJMF team_info_list = 9;</code>
+     * <code>repeated .JLHFIDHPJMF team_info_list = 15;</code>
      */
     @java.lang.Override
     public java.util.List<emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMF> getTeamInfoListList() {
       return teamInfoList_;
     }
     /**
-     * <code>repeated .JLHFIDHPJMF team_info_list = 9;</code>
+     * <code>repeated .JLHFIDHPJMF team_info_list = 15;</code>
      */
     @java.lang.Override
     public java.util.List<? extends emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMFOrBuilder> 
@@ -216,21 +194,21 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
       return teamInfoList_;
     }
     /**
-     * <code>repeated .JLHFIDHPJMF team_info_list = 9;</code>
+     * <code>repeated .JLHFIDHPJMF team_info_list = 15;</code>
      */
     @java.lang.Override
     public int getTeamInfoListCount() {
       return teamInfoList_.size();
     }
     /**
-     * <code>repeated .JLHFIDHPJMF team_info_list = 9;</code>
+     * <code>repeated .JLHFIDHPJMF team_info_list = 15;</code>
      */
     @java.lang.Override
     public emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMF getTeamInfoList(int index) {
       return teamInfoList_.get(index);
     }
     /**
-     * <code>repeated .JLHFIDHPJMF team_info_list = 9;</code>
+     * <code>repeated .JLHFIDHPJMF team_info_list = 15;</code>
      */
     @java.lang.Override
     public emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMFOrBuilder getTeamInfoListOrBuilder(
@@ -238,12 +216,12 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
       return teamInfoList_.get(index);
     }
 
-    public static final int EQUIP_GUID_LIST_FIELD_NUMBER = 13;
+    public static final int EQUIP_GUID_LIST_FIELD_NUMBER = 3;
     @SuppressWarnings("serial")
     private com.google.protobuf.Internal.LongList equipGuidList_ =
         emptyLongList();
     /**
-     * <code>repeated uint64 equip_guid_list = 13;</code>
+     * <code>repeated uint64 equip_guid_list = 3;</code>
      * @return A list containing the equipGuidList.
      */
     @java.lang.Override
@@ -252,14 +230,14 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
       return equipGuidList_;
     }
     /**
-     * <code>repeated uint64 equip_guid_list = 13;</code>
+     * <code>repeated uint64 equip_guid_list = 3;</code>
      * @return The count of equipGuidList.
      */
     public int getEquipGuidListCount() {
       return equipGuidList_.size();
     }
     /**
-     * <code>repeated uint64 equip_guid_list = 13;</code>
+     * <code>repeated uint64 equip_guid_list = 3;</code>
      * @param index The index of the element to return.
      * @return The equipGuidList at the given index.
      */
@@ -268,10 +246,32 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
     }
     private int equipGuidListMemoizedSerializedSize = -1;
 
-    public static final int AAKAOLKKNGC_FIELD_NUMBER = 15;
+    public static final int COST_TIME_FIELD_NUMBER = 1;
+    private int costTime_ = 0;
+    /**
+     * <code>uint32 cost_time = 1;</code>
+     * @return The costTime.
+     */
+    @java.lang.Override
+    public int getCostTime() {
+      return costTime_;
+    }
+
+    public static final int IS_FINISHED_FIELD_NUMBER = 9;
+    private boolean isFinished_ = false;
+    /**
+     * <code>bool is_finished = 9;</code>
+     * @return The isFinished.
+     */
+    @java.lang.Override
+    public boolean getIsFinished() {
+      return isFinished_;
+    }
+
+    public static final int AAKAOLKKNGC_FIELD_NUMBER = 14;
     private int aAKAOLKKNGC_ = 0;
     /**
-     * <code>uint32 AAKAOLKKNGC = 15;</code>
+     * <code>uint32 AAKAOLKKNGC = 14;</code>
      * @return The aAKAOLKKNGC.
      */
     @java.lang.Override
@@ -294,53 +294,36 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
       getSerializedSize();
-      if (isFinished_ != false) {
-        output.writeBool(1, isFinished_);
-      }
       if (costTime_ != 0) {
-        output.writeUInt32(3, costTime_);
-      }
-      if (((bitField0_ & 0x00000001) != 0)) {
-        output.writeMessage(4, getILLJNLJAADM());
-      }
-      for (int i = 0; i < teamInfoList_.size(); i++) {
-        output.writeMessage(9, teamInfoList_.get(i));
+        output.writeUInt32(1, costTime_);
       }
       if (getEquipGuidListList().size() > 0) {
-        output.writeUInt32NoTag(106);
+        output.writeUInt32NoTag(26);
         output.writeUInt32NoTag(equipGuidListMemoizedSerializedSize);
       }
       for (int i = 0; i < equipGuidList_.size(); i++) {
         output.writeUInt64NoTag(equipGuidList_.getLong(i));
       }
+      if (isFinished_ != false) {
+        output.writeBool(9, isFinished_);
+      }
+      if (((bitField0_ & 0x00000001) != 0)) {
+        output.writeMessage(10, getILLJNLJAADM());
+      }
       if (aAKAOLKKNGC_ != 0) {
-        output.writeUInt32(15, aAKAOLKKNGC_);
+        output.writeUInt32(14, aAKAOLKKNGC_);
+      }
+      for (int i = 0; i < teamInfoList_.size(); i++) {
+        output.writeMessage(15, teamInfoList_.get(i));
       }
       getUnknownFields().writeTo(output);
     }
     private int computeSerializedSize_0() {
       int size = 0;
-      if (isFinished_ != false) {
-        size += com.google.protobuf.CodedOutputStream
-          .computeBoolSize(1, isFinished_);
-      }
       if (costTime_ != 0) {
         size += com.google.protobuf.CodedOutputStream
-          .computeUInt32Size(3, costTime_);
+          .computeUInt32Size(1, costTime_);
       }
-      if (((bitField0_ & 0x00000001) != 0)) {
-        size += com.google.protobuf.CodedOutputStream
-          .computeMessageSize(4, getILLJNLJAADM());
-      }
-
-          {
-            final int count = teamInfoList_.size();
-            for (int i = 0; i < count; i++) {
-              size += com.google.protobuf.CodedOutputStream
-                .computeMessageSizeNoTag(teamInfoList_.get(i));
-            }
-            size += 1 * count;
-          }
       {
         int dataSize = 0;
         for (int i = 0; i < equipGuidList_.size(); i++) {
@@ -355,10 +338,27 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
         }
         equipGuidListMemoizedSerializedSize = dataSize;
       }
+      if (isFinished_ != false) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeBoolSize(9, isFinished_);
+      }
+      if (((bitField0_ & 0x00000001) != 0)) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeMessageSize(10, getILLJNLJAADM());
+      }
       if (aAKAOLKKNGC_ != 0) {
         size += com.google.protobuf.CodedOutputStream
-          .computeUInt32Size(15, aAKAOLKKNGC_);
+          .computeUInt32Size(14, aAKAOLKKNGC_);
       }
+
+          {
+            final int count = teamInfoList_.size();
+            for (int i = 0; i < count; i++) {
+              size += com.google.protobuf.CodedOutputStream
+                .computeMessageSizeNoTag(teamInfoList_.get(i));
+            }
+            size += 1 * count;
+          }
       return size;
     }
     @java.lang.Override
@@ -383,10 +383,6 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
       }
       emu.grasscutter.net.proto.DDBNDHNGEMFOuterClass.DDBNDHNGEMF other = (emu.grasscutter.net.proto.DDBNDHNGEMFOuterClass.DDBNDHNGEMF) obj;
 
-      if (getIsFinished()
-          != other.getIsFinished()) return false;
-      if (getCostTime()
-          != other.getCostTime()) return false;
       if (hasILLJNLJAADM() != other.hasILLJNLJAADM()) return false;
       if (hasILLJNLJAADM()) {
         if (!getILLJNLJAADM()
@@ -396,6 +392,10 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
           .equals(other.getTeamInfoListList())) return false;
       if (!getEquipGuidListList()
           .equals(other.getEquipGuidListList())) return false;
+      if (getCostTime()
+          != other.getCostTime()) return false;
+      if (getIsFinished()
+          != other.getIsFinished()) return false;
       if (getAAKAOLKKNGC()
           != other.getAAKAOLKKNGC()) return false;
       if (!getUnknownFields().equals(other.getUnknownFields())) return false;
@@ -409,11 +409,6 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
       }
       int hash = 41;
       hash = (19 * hash) + getDescriptor().hashCode();
-      hash = (37 * hash) + IS_FINISHED_FIELD_NUMBER;
-      hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
-          getIsFinished());
-      hash = (37 * hash) + COST_TIME_FIELD_NUMBER;
-      hash = (53 * hash) + getCostTime();
       if (hasILLJNLJAADM()) {
         hash = (37 * hash) + ILLJNLJAADM_FIELD_NUMBER;
         hash = (53 * hash) + getILLJNLJAADM().hashCode();
@@ -426,6 +421,11 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
         hash = (37 * hash) + EQUIP_GUID_LIST_FIELD_NUMBER;
         hash = (53 * hash) + getEquipGuidListList().hashCode();
       }
+      hash = (37 * hash) + COST_TIME_FIELD_NUMBER;
+      hash = (53 * hash) + getCostTime();
+      hash = (37 * hash) + IS_FINISHED_FIELD_NUMBER;
+      hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+          getIsFinished());
       hash = (37 * hash) + AAKAOLKKNGC_FIELD_NUMBER;
       hash = (53 * hash) + getAAKAOLKKNGC();
       hash = (29 * hash) + getUnknownFields().hashCode();
@@ -566,8 +566,6 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
       public Builder clear() {
         super.clear();
         bitField0_ = 0;
-        isFinished_ = false;
-        costTime_ = 0;
         iLLJNLJAADM_ = null;
         if (iLLJNLJAADMBuilder_ != null) {
           iLLJNLJAADMBuilder_.dispose();
@@ -579,8 +577,10 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
           teamInfoList_ = null;
           teamInfoListBuilder_.clear();
         }
-        bitField0_ = (bitField0_ & ~0x00000008);
+        bitField0_ = (bitField0_ & ~0x00000002);
         equipGuidList_ = emptyLongList();
+        costTime_ = 0;
+        isFinished_ = false;
         aAKAOLKKNGC_ = 0;
         return this;
       }
@@ -616,9 +616,9 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
 
       private void buildPartialRepeatedFields(emu.grasscutter.net.proto.DDBNDHNGEMFOuterClass.DDBNDHNGEMF result) {
         if (teamInfoListBuilder_ == null) {
-          if (((bitField0_ & 0x00000008) != 0)) {
+          if (((bitField0_ & 0x00000002) != 0)) {
             teamInfoList_ = java.util.Collections.unmodifiableList(teamInfoList_);
-            bitField0_ = (bitField0_ & ~0x00000008);
+            bitField0_ = (bitField0_ & ~0x00000002);
           }
           result.teamInfoList_ = teamInfoList_;
         } else {
@@ -628,22 +628,22 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
 
       private void buildPartial0(emu.grasscutter.net.proto.DDBNDHNGEMFOuterClass.DDBNDHNGEMF result) {
         int from_bitField0_ = bitField0_;
-        if (((from_bitField0_ & 0x00000001) != 0)) {
-          result.isFinished_ = isFinished_;
-        }
-        if (((from_bitField0_ & 0x00000002) != 0)) {
-          result.costTime_ = costTime_;
-        }
         int to_bitField0_ = 0;
-        if (((from_bitField0_ & 0x00000004) != 0)) {
+        if (((from_bitField0_ & 0x00000001) != 0)) {
           result.iLLJNLJAADM_ = iLLJNLJAADMBuilder_ == null
               ? iLLJNLJAADM_
               : iLLJNLJAADMBuilder_.build();
           to_bitField0_ |= 0x00000001;
         }
-        if (((from_bitField0_ & 0x00000010) != 0)) {
+        if (((from_bitField0_ & 0x00000004) != 0)) {
           equipGuidList_.makeImmutable();
           result.equipGuidList_ = equipGuidList_;
+        }
+        if (((from_bitField0_ & 0x00000008) != 0)) {
+          result.costTime_ = costTime_;
+        }
+        if (((from_bitField0_ & 0x00000010) != 0)) {
+          result.isFinished_ = isFinished_;
         }
         if (((from_bitField0_ & 0x00000020) != 0)) {
           result.aAKAOLKKNGC_ = aAKAOLKKNGC_;
@@ -663,12 +663,6 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
 
       public Builder mergeFrom(emu.grasscutter.net.proto.DDBNDHNGEMFOuterClass.DDBNDHNGEMF other) {
         if (other == emu.grasscutter.net.proto.DDBNDHNGEMFOuterClass.DDBNDHNGEMF.getDefaultInstance()) return this;
-        if (other.getIsFinished() != false) {
-          setIsFinished(other.getIsFinished());
-        }
-        if (other.getCostTime() != 0) {
-          setCostTime(other.getCostTime());
-        }
         if (other.hasILLJNLJAADM()) {
           mergeILLJNLJAADM(other.getILLJNLJAADM());
         }
@@ -676,7 +670,7 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
           if (!other.teamInfoList_.isEmpty()) {
             if (teamInfoList_.isEmpty()) {
               teamInfoList_ = other.teamInfoList_;
-              bitField0_ = (bitField0_ & ~0x00000008);
+              bitField0_ = (bitField0_ & ~0x00000002);
             } else {
               ensureTeamInfoListIsMutable();
               teamInfoList_.addAll(other.teamInfoList_);
@@ -689,7 +683,7 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
               teamInfoListBuilder_.dispose();
               teamInfoListBuilder_ = null;
               teamInfoList_ = other.teamInfoList_;
-              bitField0_ = (bitField0_ & ~0x00000008);
+              bitField0_ = (bitField0_ & ~0x00000002);
               teamInfoListBuilder_ = 
                 com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
                    internalGetTeamInfoListFieldBuilder() : null;
@@ -702,12 +696,18 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
           if (equipGuidList_.isEmpty()) {
             equipGuidList_ = other.equipGuidList_;
             equipGuidList_.makeImmutable();
-            bitField0_ |= 0x00000010;
+            bitField0_ |= 0x00000004;
           } else {
             ensureEquipGuidListIsMutable();
             equipGuidList_.addAll(other.equipGuidList_);
           }
           onChanged();
+        }
+        if (other.getCostTime() != 0) {
+          setCostTime(other.getCostTime());
+        }
+        if (other.getIsFinished() != false) {
+          setIsFinished(other.getIsFinished());
         }
         if (other.getAAKAOLKKNGC() != 0) {
           setAAKAOLKKNGC(other.getAAKAOLKKNGC());
@@ -737,23 +737,44 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
                 done = true;
                 break;
               case 8: {
-                isFinished_ = input.readBool();
-                bitField0_ |= 0x00000001;
+                costTime_ = input.readUInt32();
+                bitField0_ |= 0x00000008;
                 break;
               } // case 8
               case 24: {
-                costTime_ = input.readUInt32();
-                bitField0_ |= 0x00000002;
+                long v = input.readUInt64();
+                ensureEquipGuidListIsMutable();
+                equipGuidList_.addLong(v);
                 break;
               } // case 24
-              case 34: {
+              case 26: {
+                int length = input.readRawVarint32();
+                int limit = input.pushLimit(length);
+                ensureEquipGuidListIsMutable();
+                while (input.getBytesUntilLimit() > 0) {
+                  equipGuidList_.addLong(input.readUInt64());
+                }
+                input.popLimit(limit);
+                break;
+              } // case 26
+              case 72: {
+                isFinished_ = input.readBool();
+                bitField0_ |= 0x00000010;
+                break;
+              } // case 72
+              case 82: {
                 input.readMessage(
                     internalGetILLJNLJAADMFieldBuilder().getBuilder(),
                     extensionRegistry);
-                bitField0_ |= 0x00000004;
+                bitField0_ |= 0x00000001;
                 break;
-              } // case 34
-              case 74: {
+              } // case 82
+              case 112: {
+                aAKAOLKKNGC_ = input.readUInt32();
+                bitField0_ |= 0x00000020;
+                break;
+              } // case 112
+              case 122: {
                 emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMF m =
                     input.readMessage(
                         emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMF.parser(),
@@ -765,28 +786,7 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
                   teamInfoListBuilder_.addMessage(m);
                 }
                 break;
-              } // case 74
-              case 104: {
-                long v = input.readUInt64();
-                ensureEquipGuidListIsMutable();
-                equipGuidList_.addLong(v);
-                break;
-              } // case 104
-              case 106: {
-                int length = input.readRawVarint32();
-                int limit = input.pushLimit(length);
-                ensureEquipGuidListIsMutable();
-                while (input.getBytesUntilLimit() > 0) {
-                  equipGuidList_.addLong(input.readUInt64());
-                }
-                input.popLimit(limit);
-                break;
-              } // case 106
-              case 120: {
-                aAKAOLKKNGC_ = input.readUInt32();
-                bitField0_ |= 0x00000020;
-                break;
-              } // case 120
+              } // case 122
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                   done = true; // was an endgroup tag
@@ -804,82 +804,18 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
       }
       private int bitField0_;
 
-      private boolean isFinished_ ;
-      /**
-       * <code>bool is_finished = 1;</code>
-       * @return The isFinished.
-       */
-      @java.lang.Override
-      public boolean getIsFinished() {
-        return isFinished_;
-      }
-      /**
-       * <code>bool is_finished = 1;</code>
-       * @param value The isFinished to set.
-       * @return This builder for chaining.
-       */
-      public Builder setIsFinished(boolean value) {
-
-        isFinished_ = value;
-        bitField0_ |= 0x00000001;
-        onChanged();
-        return this;
-      }
-      /**
-       * <code>bool is_finished = 1;</code>
-       * @return This builder for chaining.
-       */
-      public Builder clearIsFinished() {
-        bitField0_ = (bitField0_ & ~0x00000001);
-        isFinished_ = false;
-        onChanged();
-        return this;
-      }
-
-      private int costTime_ ;
-      /**
-       * <code>uint32 cost_time = 3;</code>
-       * @return The costTime.
-       */
-      @java.lang.Override
-      public int getCostTime() {
-        return costTime_;
-      }
-      /**
-       * <code>uint32 cost_time = 3;</code>
-       * @param value The costTime to set.
-       * @return This builder for chaining.
-       */
-      public Builder setCostTime(int value) {
-
-        costTime_ = value;
-        bitField0_ |= 0x00000002;
-        onChanged();
-        return this;
-      }
-      /**
-       * <code>uint32 cost_time = 3;</code>
-       * @return This builder for chaining.
-       */
-      public Builder clearCostTime() {
-        bitField0_ = (bitField0_ & ~0x00000002);
-        costTime_ = 0;
-        onChanged();
-        return this;
-      }
-
       private emu.grasscutter.net.proto.LNHPDECBPMOOuterClass.LNHPDECBPMO iLLJNLJAADM_;
       private com.google.protobuf.SingleFieldBuilder<
           emu.grasscutter.net.proto.LNHPDECBPMOOuterClass.LNHPDECBPMO, emu.grasscutter.net.proto.LNHPDECBPMOOuterClass.LNHPDECBPMO.Builder, emu.grasscutter.net.proto.LNHPDECBPMOOuterClass.LNHPDECBPMOOrBuilder> iLLJNLJAADMBuilder_;
       /**
-       * <code>.LNHPDECBPMO ILLJNLJAADM = 4;</code>
+       * <code>.LNHPDECBPMO ILLJNLJAADM = 10;</code>
        * @return Whether the iLLJNLJAADM field is set.
        */
       public boolean hasILLJNLJAADM() {
-        return ((bitField0_ & 0x00000004) != 0);
+        return ((bitField0_ & 0x00000001) != 0);
       }
       /**
-       * <code>.LNHPDECBPMO ILLJNLJAADM = 4;</code>
+       * <code>.LNHPDECBPMO ILLJNLJAADM = 10;</code>
        * @return The iLLJNLJAADM.
        */
       public emu.grasscutter.net.proto.LNHPDECBPMOOuterClass.LNHPDECBPMO getILLJNLJAADM() {
@@ -890,7 +826,7 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
         }
       }
       /**
-       * <code>.LNHPDECBPMO ILLJNLJAADM = 4;</code>
+       * <code>.LNHPDECBPMO ILLJNLJAADM = 10;</code>
        */
       public Builder setILLJNLJAADM(emu.grasscutter.net.proto.LNHPDECBPMOOuterClass.LNHPDECBPMO value) {
         if (iLLJNLJAADMBuilder_ == null) {
@@ -899,12 +835,12 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
         } else {
           iLLJNLJAADMBuilder_.setMessage(value);
         }
-        bitField0_ |= 0x00000004;
+        bitField0_ |= 0x00000001;
         onChanged();
         return this;
       }
       /**
-       * <code>.LNHPDECBPMO ILLJNLJAADM = 4;</code>
+       * <code>.LNHPDECBPMO ILLJNLJAADM = 10;</code>
        */
       public Builder setILLJNLJAADM(
           emu.grasscutter.net.proto.LNHPDECBPMOOuterClass.LNHPDECBPMO.Builder builderForValue) {
@@ -913,16 +849,16 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
         } else {
           iLLJNLJAADMBuilder_.setMessage(builderForValue.build());
         }
-        bitField0_ |= 0x00000004;
+        bitField0_ |= 0x00000001;
         onChanged();
         return this;
       }
       /**
-       * <code>.LNHPDECBPMO ILLJNLJAADM = 4;</code>
+       * <code>.LNHPDECBPMO ILLJNLJAADM = 10;</code>
        */
       public Builder mergeILLJNLJAADM(emu.grasscutter.net.proto.LNHPDECBPMOOuterClass.LNHPDECBPMO value) {
         if (iLLJNLJAADMBuilder_ == null) {
-          if (((bitField0_ & 0x00000004) != 0) &&
+          if (((bitField0_ & 0x00000001) != 0) &&
             iLLJNLJAADM_ != null &&
             iLLJNLJAADM_ != emu.grasscutter.net.proto.LNHPDECBPMOOuterClass.LNHPDECBPMO.getDefaultInstance()) {
             getILLJNLJAADMBuilder().mergeFrom(value);
@@ -933,16 +869,16 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
           iLLJNLJAADMBuilder_.mergeFrom(value);
         }
         if (iLLJNLJAADM_ != null) {
-          bitField0_ |= 0x00000004;
+          bitField0_ |= 0x00000001;
           onChanged();
         }
         return this;
       }
       /**
-       * <code>.LNHPDECBPMO ILLJNLJAADM = 4;</code>
+       * <code>.LNHPDECBPMO ILLJNLJAADM = 10;</code>
        */
       public Builder clearILLJNLJAADM() {
-        bitField0_ = (bitField0_ & ~0x00000004);
+        bitField0_ = (bitField0_ & ~0x00000001);
         iLLJNLJAADM_ = null;
         if (iLLJNLJAADMBuilder_ != null) {
           iLLJNLJAADMBuilder_.dispose();
@@ -952,15 +888,15 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
         return this;
       }
       /**
-       * <code>.LNHPDECBPMO ILLJNLJAADM = 4;</code>
+       * <code>.LNHPDECBPMO ILLJNLJAADM = 10;</code>
        */
       public emu.grasscutter.net.proto.LNHPDECBPMOOuterClass.LNHPDECBPMO.Builder getILLJNLJAADMBuilder() {
-        bitField0_ |= 0x00000004;
+        bitField0_ |= 0x00000001;
         onChanged();
         return internalGetILLJNLJAADMFieldBuilder().getBuilder();
       }
       /**
-       * <code>.LNHPDECBPMO ILLJNLJAADM = 4;</code>
+       * <code>.LNHPDECBPMO ILLJNLJAADM = 10;</code>
        */
       public emu.grasscutter.net.proto.LNHPDECBPMOOuterClass.LNHPDECBPMOOrBuilder getILLJNLJAADMOrBuilder() {
         if (iLLJNLJAADMBuilder_ != null) {
@@ -971,7 +907,7 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
         }
       }
       /**
-       * <code>.LNHPDECBPMO ILLJNLJAADM = 4;</code>
+       * <code>.LNHPDECBPMO ILLJNLJAADM = 10;</code>
        */
       private com.google.protobuf.SingleFieldBuilder<
           emu.grasscutter.net.proto.LNHPDECBPMOOuterClass.LNHPDECBPMO, emu.grasscutter.net.proto.LNHPDECBPMOOuterClass.LNHPDECBPMO.Builder, emu.grasscutter.net.proto.LNHPDECBPMOOuterClass.LNHPDECBPMOOrBuilder> 
@@ -990,9 +926,9 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
       private java.util.List<emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMF> teamInfoList_ =
         java.util.Collections.emptyList();
       private void ensureTeamInfoListIsMutable() {
-        if (!((bitField0_ & 0x00000008) != 0)) {
+        if (!((bitField0_ & 0x00000002) != 0)) {
           teamInfoList_ = new java.util.ArrayList<emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMF>(teamInfoList_);
-          bitField0_ |= 0x00000008;
+          bitField0_ |= 0x00000002;
          }
       }
 
@@ -1000,7 +936,7 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
           emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMF, emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMF.Builder, emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMFOrBuilder> teamInfoListBuilder_;
 
       /**
-       * <code>repeated .JLHFIDHPJMF team_info_list = 9;</code>
+       * <code>repeated .JLHFIDHPJMF team_info_list = 15;</code>
        */
       public java.util.List<emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMF> getTeamInfoListList() {
         if (teamInfoListBuilder_ == null) {
@@ -1010,7 +946,7 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
         }
       }
       /**
-       * <code>repeated .JLHFIDHPJMF team_info_list = 9;</code>
+       * <code>repeated .JLHFIDHPJMF team_info_list = 15;</code>
        */
       public int getTeamInfoListCount() {
         if (teamInfoListBuilder_ == null) {
@@ -1020,7 +956,7 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
         }
       }
       /**
-       * <code>repeated .JLHFIDHPJMF team_info_list = 9;</code>
+       * <code>repeated .JLHFIDHPJMF team_info_list = 15;</code>
        */
       public emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMF getTeamInfoList(int index) {
         if (teamInfoListBuilder_ == null) {
@@ -1030,7 +966,7 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
         }
       }
       /**
-       * <code>repeated .JLHFIDHPJMF team_info_list = 9;</code>
+       * <code>repeated .JLHFIDHPJMF team_info_list = 15;</code>
        */
       public Builder setTeamInfoList(
           int index, emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMF value) {
@@ -1045,7 +981,7 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
         return this;
       }
       /**
-       * <code>repeated .JLHFIDHPJMF team_info_list = 9;</code>
+       * <code>repeated .JLHFIDHPJMF team_info_list = 15;</code>
        */
       public Builder setTeamInfoList(
           int index, emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMF.Builder builderForValue) {
@@ -1059,7 +995,7 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
         return this;
       }
       /**
-       * <code>repeated .JLHFIDHPJMF team_info_list = 9;</code>
+       * <code>repeated .JLHFIDHPJMF team_info_list = 15;</code>
        */
       public Builder addTeamInfoList(emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMF value) {
         if (teamInfoListBuilder_ == null) {
@@ -1073,7 +1009,7 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
         return this;
       }
       /**
-       * <code>repeated .JLHFIDHPJMF team_info_list = 9;</code>
+       * <code>repeated .JLHFIDHPJMF team_info_list = 15;</code>
        */
       public Builder addTeamInfoList(
           int index, emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMF value) {
@@ -1088,7 +1024,7 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
         return this;
       }
       /**
-       * <code>repeated .JLHFIDHPJMF team_info_list = 9;</code>
+       * <code>repeated .JLHFIDHPJMF team_info_list = 15;</code>
        */
       public Builder addTeamInfoList(
           emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMF.Builder builderForValue) {
@@ -1102,7 +1038,7 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
         return this;
       }
       /**
-       * <code>repeated .JLHFIDHPJMF team_info_list = 9;</code>
+       * <code>repeated .JLHFIDHPJMF team_info_list = 15;</code>
        */
       public Builder addTeamInfoList(
           int index, emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMF.Builder builderForValue) {
@@ -1116,7 +1052,7 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
         return this;
       }
       /**
-       * <code>repeated .JLHFIDHPJMF team_info_list = 9;</code>
+       * <code>repeated .JLHFIDHPJMF team_info_list = 15;</code>
        */
       public Builder addAllTeamInfoList(
           java.lang.Iterable<? extends emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMF> values) {
@@ -1131,12 +1067,12 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
         return this;
       }
       /**
-       * <code>repeated .JLHFIDHPJMF team_info_list = 9;</code>
+       * <code>repeated .JLHFIDHPJMF team_info_list = 15;</code>
        */
       public Builder clearTeamInfoList() {
         if (teamInfoListBuilder_ == null) {
           teamInfoList_ = java.util.Collections.emptyList();
-          bitField0_ = (bitField0_ & ~0x00000008);
+          bitField0_ = (bitField0_ & ~0x00000002);
           onChanged();
         } else {
           teamInfoListBuilder_.clear();
@@ -1144,7 +1080,7 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
         return this;
       }
       /**
-       * <code>repeated .JLHFIDHPJMF team_info_list = 9;</code>
+       * <code>repeated .JLHFIDHPJMF team_info_list = 15;</code>
        */
       public Builder removeTeamInfoList(int index) {
         if (teamInfoListBuilder_ == null) {
@@ -1157,14 +1093,14 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
         return this;
       }
       /**
-       * <code>repeated .JLHFIDHPJMF team_info_list = 9;</code>
+       * <code>repeated .JLHFIDHPJMF team_info_list = 15;</code>
        */
       public emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMF.Builder getTeamInfoListBuilder(
           int index) {
         return internalGetTeamInfoListFieldBuilder().getBuilder(index);
       }
       /**
-       * <code>repeated .JLHFIDHPJMF team_info_list = 9;</code>
+       * <code>repeated .JLHFIDHPJMF team_info_list = 15;</code>
        */
       public emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMFOrBuilder getTeamInfoListOrBuilder(
           int index) {
@@ -1174,7 +1110,7 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
         }
       }
       /**
-       * <code>repeated .JLHFIDHPJMF team_info_list = 9;</code>
+       * <code>repeated .JLHFIDHPJMF team_info_list = 15;</code>
        */
       public java.util.List<? extends emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMFOrBuilder> 
            getTeamInfoListOrBuilderList() {
@@ -1185,14 +1121,14 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
         }
       }
       /**
-       * <code>repeated .JLHFIDHPJMF team_info_list = 9;</code>
+       * <code>repeated .JLHFIDHPJMF team_info_list = 15;</code>
        */
       public emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMF.Builder addTeamInfoListBuilder() {
         return internalGetTeamInfoListFieldBuilder().addBuilder(
             emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMF.getDefaultInstance());
       }
       /**
-       * <code>repeated .JLHFIDHPJMF team_info_list = 9;</code>
+       * <code>repeated .JLHFIDHPJMF team_info_list = 15;</code>
        */
       public emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMF.Builder addTeamInfoListBuilder(
           int index) {
@@ -1200,7 +1136,7 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
             index, emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMF.getDefaultInstance());
       }
       /**
-       * <code>repeated .JLHFIDHPJMF team_info_list = 9;</code>
+       * <code>repeated .JLHFIDHPJMF team_info_list = 15;</code>
        */
       public java.util.List<emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMF.Builder> 
            getTeamInfoListBuilderList() {
@@ -1213,7 +1149,7 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
           teamInfoListBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
               emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMF, emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMF.Builder, emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.JLHFIDHPJMFOrBuilder>(
                   teamInfoList_,
-                  ((bitField0_ & 0x00000008) != 0),
+                  ((bitField0_ & 0x00000002) != 0),
                   getParentForChildren(),
                   isClean());
           teamInfoList_ = null;
@@ -1226,10 +1162,10 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
         if (!equipGuidList_.isModifiable()) {
           equipGuidList_ = makeMutableCopy(equipGuidList_);
         }
-        bitField0_ |= 0x00000010;
+        bitField0_ |= 0x00000004;
       }
       /**
-       * <code>repeated uint64 equip_guid_list = 13;</code>
+       * <code>repeated uint64 equip_guid_list = 3;</code>
        * @return A list containing the equipGuidList.
        */
       public java.util.List<java.lang.Long>
@@ -1238,14 +1174,14 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
         return equipGuidList_;
       }
       /**
-       * <code>repeated uint64 equip_guid_list = 13;</code>
+       * <code>repeated uint64 equip_guid_list = 3;</code>
        * @return The count of equipGuidList.
        */
       public int getEquipGuidListCount() {
         return equipGuidList_.size();
       }
       /**
-       * <code>repeated uint64 equip_guid_list = 13;</code>
+       * <code>repeated uint64 equip_guid_list = 3;</code>
        * @param index The index of the element to return.
        * @return The equipGuidList at the given index.
        */
@@ -1253,7 +1189,7 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
         return equipGuidList_.getLong(index);
       }
       /**
-       * <code>repeated uint64 equip_guid_list = 13;</code>
+       * <code>repeated uint64 equip_guid_list = 3;</code>
        * @param index The index to set the value at.
        * @param value The equipGuidList to set.
        * @return This builder for chaining.
@@ -1263,12 +1199,12 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
 
         ensureEquipGuidListIsMutable();
         equipGuidList_.setLong(index, value);
-        bitField0_ |= 0x00000010;
+        bitField0_ |= 0x00000004;
         onChanged();
         return this;
       }
       /**
-       * <code>repeated uint64 equip_guid_list = 13;</code>
+       * <code>repeated uint64 equip_guid_list = 3;</code>
        * @param value The equipGuidList to add.
        * @return This builder for chaining.
        */
@@ -1276,12 +1212,12 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
 
         ensureEquipGuidListIsMutable();
         equipGuidList_.addLong(value);
-        bitField0_ |= 0x00000010;
+        bitField0_ |= 0x00000004;
         onChanged();
         return this;
       }
       /**
-       * <code>repeated uint64 equip_guid_list = 13;</code>
+       * <code>repeated uint64 equip_guid_list = 3;</code>
        * @param values The equipGuidList to add.
        * @return This builder for chaining.
        */
@@ -1290,24 +1226,88 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
         ensureEquipGuidListIsMutable();
         com.google.protobuf.AbstractMessageLite.Builder.addAll(
             values, equipGuidList_);
+        bitField0_ |= 0x00000004;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>repeated uint64 equip_guid_list = 3;</code>
+       * @return This builder for chaining.
+       */
+      public Builder clearEquipGuidList() {
+        equipGuidList_ = emptyLongList();
+        bitField0_ = (bitField0_ & ~0x00000004);
+        onChanged();
+        return this;
+      }
+
+      private int costTime_ ;
+      /**
+       * <code>uint32 cost_time = 1;</code>
+       * @return The costTime.
+       */
+      @java.lang.Override
+      public int getCostTime() {
+        return costTime_;
+      }
+      /**
+       * <code>uint32 cost_time = 1;</code>
+       * @param value The costTime to set.
+       * @return This builder for chaining.
+       */
+      public Builder setCostTime(int value) {
+
+        costTime_ = value;
+        bitField0_ |= 0x00000008;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>uint32 cost_time = 1;</code>
+       * @return This builder for chaining.
+       */
+      public Builder clearCostTime() {
+        bitField0_ = (bitField0_ & ~0x00000008);
+        costTime_ = 0;
+        onChanged();
+        return this;
+      }
+
+      private boolean isFinished_ ;
+      /**
+       * <code>bool is_finished = 9;</code>
+       * @return The isFinished.
+       */
+      @java.lang.Override
+      public boolean getIsFinished() {
+        return isFinished_;
+      }
+      /**
+       * <code>bool is_finished = 9;</code>
+       * @param value The isFinished to set.
+       * @return This builder for chaining.
+       */
+      public Builder setIsFinished(boolean value) {
+
+        isFinished_ = value;
         bitField0_ |= 0x00000010;
         onChanged();
         return this;
       }
       /**
-       * <code>repeated uint64 equip_guid_list = 13;</code>
+       * <code>bool is_finished = 9;</code>
        * @return This builder for chaining.
        */
-      public Builder clearEquipGuidList() {
-        equipGuidList_ = emptyLongList();
+      public Builder clearIsFinished() {
         bitField0_ = (bitField0_ & ~0x00000010);
+        isFinished_ = false;
         onChanged();
         return this;
       }
 
       private int aAKAOLKKNGC_ ;
       /**
-       * <code>uint32 AAKAOLKKNGC = 15;</code>
+       * <code>uint32 AAKAOLKKNGC = 14;</code>
        * @return The aAKAOLKKNGC.
        */
       @java.lang.Override
@@ -1315,7 +1315,7 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
         return aAKAOLKKNGC_;
       }
       /**
-       * <code>uint32 AAKAOLKKNGC = 15;</code>
+       * <code>uint32 AAKAOLKKNGC = 14;</code>
        * @param value The aAKAOLKKNGC to set.
        * @return This builder for chaining.
        */
@@ -1327,7 +1327,7 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
         return this;
       }
       /**
-       * <code>uint32 AAKAOLKKNGC = 15;</code>
+       * <code>uint32 AAKAOLKKNGC = 14;</code>
        * @return This builder for chaining.
        */
       public Builder clearAAKAOLKKNGC() {
@@ -1403,11 +1403,11 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
   static {
     java.lang.String[] descriptorData = {
       "\n\021DDBNDHNGEMF.proto\032\021JLHFIDHPJMF.proto\032\021" +
-      "LNHPDECBPMO.proto\"\254\001\n\013DDBNDHNGEMF\022\023\n\013is_" +
-      "finished\030\001 \001(\010\022\021\n\tcost_time\030\003 \001(\r\022!\n\013ILL" +
-      "JNLJAADM\030\004 \001(\0132\014.LNHPDECBPMO\022$\n\016team_inf" +
-      "o_list\030\t \003(\0132\014.JLHFIDHPJMF\022\027\n\017equip_guid" +
-      "_list\030\r \003(\004\022\023\n\013AAKAOLKKNGC\030\017 \001(\rB\033\n\031emu." +
+      "LNHPDECBPMO.proto\"\254\001\n\013DDBNDHNGEMF\022!\n\013ILL" +
+      "JNLJAADM\030\n \001(\0132\014.LNHPDECBPMO\022$\n\016team_inf" +
+      "o_list\030\017 \003(\0132\014.JLHFIDHPJMF\022\027\n\017equip_guid" +
+      "_list\030\003 \003(\004\022\021\n\tcost_time\030\001 \001(\r\022\023\n\013is_fin" +
+      "ished\030\t \001(\010\022\023\n\013AAKAOLKKNGC\030\016 \001(\rB\033\n\031emu." +
       "grasscutter.net.protob\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
@@ -1421,7 +1421,7 @@ public final class DDBNDHNGEMFOuterClass extends com.google.protobuf.GeneratedFi
     internal_static_DDBNDHNGEMF_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_DDBNDHNGEMF_descriptor,
-        new java.lang.String[] { "IsFinished", "CostTime", "ILLJNLJAADM", "TeamInfoList", "EquipGuidList", "AAKAOLKKNGC", });
+        new java.lang.String[] { "ILLJNLJAADM", "TeamInfoList", "EquipGuidList", "CostTime", "IsFinished", "AAKAOLKKNGC", });
     descriptor.resolveAllFeaturesImmutable();
     emu.grasscutter.net.proto.JLHFIDHPJMFOuterClass.getDescriptor();
     emu.grasscutter.net.proto.LNHPDECBPMOOuterClass.getDescriptor();

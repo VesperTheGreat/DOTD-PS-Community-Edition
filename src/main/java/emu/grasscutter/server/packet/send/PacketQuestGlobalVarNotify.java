@@ -13,11 +13,12 @@ public final class PacketQuestGlobalVarNotify extends BasePacket {
                 QuestGlobalVarNotify.newBuilder()
                         .addAllVarList(
                                 player.getQuestGlobalVariables().entrySet().stream()
-                                        .map(entry ->
-                                                QuestGlobalVar.newBuilder()
-                                                        .setKey(entry.getKey())
-                                                        .setValue(entry.getValue())
-                                                        .build())
+                                        .map(
+                                                entry ->
+                                                        QuestGlobalVar.newBuilder()
+                                                                .setKey(entry.getKey())
+                                                                .setValue(entry.getValue())
+                                                                .build())
                                         .toList())
                         .build());
     }

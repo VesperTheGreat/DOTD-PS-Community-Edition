@@ -102,9 +102,7 @@ public final class PlayerCloneService {
                 }
 
                 targetUid =
-                        requestedUid == 0
-                                ? allocateTargetUid()
-                                : validateRequestedUid(requestedUid);
+                        requestedUid == 0 ? allocateTargetUid() : validateRequestedUid(requestedUid);
                 int sourceUid = sourcePlayer.getUid();
 
                 var database = DatabaseManager.getGameDatabase();
@@ -115,8 +113,7 @@ public final class PlayerCloneService {
                             "Source player document disappeared while cloning UID " + sourceUid);
                 }
 
-                // Persist the player graph before publishing the account. Until the account
-                // document
+                // Persist the player graph before publishing the account. Until the account document
                 // exists, the snapshot cannot be logged into half-cloned.
                 Document targetPlayerDocument = new Document(sourcePlayerDocument);
                 targetPlayerDocument.put("_id", targetUid);
@@ -133,8 +130,7 @@ public final class PlayerCloneService {
                     }
                 }
 
-                // If the source came back while the snapshot was being copied, refuse to publish
-                // it.
+                // If the source came back while the snapshot was being copied, refuse to publish it.
                 ensureOffline(sourceAccount);
 
                 Account targetAccount =
@@ -178,7 +174,8 @@ public final class PlayerCloneService {
         var database = DatabaseManager.getGameDatabase();
         var players = database.getCollection("players");
         Document targetPlayer =
-                players.find(
+                players
+                        .find(
                                 com.mongodb.client.model.Filters.and(
                                         eq("_id", targetUid), eq("accountId", targetAccountId)))
                         .first();
@@ -187,7 +184,9 @@ public final class PlayerCloneService {
         // If another writer won a UID race before our player insert, leave its data untouched.
         if (targetPlayer != null) {
             for (OwnedCollection owned : OWNED_COLLECTIONS) {
-                database.getCollection(owned.name()).deleteMany(eq(owned.ownerField(), targetUid));
+                database
+                        .getCollection(owned.name())
+                        .deleteMany(eq(owned.ownerField(), targetUid));
             }
             players.deleteOne(
                     com.mongodb.client.model.Filters.and(
@@ -196,7 +195,7 @@ public final class PlayerCloneService {
 
         DatabaseManager.getAccountDatastore()
                 .find(Account.class)
-                .filter(dev.morphia.query.filters.Filters.eq("_id", targetAccountId))
+                .filter(dev.morphia.query.experimental.filters.Filters.eq("_id", targetAccountId))
                 .delete();
     }
 

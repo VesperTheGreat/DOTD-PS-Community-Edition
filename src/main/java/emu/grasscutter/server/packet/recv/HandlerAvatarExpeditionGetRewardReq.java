@@ -5,9 +5,8 @@ import emu.grasscutter.game.inventory.GameItem;
 import emu.grasscutter.game.props.ActionReason;
 import emu.grasscutter.net.packet.*;
 import emu.grasscutter.net.proto.AvatarExpeditionGetRewardReqOuterClass.AvatarExpeditionGetRewardReq;
-import emu.grasscutter.net.proto.AvatarExpeditionRewardInfo._AvatarExpeditionRewardInfo;
 import emu.grasscutter.net.proto.PacketHeadOuterClass.PacketHead;
-import emu.grasscutter.net.proto.RetcodeOuterClass.Retcode;
+import emu.grasscutter.net.proto.AvatarExpeditionRewardInfo._AvatarExpeditionRewardInfo;
 import emu.grasscutter.server.game.GameSession;
 import emu.grasscutter.server.packet.send.*;
 import java.util.*;
@@ -27,14 +26,8 @@ public class HandlerAvatarExpeditionGetRewardReq extends PacketHandler {
         } catch (Exception ignored) {
         }
 
-        synchronized (player) {
-            claim(session, req, clientSeq);
-        }
-    }
+        ExpeditionHelper.refreshFinishedStates(player);
 
-    private void claim(GameSession session, AvatarExpeditionGetRewardReq req, int clientSeq) {
-        var player = session.getPlayer();
-        boolean changed = ExpeditionHelper.refreshFinishedStates(player);
         List<GameItem> allItems = new ArrayList<>();
         List<_AvatarExpeditionRewardInfo> rewardInfos = new ArrayList<>();
 
@@ -52,43 +45,21 @@ public class HandlerAvatarExpeditionGetRewardReq extends PacketHandler {
             }
         }
 
-        List<Long> claimedGuids = new ArrayList<>();
         for (var entry : toClaim) {
             long guid = entry.getKey();
             ExpeditionInfo expInfo = entry.getValue();
-            List<GameItem> items;
-            try {
-                var rolled = ExpeditionHelper.rollRewards(player, expInfo);
-                if (rolled.isEmpty()) continue;
-                items = rolled.get();
-            } catch (IllegalArgumentException
-                    | IllegalStateException
-                    | ArithmeticException invalidData) {
-                continue;
-            }
-            if (items.isEmpty()) continue;
+            List<GameItem> items = ExpeditionHelper.rollRewards(player, expInfo);
             allItems.addAll(items);
             rewardInfos.add(PacketAvatarExpeditionGetRewardRsp.toRewardInfo(guid, expInfo, items));
-            claimedGuids.add(guid);
+            player.removeExpeditionInfo(guid);
         }
 
-        Retcode result = Retcode.RET_AVATAR_EXPEDITION_NO_AVATAR_CAN_TAKE_REWARD;
         if (!allItems.isEmpty()) {
-            var delivery = player.getInventory().addItems(allItems, ActionReason.ExpeditionReward);
-            if (delivery.allAccepted()) {
-                claimedGuids.forEach(player::removeExpeditionInfo);
-                changed = true;
-                result = Retcode.RET_SUCC;
-            } else {
-                rewardInfos.clear();
-                result = Retcode.RET_ITEM_EXCEED_LIMIT;
-            }
+            player.getInventory().addItems(allItems, ActionReason.ExpeditionReward);
         }
 
-        if (changed) player.save();
-        var rsp =
-                new PacketAvatarExpeditionGetRewardRsp(
-                        player.getExpeditionInfo(), rewardInfos, result);
+        player.save();
+        var rsp = new PacketAvatarExpeditionGetRewardRsp(player.getExpeditionInfo(), rewardInfos);
         if (clientSeq > 0) {
             rsp.buildHeader(clientSeq);
         }

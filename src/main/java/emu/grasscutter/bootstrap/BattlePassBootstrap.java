@@ -1,6 +1,6 @@
 /*
  * Decompiled with CFR 0.152.
- *
+ * 
  * Could not load the following classes:
  *  emu.grasscutter.Grasscutter
  *  emu.grasscutter.game.battlepass.BattlePassManager
@@ -26,7 +26,8 @@ public final class BattlePassBootstrap {
     private static final int OPEN_STATE_BATTLE_PASS = 1300;
     private static final int OPEN_STATE_BATTLE_PASS_ENTRY = 1301;
 
-    private BattlePassBootstrap() {}
+    private BattlePassBootstrap() {
+    }
 
     public static void onLogin(Player player) {
         if (player == null) {
@@ -39,17 +40,13 @@ public final class BattlePassBootstrap {
         try {
             BattlePassBootstrap.unlockBattlePassOpenStates(player);
             battlePassManager.save();
-            player.sendPacket((BasePacket) new PacketBattlePassAllDataNotify(player));
-            player.sendPacket((BasePacket) new PacketBattlePassCurScheduleUpdateNotify(player));
-            player.sendPacket((BasePacket) new PacketBeyondBattlePassAllDataNotify(player));
-            player.sendPacket(
-                    (BasePacket) new PacketBeyondBattlePassCurScheduleUpdateNotify(player));
-        } catch (Throwable throwable) {
-            Grasscutter.getLogger()
-                    .warn(
-                            "BattlePassBootstrap: login init failed uid={}",
-                            (Object) player.getUid(),
-                            (Object) throwable);
+            player.sendPacket((BasePacket)new PacketBattlePassAllDataNotify(player));
+            player.sendPacket((BasePacket)new PacketBattlePassCurScheduleUpdateNotify(player));
+            player.sendPacket((BasePacket)new PacketBeyondBattlePassAllDataNotify(player));
+            player.sendPacket((BasePacket)new PacketBeyondBattlePassCurScheduleUpdateNotify(player));
+        }
+        catch (Throwable throwable) {
+            Grasscutter.getLogger().warn("BattlePassBootstrap: login init failed uid={}", (Object)player.getUid(), (Object)throwable);
         }
     }
 
@@ -58,3 +55,4 @@ public final class BattlePassBootstrap {
         player.getProgressManager().forceSetOpenState(1301, 1);
     }
 }
+

@@ -8,7 +8,6 @@ import com.google.protobuf.Message;
 import com.google.protobuf.UnknownFieldSet;
 import emu.grasscutter.Grasscutter;
 import emu.grasscutter.server.game.GameSession;
-import emu.grasscutter.utils.ProtoSniff;
 import java.lang.reflect.Method;
 import java.util.HexFormat;
 import java.util.Map;
@@ -22,16 +21,12 @@ public final class DecodedPacketLogger {
     private DecodedPacketLogger() {}
 
     /**
-     * Log a packet independently of whether the server has a handler for its opcode. Payload
-     * decoding is optional, and undecodable bytes remain available for debugging.
+     * Log a packet independently of whether the server has a handler for its opcode.
+     * Payload decoding is optional, and undecodable bytes remain available for debugging.
      */
-    public static void logDecodedPacket(
-            GameSession session,
-            String direction,
-            int opcode,
-            byte[] payload,
-            PacketHandler handler) {
-        if (payload == null || !shouldDump(opcode, "RECV".equals(direction), handler)) {
+    public static void logDecodedPacket(GameSession session, String direction, int opcode,
+            byte[] payload, PacketHandler handler) {
+        if (payload == null || !shouldDump(opcode)) {
             return;
         }
 
@@ -40,48 +35,30 @@ public final class DecodedPacketLogger {
         Grasscutter.getLogger().info("{}: {} ({}){}", direction, name, opcode, handlerLabel);
 
         if (GAME_INFO.isShowPacketPayload) {
-            Grasscutter.getLogger()
-                    .info(
-                            "{}",
-                            formatPayload(
-                                    opcode, payload, handler, GAME_INFO.isShowPacketRawFields));
+            Grasscutter.getLogger().info("{}", formatPayload(opcode, payload, handler));
         }
     }
 
     static String formatPayload(int opcode, byte[] payload, PacketHandler handler) {
-        return formatPayload(opcode, payload, handler, false);
-    }
-
-    static String formatPayload(
-            int opcode, byte[] payload, PacketHandler handler, boolean includeRawFields) {
         var parser = findParser(opcode, handler);
-        byte[] decodedPayload =
-                ProtoFieldNumberOverrides.toGeneratedFieldNumbers(opcode, handler, payload);
-        String formatted = null;
         if (parser.isPresent()) {
             try {
-                Object result = parser.get().invoke(null, (Object) decodedPayload);
+                Object result = parser.get().invoke(null, (Object) payload);
                 if (result instanceof Message message) {
-                    formatted = message.toString();
+                    return message.toString();
                 }
             } catch (ReflectiveOperationException ignored) {
                 // Preserve the wire bytes if this payload cannot be decoded as its named message.
             }
         }
 
-        if (formatted == null) {
-            var raw = new StringBuilder("payload=").append(HexFormat.of().formatHex(payload));
-            try {
-                raw.append(", rawFields=").append(UnknownFieldSet.parseFrom(payload));
-            } catch (InvalidProtocolBufferException ignored) {
-                raw.append(" (non-protobuf payload)");
-            }
-            formatted = raw.toString();
+        var raw = new StringBuilder("payload=").append(HexFormat.of().formatHex(payload));
+        try {
+            raw.append(", rawFields=").append(UnknownFieldSet.parseFrom(payload));
+        } catch (InvalidProtocolBufferException ignored) {
+            raw.append(" (non-protobuf payload)");
         }
-
-        return includeRawFields
-                ? formatted + "\nrawWireFields=" + ProtoSniff.describe(payload)
-                : formatted;
+        return raw.toString();
     }
 
     static Optional<Method> findParser(int opcode, PacketHandler handler) {
@@ -99,34 +76,26 @@ public final class DecodedPacketLogger {
         }
 
         String className = PROTO_PACKAGE + messageName + "OuterClass$" + messageName;
-        return PARSER_CACHE.computeIfAbsent(
-                className,
-                ignored -> {
-                    try {
-                        Class<?> type = Class.forName(className);
-                        if (!Message.class.isAssignableFrom(type)) {
-                            return Optional.empty();
-                        }
-                        return Optional.of(type.getMethod("parseFrom", byte[].class));
-                    } catch (ReflectiveOperationException e) {
-                        return Optional.empty();
-                    }
-                });
+        return PARSER_CACHE.computeIfAbsent(className, ignored -> {
+            try {
+                Class<?> type = Class.forName(className);
+                if (!Message.class.isAssignableFrom(type)) {
+                    return Optional.empty();
+                }
+                return Optional.of(type.getMethod("parseFrom", byte[].class));
+            } catch (ReflectiveOperationException e) {
+                return Optional.empty();
+            }
+        });
     }
 
     static boolean shouldDump(int opcode) {
-        return shouldDump(opcode, false, null);
-    }
-
-    static boolean shouldDump(int opcode, boolean received, PacketHandler handler) {
         if (PacketOpcodes.BANNED_PACKETS.contains(opcode)) {
             return false;
         }
         return switch (GAME_INFO.logPackets) {
-            case ALL ->
-                    !PacketOpcodesUtils.LOOP_PACKETS.contains(opcode)
-                            || GAME_INFO.isShowLoopPackets;
-            case MISSING -> received && handler == null;
+            case ALL -> !PacketOpcodesUtils.LOOP_PACKETS.contains(opcode)
+                    || GAME_INFO.isShowLoopPackets;
             case WHITELIST -> SERVER.debugWhitelist.contains(opcode);
             case BLACKLIST -> !SERVER.debugBlacklist.contains(opcode);
             default -> false;

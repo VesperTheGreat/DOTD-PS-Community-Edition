@@ -3,17 +3,18 @@ package emu.grasscutter.utils;
 import emu.grasscutter.GameConstants;
 import emu.grasscutter.server.game.GameSession;
 import emu.grasscutter.server.packet.send.PacketWindSeedClientNotify;
+
 import java.nio.charset.StandardCharsets;
 
 /**
  * The compiled-Lua shell sent to the client at login, which rebrands the beta watermark.
  *
- * <p>Unlike a payload that overwrites the watermark wholesale, this chunk runs a {@code gsub} on
- * the existing text and replaces only the {@code "UID:"} prefix. The player's UID stays on screen
- * and only the label in front of it changes.
+ * <p>Unlike a payload that overwrites the watermark wholesale, this chunk runs a {@code gsub} on the
+ * existing text and replaces only the {@code "UID:"} prefix. The player's UID stays on screen and
+ * only the label in front of it changes.
  *
- * <p>The baked array stays pristine; at startup a copy has its {@code 0.0.0} placeholder stamped
- * with the running game version and that copy is sent to clients.
+ * <p>The built-in array is always what goes out; at startup its {@code 0.0.0} placeholder is
+ * stamped with the running game version.
  */
 public class LuaShell {
     /** Called once from main during startup. */
@@ -22,10 +23,7 @@ public class LuaShell {
     }
 
     public static void getLoginLuaShell() {
-        // Stamp a private copy so the baked chunk stays reproducible for callers that inspect it.
-        var shell = luaShell.clone();
-        updateLuaShellWithGameVersion(shell, GameConstants.VERSION);
-        activeShell = shell;
+        updateLuaShellWithGameVersion(GameConstants.VERSION);
     }
 
     public static void sendLuaShell(GameSession session, byte[] shell) {
@@ -33,13 +31,12 @@ public class LuaShell {
     }
 
     public static void sendLoginLuaShell(GameSession session) {
-        sendLuaShell(session, getLuaShell());
+        sendLuaShell(session, luaShell);
     }
 
     /** Returns the shell currently in use, for callers that build their own packet. */
     public static byte[] getLuaShell() {
-        var shell = activeShell;
-        return shell != null ? shell : luaShell;
+        return luaShell;
     }
 
     /**
@@ -53,18 +50,14 @@ public class LuaShell {
      * @param gameVersion game version such as "7.0.0"
      */
     public static void updateLuaShellWithGameVersion(String gameVersion) {
-        updateLuaShellWithGameVersion(luaShell, gameVersion);
-    }
-
-    private static void updateLuaShellWithGameVersion(byte[] shell, String gameVersion) {
         if (gameVersion == null) return;
         if (gameVersion.length() < 5) gameVersion += "00000";
 
         byte[] placeholder = "0.0.0".getBytes(StandardCharsets.UTF_8);
         byte[] verBytes = gameVersion.substring(0, 5).getBytes(StandardCharsets.UTF_8);
-        int versionOffset = indexOf(shell, placeholder);
+        int versionOffset = indexOf(luaShell, placeholder);
         if (versionOffset >= 0) {
-            System.arraycopy(verBytes, 0, shell, versionOffset, placeholder.length);
+            System.arraycopy(verBytes, 0, luaShell, versionOffset, placeholder.length);
         }
     }
 
@@ -76,9 +69,6 @@ public class LuaShell {
         }
         return -1;
     }
-
-    /** The version-stamped copy currently sent to clients; null until startup stamps it. */
-    private static volatile byte[] activeShell;
 
     /*
      * Equivalent Lua source:

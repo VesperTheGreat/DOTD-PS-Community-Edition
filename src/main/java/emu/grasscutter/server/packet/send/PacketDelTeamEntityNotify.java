@@ -22,10 +22,7 @@ public class PacketDelTeamEntityNotify extends BasePacket {
         super(PacketOpcodes.DelTeamEntityNotify);
 
         DelTeamEntityNotify proto =
-                DelTeamEntityNotify.newBuilder()
-                        .setSceneId(sceneId)
-                        .addAllDelEntityIdList(list)
-                        .build();
+                DelTeamEntityNotify.newBuilder().setSceneId(sceneId).addAllDelEntityIdList(list).build();
 
         this.setData(proto);
     }

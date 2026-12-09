@@ -1,7 +1,7 @@
 package emu.grasscutter.server.http.handlers;
 
 import emu.grasscutter.server.http.Router;
-import io.javalin.config.RoutesConfig;
+import io.javalin.Javalin;
 import io.javalin.http.Context;
 
 /** Handles logging requests made to the server. */
@@ -12,10 +12,10 @@ public final class LogHandler implements Router {
     }
 
     @Override
-    public void applyRoutes(RoutesConfig routes) {
+    public void applyRoutes(Javalin javalin) {
         // overseauspider.yuanshen.com
-        routes.post("/log", LogHandler::log);
+        javalin.post("/log", LogHandler::log);
         // log-upload-os.mihoyo.com
-        routes.post("/crash/dataUpload", LogHandler::log);
+        javalin.post("/crash/dataUpload", LogHandler::log);
     }
 }

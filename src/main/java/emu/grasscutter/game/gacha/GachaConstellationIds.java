@@ -4,7 +4,8 @@
 package emu.grasscutter.game.gacha;
 
 public final class GachaConstellationIds {
-    private GachaConstellationIds() {}
+    private GachaConstellationIds() {
+    }
 
     public static int fromGachaItemId(int n) {
         if (n >= 4100 && n < 5000) {

@@ -9,8 +9,7 @@ public class PacketTowerMiddleLevelChangeTeamNotify extends BasePacket {
         super(PacketOpcodes.TowerMiddleLevelChangeTeamNotify);
 
         TowerMiddleLevelChangeTeamNotifyOuterClass.TowerMiddleLevelChangeTeamNotify proto =
-                TowerMiddleLevelChangeTeamNotifyOuterClass.TowerMiddleLevelChangeTeamNotify
-                        .newBuilder()
+                TowerMiddleLevelChangeTeamNotifyOuterClass.TowerMiddleLevelChangeTeamNotify.newBuilder()
                         .build();
 
         this.setData(proto);

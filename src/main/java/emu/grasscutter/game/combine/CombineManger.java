@@ -5,12 +5,9 @@ import emu.grasscutter.data.*;
 import emu.grasscutter.data.common.ItemParamData;
 import emu.grasscutter.data.excels.CombineData;
 import emu.grasscutter.game.inventory.GameItem;
-import emu.grasscutter.game.inventory.InventoryAddPolicy;
-import emu.grasscutter.game.inventory.ItemType;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.ActionReason;
 import emu.grasscutter.game.quest.LiyuePerfumeQuestSupport;
-import emu.grasscutter.game.systems.ReliquarySystem;
 import emu.grasscutter.net.proto.RetcodeOuterClass.Retcode;
 import emu.grasscutter.server.game.*;
 import emu.grasscutter.server.packet.send.*;
@@ -22,10 +19,6 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class CombineManger extends BaseGameSystem {
-    // Shared by the 7.2 ReliquaryDecomposeExcel recipes.
-    private static final int RELIQUARIES_PER_EXCHANGE = 3;
-    private static final int RELIQUARY_EXCHANGE_RANK = 5;
-    private static final int MAX_RELIQUARY_EXCHANGE_INPUTS = 39;
     private static final Int2ObjectMap<List<Integer>> reliquaryDecomposeData =
             new Int2ObjectOpenHashMap<>();
 
@@ -36,9 +29,10 @@ public class CombineManger extends BaseGameSystem {
     public static void initialize() {
         try {
             DataLoader.loadList("ReliquaryDecompose.json", ReliquaryDecomposeEntry.class)
-                    .forEach(entry -> {
-                        reliquaryDecomposeData.put(entry.getConfigId(), entry.getItems());
-                    });
+                    .forEach(
+                            entry -> {
+                                reliquaryDecomposeData.put(entry.getConfigId(), entry.getItems());
+                            });
             Grasscutter.getLogger()
                     .debug("Loaded {} reliquary decompose entries.", reliquaryDecomposeData.size());
         } catch (Exception ex) {
@@ -118,22 +112,13 @@ public class CombineManger extends BaseGameSystem {
                         .addItems(
                                 List.of(new GameItem(output, resultCount)),
                                 ActionReason.Combine,
-                                InventoryAddPolicy.ALL_OR_NOTHING,
+                                emu.grasscutter.game.inventory.InventoryAddPolicy.ALL_OR_NOTHING,
                                 () ->
                                         player.getInventory()
                                                 .payItems(material, count, ActionReason.Combine),
                                 () -> {});
         if (!granted.allAccepted()) {
-            var reason =
-                    granted.entries().isEmpty()
-                            ? Retcode.RET_SVR_ERROR
-                            : switch (granted.entries().getFirst().status()) {
-                                case AUTHORIZATION_FAILED -> Retcode.RET_ITEM_COUNT_NOT_ENOUGH;
-                                case CAPACITY_FULL -> Retcode.RET_PACK_EXCEED_MAX_WEIGHT;
-                                case STACK_LIMIT -> Retcode.RET_ITEM_EXCEED_LIMIT;
-                                default -> Retcode.RET_SVR_ERROR;
-                            };
-            player.sendPacket(new PacketCombineRsp(reason.getNumber()));
+            player.sendPacket(new PacketCombineRsp(Retcode.RET_ITEM_EXCEED_LIMIT_VALUE));
             return null;
         }
 
@@ -147,7 +132,8 @@ public class CombineManger extends BaseGameSystem {
 
         CombineResult result = new CombineResult();
         result.setMaterial(scaleItems(material, count));
-        result.setResult(List.of(new ItemParamData(combineData.getResultItemId(), resultCount)));
+        result.setResult(
+                List.of(new ItemParamData(combineData.getResultItemId(), resultCount)));
         result.setExtra(List.of());
         result.setBack(List.of());
 
@@ -168,69 +154,50 @@ public class CombineManger extends BaseGameSystem {
                 .collect(Collectors.toList());
     }
 
-    public void decomposeReliquaries(Player player, int configId, int count, List<Long> input) {
-        var granted = exchangeReliquaries(player, configId, count, input);
-        player.sendPacket(
-                granted == null
-                        ? new PacketReliquaryDecomposeRsp(
-                                Retcode.RET_RELIQUARY_DECOMPOSE_PARAM_ERROR)
-                        : new PacketReliquaryDecomposeRsp(granted));
-    }
-
-    private List<Long> exchangeReliquaries(
+    public synchronized void decomposeReliquaries(
             Player player, int configId, int count, List<Long> input) {
         List<Integer> possibleDrops = reliquaryDecomposeData.get(configId);
-        if (possibleDrops == null
-                || possibleDrops.isEmpty()
-                || count <= 0
-                || input == null
-                || count > MAX_RELIQUARY_EXCHANGE_INPUTS / RELIQUARIES_PER_EXCHANGE
-                || input.size() != count * RELIQUARIES_PER_EXCHANGE
+        if (possibleDrops == null || possibleDrops.isEmpty()
+                || possibleDrops.stream().anyMatch(id -> {
+                    var data = GameData.getItemDataMap().get(id.intValue());
+                    return data == null || data.getItemType() != emu.grasscutter.game.inventory.ItemType.ITEM_RELIQUARY;
+                })) {
+            player.sendPacket(
+                    new PacketReliquaryDecomposeRsp(Retcode.RET_RELIQUARY_DECOMPOSE_PARAM_ERROR));
+            return;
+        }
+
+        if (count <= 0 || input == null || input.size() != (long) count * 3
                 || new HashSet<>(input).size() != input.size()) {
-            return null;
+            player.sendPacket(
+                    new PacketReliquaryDecomposeRsp(Retcode.RET_RELIQUARY_DECOMPOSE_PARAM_ERROR));
+            return;
         }
 
-        var inventory = player.getInventory();
-        synchronized (inventory) {
-            var consumed = new ArrayList<GameItem>(input.size());
-            for (Long guid : input) {
-                if (guid == null || guid == 0L) return null;
-                var item = inventory.getItemByGuid(guid);
-                if (item == null
-                        || item.getCount() != 1
-                        || item.getItemData() == null
-                        || item.getItemType() != ItemType.ITEM_RELIQUARY
-                        || item.getItemData().getRankLevel() != RELIQUARY_EXCHANGE_RANK
-                        || !item.isDestroyable()
-                        || ReliquarySystem.pending(player, item)) {
-                    return null;
-                }
-                consumed.add(item);
+        for (long guid : input) {
+            var relic = player.getInventory().getItemByGuid(guid);
+            if (relic == null
+                    || !relic.isDestroyable()
+                    || emu.grasscutter.game.systems.ReliquarySystem.pending(player, relic)) {
+                player.sendPacket(
+                        new PacketReliquaryDecomposeRsp(Retcode.RET_RELIQUARY_DECOMPOSE_PARAM_ERROR));
+                return;
             }
-
-            // Inputs free their own slots, so an inventory at capacity can still exchange them.
-            var tab = inventory.getInventoryTab(ItemType.ITEM_RELIQUARY);
-            if (tab == null
-                    || (long) tab.getSize() - consumed.size() + count > tab.getMaxCapacity()) {
-                return null;
-            }
-
-            var output = new ArrayList<GameItem>(count);
-            for (int i = 0; i < count; i++) {
-                int id = Utils.drawRandomListElement(possibleDrops);
-                var data = GameData.getItemDataMap().get(id);
-                if (data == null
-                        || data.getItemType() != ItemType.ITEM_RELIQUARY
-                        || data.getRankLevel() != RELIQUARY_EXCHANGE_RANK
-                        || data.isUseOnGain()) {
-                    return null;
-                }
-                output.add(new GameItem(data));
-            }
-
-            consumed.forEach(inventory::removeItem);
-            if (!inventory.addItems(output).allAccepted()) return null;
-            return output.stream().map(GameItem::getGuid).toList();
         }
+
+        for (long guid : input) {
+            player.getInventory().removeItem(guid);
+        }
+
+        List<Long> resultItems = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            int itemId = Utils.drawRandomListElement(possibleDrops);
+            GameItem newReliquary = new GameItem(itemId, 1);
+
+            player.getInventory().addItem(newReliquary);
+            resultItems.add(newReliquary.getGuid());
+        }
+
+        player.sendPacket(new PacketReliquaryDecomposeRsp(resultItems));
     }
 }

@@ -1,8 +1,10 @@
 package emu.grasscutter.data.excels.tower;
 
 import emu.grasscutter.data.*;
-import java.util.List;
+
 import lombok.Getter;
+
+import java.util.List;
 
 /** Star chest and chamber rewards per rotation reward group and floor number. */
 @ResourceType(name = "TowerRewardExcelConfigData.json")

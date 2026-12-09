@@ -1,7 +1,6 @@
 package emu.grasscutter.server.packet.recv;
 
 import emu.grasscutter.game.player.Player;
-import emu.grasscutter.game.props.SceneType;
 import emu.grasscutter.net.packet.*;
 import emu.grasscutter.net.proto.DungeonPlayerDieReqOuterClass.DungeonPlayerDieReq;
 import emu.grasscutter.net.proto.RetcodeOuterClass.Retcode;
@@ -17,17 +16,8 @@ public class HandlerDungeonPlayerDieReq extends PacketHandler {
 
         Player player = session.getPlayer();
 
-        var scene = player.getScene();
-        var dungeon = scene != null ? scene.getDungeonManager() : null;
-        boolean result =
-                scene != null
-                        && scene.getSceneType() == SceneType.SCENE_DUNGEON
-                        && dungeon != null
-                        && (req.getDungeonId() == 0
-                                || req.getDungeonId() == dungeon.getDungeonData().getId())
-                        && scene.respawnPlayer(player);
+        boolean result = player.getScene().respawnPlayer(player);
 
-        player.sendPacket(
-                new PacketDungeonPlayerDieRsp(result ? Retcode.RET_SUCC : Retcode.RET_FAIL));
+        player.sendPacket(new PacketDungeonPlayerDieRsp(result ? Retcode.RET_SUCC : Retcode.RET_FAIL));
     }
 }

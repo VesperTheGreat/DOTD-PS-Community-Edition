@@ -10,14 +10,8 @@ final class Quest351NativePrerequisiteTest {
     private static final Gson GSON = new Gson();
 
     private static QuestData.QuestAcceptCondition cond(String type, int id, int state) {
-        String json =
-                "{\"type\":\""
-                        + type
-                        + "\",\"param\":["
-                        + id
-                        + ","
-                        + state
-                        + ",0],\"param_str\":\"\"}";
+        String json = "{\"type\":\"" + type
+                + "\",\"param\":[" + id + "," + state + ",0],\"param_str\":\"\"}";
         return GSON.fromJson(json, QuestData.QuestAcceptCondition.class);
     }
 
@@ -42,10 +36,9 @@ final class Quest351NativePrerequisiteTest {
 
     @Test
     void native351MultipleConditionsRetainOrderAndSemantics() {
-        var nativeValue =
-                List.of(
-                        cond("QUEST_COND_STATE_EQUAL", 35106, 3),
-                        cond("QUEST_COND_STATE_NOT_EQUAL", 35105, 3));
+        var nativeValue = List.of(
+                cond("QUEST_COND_STATE_EQUAL", 35106, 3),
+                cond("QUEST_COND_STATE_NOT_EQUAL", 35105, 3));
         var chosen = QuestData.selectNativePrologueAcceptConditions(351, List.of(), nativeValue);
         assertEquals(2, chosen.size());
         assertEquals("QUEST_COND_STATE_NOT_EQUAL", chosen.get(1).getType().name());

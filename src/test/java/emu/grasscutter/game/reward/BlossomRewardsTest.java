@@ -11,53 +11,43 @@ import org.junit.jupiter.api.Test;
 
 class BlossomRewardsTest {
     private static RewardConfiguration rewards() throws IOException {
-        var items =
-                new ItemIdRegistry(
-                        Map.of(
-                                101, "Character EXP",
-                                102, "Adventure EXP",
-                                105, "Companionship EXP",
-                                201, "Primogem",
-                                202, "Mora",
-                                104001, "Wanderer's Advice",
-                                104002, "Adventurer's Experience",
-                                104003, "Hero's Wit"));
+        var names = new java.util.HashMap<Integer, String>(Map.of(
+                101, "Character EXP",
+                102, "Adventure EXP",
+                105, "Companionship EXP",
+                201, "Primogem",
+                202, "Mora",
+                104001, "Wanderer's Advice",
+                104002, "Adventurer's Experience",
+                104003, "Hero's Wit",
+                104013, "Mystic Enhancement Ore"));
+        var categories = new java.util.HashMap<Integer, String>();
+        categories.put(104001, "Character EXP Materials");
+        categories.put(104002, "Character EXP Materials");
+        categories.put(104003, "Character EXP Materials");
+        categories.put(104013, "Weapon Enhancement Materials");
+        var items = new ItemIdRegistry(names, categories);
         String yaml = RewardConfiguration.readBundled("loot.yaml");
         assertFalse(yaml.contains("revelation_"), "Blossom rewards must not use loot.yaml");
         var loot = YamlLootTables.parse("{}", items::resolve);
         String selectors = RewardConfiguration.readBundled("blossoms.lcss");
-        assertEquals(1, selectors.lines().filter(line -> line.equals("blossom {")).count());
-        assertEquals(
-                1,
-                selectors
-                        .lines()
-                        .filter(line -> line.equals("blossom[type=\"wealth\"] {"))
-                        .count());
-        assertEquals(
-                1,
-                selectors
-                        .lines()
-                        .filter(line -> line.equals("blossom[type=\"revelation\"] {"))
-                        .count());
-        assertEquals(
-                14,
-                selectors
-                        .lines()
-                        .filter(line ->
-                                line.stripLeading().startsWith("&[WR=")
-                                        || line.stripLeading().startsWith("&[6 <= WR <= 9]"))
-                        .count());
-        assertEquals(
-                0,
-                selectors
-                        .lines()
-                        .filter(line -> line.stripLeading().startsWith("&[type="))
-                        .count());
+        assertEquals(1, selectors.lines().filter(line ->
+                line.equals("blossom {")).count());
+        assertEquals(1, selectors.lines().filter(line ->
+                line.equals("blossom[type=\"wealth\"] {")).count());
+        assertEquals(1, selectors.lines().filter(line ->
+                line.equals("blossom[type=\"revelation\"] {")).count());
+        assertEquals(20, selectors.lines().filter(line ->
+                line.stripLeading().startsWith("&[WR=")
+                        || line.stripLeading().startsWith("&[6 <= WR <= 9]")).count());
+        assertEquals(0, selectors.lines().filter(line ->
+                line.stripLeading().startsWith("&[type=")).count());
         var warnings = new java.util.ArrayList<String>();
         assertEquals(21, RewardCssParser.parse(selectors, warnings::add).size());
         assertTrue(warnings.isEmpty(), warnings.toString());
         assertFalse(selectors.contains("astaps.loot."));
-        return new RewardConfiguration(loot, CssRewards.parse(selectors, items, loot));
+        return new RewardConfiguration(loot, CssRewards.parse(
+                selectors, items, loot));
     }
 
     @Test
@@ -67,14 +57,11 @@ class BlossomRewardsTest {
         int[] friendship = {10, 15, 15, 15, 15, 20, 20, 20, 20, 20};
         int[] primogems = {25, 50, 75, 100, 125, 150, 175, 225, 250, 275};
         for (int wl = 0; wl <= 9; wl++) {
-            assertEquals(
-                    Map.of(102, 100, 105, friendship[wl], 202, mora[wl]),
+            assertEquals(Map.of(102, 100, 105, friendship[wl], 201, primogems[wl], 202, mora[wl]),
                     config.rollBlossom("wealth", wl, 1, new Random(wl)));
-            assertEquals(
-                    Map.of(102, 200, 105, friendship[wl] * 2, 202, mora[wl] * 2),
+            assertEquals(Map.of(102, 200, 105, friendship[wl] * 2, 201, primogems[wl] * 2, 202, mora[wl] * 2),
                     config.rollBlossom("wealth", wl, 2, new Random(wl)));
-            assertEquals(
-                    Map.of(102, 300, 105, friendship[wl] * 3, 202, mora[wl] * 3),
+            assertEquals(Map.of(102, 300, 105, friendship[wl] * 3, 201, primogems[wl] * 3, 202, mora[wl] * 3),
                     config.rollBlossom("wealth", wl, 3, new Random(wl)));
         }
     }
@@ -82,31 +69,27 @@ class BlossomRewardsTest {
     @Test
     void revelationUsesIndependentTripleRolls() throws IOException {
         var config = rewards();
-        int[][] advice = {{7, 8}, {10, 12}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}};
-        int[][] adventurer = {{3, 4}, {5, 6}, {10, 11}, {13, 14}, {6, 7}, {6, 7}, {6, 7}};
-        int[][] hero = {{0, 0}, {0, 0}, {0, 0}, {0, 0}, {2, 3}, {3, 4}, {4, 5}};
+        int[][] advice = {{7,8}, {10,12}, {0,0}, {0,0}, {0,0}, {0,0}, {0,0}, {0,0}, {0,0}, {0,0}};
+        int[][] adventurer = {{3,4}, {5,6}, {10,11}, {13,14}, {6,7}, {6,7}, {6,7}, {6,7}, {6,7}, {6,7}};
+        int[][] hero = {{0,0}, {0,0}, {0,0}, {0,0}, {2,3}, {3,4}, {4,5}, {5,6}, {6,7}, {7,8}};
         for (int wl = 0; wl <= 9; wl++) {
             int tier = Math.min(wl, 9);
             var result = config.rollBlossom("revelation", wl, 1, new Random(wl));
             assertEquals(100, result.get(102));
             assertTrue(result.get(105) > 0);
             assertFalse(result.containsKey(202));
-            for (var expected :
-                    new Object[][] {
-                        {104001, advice[tier]}, {104002, adventurer[tier]}, {104003, hero[tier]}
-                    }) {
+            int[] ore = {5, 5, 10, 10, 15, 15, 20, 20, 25, 25};
+            assertEquals(ore[wl], result.getOrDefault(104013, 0), "WL" + wl + " mystic ore");
+            for (var expected : new Object[][]{{104001, advice[tier]}, {104002, adventurer[tier]}, {104003, hero[tier]}}) {
                 int count = result.getOrDefault((int) expected[0], 0);
                 int[] interval = (int[]) expected[1];
-                assertTrue(
-                        count >= interval[0] && count <= interval[1],
+                assertTrue(count >= interval[0] && count <= interval[1],
                         "WL" + wl + " id=" + expected[0] + " count=" + count);
             }
             var tripled = config.rollBlossom("revelation", wl, 3, new Random(wl));
             assertEquals(300, tripled.get(102));
-            for (var expected :
-                    new Object[][] {
-                        {104001, advice[tier]}, {104002, adventurer[tier]}, {104003, hero[tier]}
-                    }) {
+            assertEquals(ore[wl] * 3, tripled.getOrDefault(104013, 0), "WL" + wl + " tripled mystic ore");
+            for (var expected : new Object[][]{{104001, advice[tier]}, {104002, adventurer[tier]}, {104003, hero[tier]}}) {
                 int count = tripled.getOrDefault((int) expected[0], 0);
                 int[] interval = (int[]) expected[1];
                 assertTrue(count >= interval[0] * 3 && count <= interval[1] * 3);
@@ -117,33 +100,30 @@ class BlossomRewardsTest {
     @Test
     void worldLevelRangesPreserveFriendshipTierBoundaries() throws IOException {
         var config = rewards();
-        for (int wl : new int[] {0, 1, 4, 5, 9}) {
+        for (int wl : new int[]{0, 1, 4, 5, 9}) {
             int expected = wl == 0 ? 10 : wl <= 4 ? 15 : 20;
-            assertEquals(expected, config.rollBlossom("wealth", wl, 1, new Random(1)).get(105));
-            assertEquals(expected, config.rollBlossom("revelation", wl, 1, new Random(1)).get(105));
+            assertEquals(expected, config.rollBlossom(
+                    "wealth", wl, 1, new Random(1)).get(105));
+            assertEquals(expected, config.rollBlossom(
+                    "revelation", wl, 1, new Random(1)).get(105));
         }
     }
 
     @Test
     void missingTypeOrWorldLevelCannotGrantCommonExperienceOnly() throws IOException {
         var config = rewards();
-        for (var attrs :
-                java.util.List.of(
-                        Map.of("type", "wealth", "WR", 10),
-                        Map.of("type", "revelation", "WR", -1),
-                        Map.of("type", "other", "WR", 4),
-                        Map.of("WR", 4),
-                        Map.of("kind", "wealth", "WR", 4))) {
-            assertThrows(
-                    RuntimeException.class,
-                    () -> config.roll("blossom", attrs, new Random(1)),
-                    attrs.toString());
+        for (var attrs : java.util.List.of(
+                Map.of("type", "wealth", "WR", 10),
+                Map.of("type", "revelation", "WR", -1),
+                Map.of("type", "other", "WR", 4),
+                Map.of("WR", 4),
+                Map.of("kind", "wealth", "WR", 4))) {
+            assertThrows(RuntimeException.class,
+                    () -> config.roll("blossom", attrs, new Random(1)), attrs.toString());
         }
-        assertThrows(
-                IllegalArgumentException.class,
+        assertThrows(IllegalArgumentException.class,
                 () -> config.rollBlossom("wealth", 10, 1, new Random(1)));
-        assertThrows(
-                IllegalStateException.class,
+        assertThrows(IllegalStateException.class,
                 () -> config.rollBlossom("unknown", 5, 1, new Random(1)));
     }
 }

@@ -15,7 +15,8 @@ public class HandlerCalcWeaponUpgradeReturnItemsReq extends PacketHandler {
         CalcWeaponUpgradeReturnItemsReq req = CalcWeaponUpgradeReturnItemsReq.parseFrom(payload);
 
         List<ItemParam> returnOres =
-                session.getServer()
+                session
+                        .getServer()
                         .getInventorySystem()
                         .calcWeaponUpgradeReturnItems(
                                 session.getPlayer(),
@@ -25,8 +26,7 @@ public class HandlerCalcWeaponUpgradeReturnItemsReq extends PacketHandler {
 
         if (returnOres != null) {
             session.send(
-                    new PacketCalcWeaponUpgradeReturnItemsRsp(
-                            req.getTargetWeaponGuid(), returnOres));
+                    new PacketCalcWeaponUpgradeReturnItemsRsp(req.getTargetWeaponGuid(), returnOres));
         } else {
             session.send(new PacketCalcWeaponUpgradeReturnItemsRsp());
         }

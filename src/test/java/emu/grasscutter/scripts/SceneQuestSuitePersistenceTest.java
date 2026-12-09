@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import emu.grasscutter.game.quest.QuestGroupSuite;
 import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 final class SceneQuestSuitePersistenceTest {

@@ -37,13 +37,11 @@ final class AvatarStatePersistTest {
     }
 
     private static Avatar newAvatar() throws Exception {
-        var data =
-                new Gson()
-                        .fromJson(
-                                """
-                                {"id":10000002,"name":"Avatar_Test","hpBase":500,"hpGrowthCurve":[1,2],"fetters":[]}
-                                """,
-                                AvatarData.class);
+        var data = new Gson().fromJson(
+                """
+                {"id":10000002,"name":"Avatar_Test","hpBase":500,"hpGrowthCurve":[1,2],"fetters":[]}
+                """,
+                AvatarData.class);
         var depot = new AvatarSkillDepotData();
         setField(depot, "skills", List.of());
         setField(depot, "talents", List.of());

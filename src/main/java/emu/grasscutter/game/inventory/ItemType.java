@@ -21,10 +21,11 @@ public enum ItemType {
 
     static {
         Stream.of(values())
-                .forEach(e -> {
-                    map.put(e.getValue(), e);
-                    stringMap.put(e.name(), e);
-                });
+                .forEach(
+                        e -> {
+                            map.put(e.getValue(), e);
+                            stringMap.put(e.name(), e);
+                        });
     }
 
     @Getter private final int value;

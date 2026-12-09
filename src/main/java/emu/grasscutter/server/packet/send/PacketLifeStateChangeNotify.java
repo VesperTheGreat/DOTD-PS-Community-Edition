@@ -19,8 +19,7 @@ public class PacketLifeStateChangeNotify extends BasePacket {
         this.setData(proto);
     }
 
-    public PacketLifeStateChangeNotify(
-            GameEntity attacker, GameEntity target, LifeState lifeState) {
+    public PacketLifeStateChangeNotify(GameEntity attacker, GameEntity target, LifeState lifeState) {
         super(PacketOpcodes.LifeStateChangeNotify);
 
         LifeStateChangeNotify proto =

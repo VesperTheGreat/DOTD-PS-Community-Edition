@@ -13,7 +13,6 @@ import lombok.experimental.FieldDefaults;
 public class HomeWorldModuleData extends GameResource {
     @SerializedName(value = "id", alternate = "Id")
     int Id;
-
     boolean isFree;
     int worldSceneId;
     int defaultRoomSceneId;

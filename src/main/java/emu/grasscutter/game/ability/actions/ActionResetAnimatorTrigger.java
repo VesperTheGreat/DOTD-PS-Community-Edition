@@ -11,13 +11,9 @@ public final class ActionResetAnimatorTrigger extends AbilityActionHandler {
 
     @Override
     public boolean execute(
-            Ability ability,
-            AbilityModifierAction action,
-            ByteString abilityData,
-            GameEntity target) {
+            Ability ability, AbilityModifierAction action, ByteString abilityData, GameEntity target) {
         if (action.animatorParamName == null || target.getScene() == null) return true;
-        ActionSetAnimatorTrigger.broadcastAnimatorParam(
-                target, action.animatorParamName, TRIGGER_TYPE, false);
+        ActionSetAnimatorTrigger.broadcastAnimatorParam(target, action.animatorParamName, TRIGGER_TYPE, false);
         return true;
     }
 }

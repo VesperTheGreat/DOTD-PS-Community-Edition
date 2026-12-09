@@ -11,7 +11,7 @@ import emu.grasscutter.server.http.Router;
 import emu.grasscutter.server.http.objects.*;
 import emu.grasscutter.server.http.objects.ComboTokenReqJson.LoginTokenData;
 import emu.grasscutter.utils.*;
-import io.javalin.config.RoutesConfig;
+import io.javalin.Javalin;
 import io.javalin.http.ContentType;
 import io.javalin.http.Context;
 
@@ -65,9 +65,7 @@ public final class AuthenticationHandler implements Router {
         var responseData =
                 Grasscutter.getAuthenticationSystem()
                         .getSessionKeyAuthenticator()
-                        .authenticate(
-                                AuthenticationSystem.fromComboTokenRequest(
-                                        ctx, bodyData, tokenData));
+                        .authenticate(AuthenticationSystem.fromComboTokenRequest(ctx, bodyData, tokenData));
         ctx.json(responseData);
 
         Grasscutter.getLogger()
@@ -113,8 +111,7 @@ public final class AuthenticationHandler implements Router {
      * @route /hk4e_cn/account/ma-passport/token/verifySToken
      */
     private static void maPassportVerify(Context ctx) {
-        Grasscutter.getLogger()
-                .info("Ma-passport token verify request from: " + Utils.address(ctx));
+        Grasscutter.getLogger().info("Ma-passport token verify request from: " + Utils.address(ctx));
 
         try {
             var request = JsonUtils.decode(ctx.body(), VerifySTokenRequestJson.class);
@@ -138,97 +135,88 @@ public final class AuthenticationHandler implements Router {
     }
 
     @Override
-    public void applyRoutes(RoutesConfig routes) {
-        routes.post("/hk4e_global/mdk/shield/api/login", AuthenticationHandler::clientLogin);
-        routes.post("/hk4e_global/mdk/shield/api/verify", AuthenticationHandler::tokenLogin);
-        routes.post(
-                "/hk4e_global/combo/granter/login/v2/login",
-                AuthenticationHandler::sessionKeyLogin);
-        routes.post(
+    public void applyRoutes(Javalin javalin) {
+        javalin.post("/hk4e_global/mdk/shield/api/login", AuthenticationHandler::clientLogin);
+        javalin.post("/hk4e_global/mdk/shield/api/verify", AuthenticationHandler::tokenLogin);
+        javalin.post(
+                "/hk4e_global/combo/granter/login/v2/login", AuthenticationHandler::sessionKeyLogin);
+        javalin.post(
                 "/hk4e_global/account/ma-passport/api/appLoginByPassword",
                 AuthenticationHandler::maPassportLogin);
-        routes.post(
+        javalin.post(
                 "/hk4e_global/account/ma-passport/token/verifySToken",
                 AuthenticationHandler::maPassportVerify);
 
-        routes.post("/hk4e_cn/mdk/shield/api/login", AuthenticationHandler::clientLogin);
-        routes.post("/hk4e_cn/mdk/shield/api/verify", AuthenticationHandler::tokenLogin);
-        routes.post(
-                "/hk4e_cn/combo/granter/login/v2/login", AuthenticationHandler::sessionKeyLogin);
-        routes.post(
+        javalin.post("/hk4e_cn/mdk/shield/api/login", AuthenticationHandler::clientLogin);
+        javalin.post("/hk4e_cn/mdk/shield/api/verify", AuthenticationHandler::tokenLogin);
+        javalin.post("/hk4e_cn/combo/granter/login/v2/login", AuthenticationHandler::sessionKeyLogin);
+        javalin.post(
                 "/hk4e_cn/account/ma-passport/api/appLoginByPassword",
                 AuthenticationHandler::maPassportLogin);
-        routes.post(
+        javalin.post(
                 "/hk4e_cn/account/ma-passport/token/verifySToken",
                 AuthenticationHandler::maPassportVerify);
-        routes.post(
+        javalin.post(
                 "/account/ma-cn-passport/app/loginByPassword",
                 AuthenticationHandler::maPassportLogin);
-        routes.post(
+        javalin.post(
                 "/account/ma-cn-passport/token/verifySToken",
                 AuthenticationHandler::maPassportVerify);
 
-        routes.get(
+        javalin.get(
                 "/authentication/type",
-                ctx ->
-                        ctx.result(
-                                Grasscutter.getAuthenticationSystem().getClass().getSimpleName()));
-        routes.post(
+                ctx -> ctx.result(Grasscutter.getAuthenticationSystem().getClass().getSimpleName()));
+        javalin.post(
                 "/authentication/login",
                 ctx ->
                         Grasscutter.getAuthenticationSystem()
                                 .getExternalAuthenticator()
                                 .handleLogin(AuthenticationSystem.fromExternalRequest(ctx)));
-        routes.post(
+        javalin.post(
                 "/authentication/register",
                 ctx ->
                         Grasscutter.getAuthenticationSystem()
                                 .getExternalAuthenticator()
-                                .handleAccountCreation(
-                                        AuthenticationSystem.fromExternalRequest(ctx)));
-        routes.post(
+                                .handleAccountCreation(AuthenticationSystem.fromExternalRequest(ctx)));
+        javalin.post(
                 "/authentication/change_password",
                 ctx ->
                         Grasscutter.getAuthenticationSystem()
                                 .getExternalAuthenticator()
-                                .handlePasswordReset(
-                                        AuthenticationSystem.fromExternalRequest(ctx)));
+                                .handlePasswordReset(AuthenticationSystem.fromExternalRequest(ctx)));
 
-        routes.post(
+        javalin.post(
                 "/hk4e_global/mdk/shield/api/loginByThirdparty",
                 ctx ->
                         Grasscutter.getAuthenticationSystem()
                                 .getOAuthAuthenticator()
                                 .handleLogin(AuthenticationSystem.fromExternalRequest(ctx)));
-        routes.get(
+        javalin.get(
                 "/authentication/openid/redirect",
                 ctx ->
                         Grasscutter.getAuthenticationSystem()
                                 .getOAuthAuthenticator()
                                 .handleTokenProcess(AuthenticationSystem.fromExternalRequest(ctx)));
-        routes.get(
+        javalin.get(
                 "/sdkFacebookLogin.html",
                 ctx ->
                         Grasscutter.getAuthenticationSystem()
                                 .getOAuthAuthenticator()
                                 .handleRedirection(
-                                        AuthenticationSystem.fromExternalRequest(ctx),
-                                        ClientType.DESKTOP));
-        routes.get(
+                                        AuthenticationSystem.fromExternalRequest(ctx), ClientType.DESKTOP));
+        javalin.get(
                 "/Api/twitter_login",
                 ctx ->
                         Grasscutter.getAuthenticationSystem()
                                 .getOAuthAuthenticator()
                                 .handleRedirection(
-                                        AuthenticationSystem.fromExternalRequest(ctx),
-                                        ClientType.DESKTOP));
-        routes.get(
+                                        AuthenticationSystem.fromExternalRequest(ctx), ClientType.DESKTOP));
+        javalin.get(
                 "/sdkTwitterLogin.html",
                 ctx ->
                         Grasscutter.getAuthenticationSystem()
                                 .getOAuthAuthenticator()
                                 .handleRedirection(
-                                        AuthenticationSystem.fromExternalRequest(ctx),
-                                        ClientType.MOBILE));
+                                        AuthenticationSystem.fromExternalRequest(ctx), ClientType.MOBILE));
     }
 }

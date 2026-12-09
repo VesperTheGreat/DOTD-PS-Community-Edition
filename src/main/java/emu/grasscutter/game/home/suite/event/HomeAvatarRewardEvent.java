@@ -2,11 +2,9 @@ package emu.grasscutter.game.home.suite.event;
 
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.game.inventory.GameItem;
-import emu.grasscutter.game.inventory.InventoryGrantBuilder;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.ActionReason;
 import emu.grasscutter.net.proto.HomeAvatarRewardEventInfoOuterClass;
-import java.util.ArrayList;
 import java.util.List;
 
 public class HomeAvatarRewardEvent extends HomeAvatarEvent {
@@ -32,21 +30,8 @@ public class HomeAvatarRewardEvent extends HomeAvatarEvent {
             return List.of();
         }
 
-        var rewards = new ArrayList<GameItem>();
-        try {
-            for (var item : data.getAllRewardItems()) {
-                rewards.addAll(
-                        InventoryGrantBuilder.create(
-                                GameData.getItemDataMap().get(item.getId()), item.getCount(), 1));
-            }
-        } catch (IllegalArgumentException invalidReward) {
-            return List.of();
-        }
-        return this.getHomeOwner()
-                        .getInventory()
-                        .addItems(rewards, ActionReason.HomeAvatarEventReward)
-                        .allAccepted()
-                ? rewards
-                : List.of();
+        var rewards = data.getRewardItemList().stream().map(GameItem::new).toList();
+        this.getHomeOwner().getInventory().addItems(rewards, ActionReason.HomeAvatarEventReward);
+        return rewards;
     }
 }

@@ -1,10 +1,12 @@
 package emu.grasscutter;
 
 import com.google.gson.JsonParser;
-import java.nio.file.Files;
-import java.nio.file.Path;
+
 import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 /** Satisfies static startup checks without loading game resources or starting a server. */
 public final class ServerResourceFixture implements BeforeAllCallback {

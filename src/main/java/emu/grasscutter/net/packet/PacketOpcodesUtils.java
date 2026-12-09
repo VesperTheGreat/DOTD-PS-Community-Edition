@@ -14,12 +14,14 @@ public class PacketOpcodesUtils {
                     PacketOpcodes.PingReq,
                     PacketOpcodes.PingRsp,
                     PacketOpcodes.WorldPlayerRTTNotify,
+
                     PacketOpcodes.CombatInvocationsNotify,
                     PacketOpcodes.WorldOwnerBlossomScheduleInfoNotify,
                     PacketOpcodes.PlayerTimeNotify,
                     PacketOpcodes.PlayerGameTimeNotify,
                     PacketOpcodes.AvatarPropNotify,
                     PacketOpcodes.AvatarSatiationDataNotify,
+
                     PacketOpcodes.SceneTimeNotify,
                     PacketOpcodes.PlayerSetPauseReq,
                     PacketOpcodes.PlayerSetPauseRsp,

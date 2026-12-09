@@ -24,13 +24,12 @@ public class HandlerEvtCreateGadgetNotify extends PacketHandler {
         var gadgetId = notify.getConfigId();
         EntityClientGadget gadget =
                 switch (gadgetId) {
-                    case EntitySolarIsotomaClientGadget.GADGET_ID ->
-                            new EntitySolarIsotomaClientGadget(
-                                    session.getPlayer().getScene(), session.getPlayer(), notify);
 
-                    default ->
-                            new EntityClientGadget(
-                                    session.getPlayer().getScene(), session.getPlayer(), notify);
+                    case EntitySolarIsotomaClientGadget.GADGET_ID -> new EntitySolarIsotomaClientGadget(
+                            session.getPlayer().getScene(), session.getPlayer(), notify);
+
+                    default -> new EntityClientGadget(
+                            session.getPlayer().getScene(), session.getPlayer(), notify);
                 };
 
         session.getPlayer().getScene().onPlayerCreateGadget(gadget);        // Rain shaman's rain cloud: the client never retires its own copies - keep one per caster.

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import emu.grasscutter.net.proto.ClientScriptEventNotifyOuterClass.ClientScriptEventNotify;
 import emu.grasscutter.scripts.constants.EventType;
+
 import org.junit.jupiter.api.Test;
 
 class ClientScriptEventNotifyTest {

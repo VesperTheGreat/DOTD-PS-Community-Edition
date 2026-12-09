@@ -32,9 +32,7 @@ class LegacyCommandHandlerTest {
     @Test
     void everyArgumentReachesExecuteVerbatim() {
         var command = new LegacyCommand();
-        int exit =
-                command.createCommandLine(null, null)
-                        .execute("set", "-3", "--flag", "@file", "x10");
+        int exit = command.createCommandLine(null, null).execute("set", "-3", "--flag", "@file", "x10");
         assertEquals(0, exit);
         assertEquals(List.of(List.of("set", "-3", "--flag", "@file", "x10")), command.calls);
     }

@@ -8,9 +8,6 @@ public class PacketPushTipsReadFinishRsp extends BasePacket {
         super(PacketOpcodes.PushTipsReadFinishRsp);
 
         this.setData(
-                PushTipsReadFinishRsp.newBuilder()
-                        .setRetcode(retcode)
-                        .setPushTipsId(tipId)
-                        .build());
+                PushTipsReadFinishRsp.newBuilder().setRetcode(retcode).setPushTipsId(tipId).build());
     }
 }

@@ -13,8 +13,7 @@ public class MaPassportAuthenticator {
         return BCrypt.withDefaults().hashToString(10, password.toCharArray());
     }
 
-    public static LoginByPasswordResponseJson appLoginByPassword(
-            LoginByPasswordRequestJson request) {
+    public static LoginByPasswordResponseJson appLoginByPassword(LoginByPasswordRequestJson request) {
         Grasscutter.getLogger().debug("ma-passport login req detected");
         if (request == null) {
             Grasscutter.getLogger().warn("Ma-passport login request is null");
@@ -112,9 +111,7 @@ public class MaPassportAuthenticator {
             }
 
             Grasscutter.getLogger()
-                    .debug(
-                            "Ma-Passport token verification successful for: "
-                                    + account.getUsername());
+                    .debug("Ma-Passport token verification successful for: " + account.getUsername());
             return createTokenSuccessResponse(account);
         } catch (Exception e) {
             Grasscutter.getLogger().error("Error in ma-passport token verification", e);

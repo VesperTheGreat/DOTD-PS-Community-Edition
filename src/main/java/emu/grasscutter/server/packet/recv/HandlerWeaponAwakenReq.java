@@ -14,9 +14,11 @@ public class HandlerWeaponAwakenReq extends PacketHandler {
         // Weapon refinement
         var items = req.getItemGuidListList();
         for (long item : items) {
-            session.getServer()
-                    .getInventorySystem()
-                    .refineWeapon(session.getPlayer(), req.getTargetWeaponGuid(), item);
+            session
+                .getServer()
+                .getInventorySystem()
+                .refineWeapon(session.getPlayer(), req.getTargetWeaponGuid(), item);
+
         }
     }
 }

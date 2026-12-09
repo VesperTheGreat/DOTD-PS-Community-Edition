@@ -8,7 +8,6 @@ public class PacketEvtAvatarEnterFocusNotify extends BasePacket {
             EvtAvatarEnterFocusNotifyOuterClass.EvtAvatarEnterFocusNotify notify) {
         super(PacketOpcodes.EvtAvatarEnterFocusNotify);
 
-        this.setData(
-                EvtAvatarEnterFocusNotifyOuterClass.EvtAvatarEnterFocusNotify.newBuilder(notify));
+        this.setData(EvtAvatarEnterFocusNotifyOuterClass.EvtAvatarEnterFocusNotify.newBuilder(notify));
     }
 }

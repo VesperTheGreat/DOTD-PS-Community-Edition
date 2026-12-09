@@ -12,7 +12,8 @@ public class HandlerSceneKickPlayerReq extends PacketHandler {
     public void handle(GameSession session, byte[] header, byte[] payload) throws Exception {
         SceneKickPlayerReq req = SceneKickPlayerReq.parseFrom(payload);
 
-        if (session.getServer()
+        if (session
+                .getServer()
                 .getMultiplayerSystem()
                 .kickPlayer(session.getPlayer(), req.getTargetUid())) {
             // Success

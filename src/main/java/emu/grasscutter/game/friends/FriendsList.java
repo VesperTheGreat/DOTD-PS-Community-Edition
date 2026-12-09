@@ -3,7 +3,6 @@ package emu.grasscutter.game.friends;
 import emu.grasscutter.database.DatabaseHelper;
 import emu.grasscutter.game.player.*;
 import emu.grasscutter.net.proto.DealAddFriendResultTypeOuterClass.DealAddFriendResultType;
-import emu.grasscutter.net.proto.RetcodeOuterClass.Retcode;
 import emu.grasscutter.server.packet.send.*;
 import it.unimi.dsi.fastutil.ints.*;
 import java.util.List;
@@ -61,41 +60,20 @@ public class FriendsList extends BasePlayerManager {
     }
 
     public synchronized void handleFriendRequest(int targetUid, DealAddFriendResultType result) {
-        if (result == DealAddFriendResultType.UNRECOGNIZED) {
-            player.sendPacket(new PacketDealAddFriendRsp(targetUid, result, Retcode.RET_FAIL));
-            return;
-        }
         // Check if player has sent friend request
         Friendship myFriendship = this.getPendingFriendById(targetUid);
         if (myFriendship == null) {
-            if (isFriendsWith(targetUid)) {
-                player.sendPacket(
-                        new PacketDealAddFriendRsp(
-                                targetUid,
-                                DealAddFriendResultType
-                                        .DealAddFriendResultType_DEAL_ADD_FRIEND_ACCEPT));
-            } else {
-                player.sendPacket(
-                        new PacketDealAddFriendRsp(
-                                targetUid, result, Retcode.RET_PLAYER_NOT_ASK_FRIEND));
-            }
             return;
         }
 
         // Make sure asker cant do anything
         if (myFriendship.getAskerId() == this.getPlayer().getUid()) {
-            player.sendPacket(
-                    new PacketDealAddFriendRsp(
-                            targetUid, result, Retcode.RET_PLAYER_NOT_ASK_FRIEND));
             return;
         }
 
         Player target = getPlayer().getSession().getServer().getPlayerByUid(targetUid, true);
         if (target == null) {
-            player.sendPacket(
-                    new PacketDealAddFriendRsp(
-                            targetUid, result, Retcode.RET_PLAYER_NOT_ASK_FRIEND));
-            return;
+            return; // Should never happen
         }
 
         // Get target's friendship
@@ -110,16 +88,12 @@ public class FriendsList extends BasePlayerManager {
             // They dont have us on their friends list anymore, rip
             this.getPendingFriends().remove(myFriendship.getFriendId());
             myFriendship.delete();
-            player.sendPacket(
-                    new PacketDealAddFriendRsp(
-                            targetUid, result, Retcode.RET_PLAYER_NOT_ASK_FRIEND));
             return;
         }
 
         // Handle
         if (theirFriendship.isFriend()
-                || result
-                        == DealAddFriendResultType.DealAddFriendResultType_DEAL_ADD_FRIEND_ACCEPT) {
+                || result == DealAddFriendResultType.DealAddFriendResultType_DEAL_ADD_FRIEND_ACCEPT) {
             // Already friends: report the accepted state, whatever was asked.
             result = DealAddFriendResultType.DealAddFriendResultType_DEAL_ADD_FRIEND_ACCEPT;
             myFriendship.setIsFriend(true);
@@ -181,25 +155,15 @@ public class FriendsList extends BasePlayerManager {
     }
 
     public synchronized void sendFriendRequest(int targetUid) {
-        if (targetUid == player.getUid()) {
-            player.sendPacket(
-                    new PacketAskAddFriendRsp(targetUid, Retcode.RET_CANNOT_ADD_SELF_FRIEND));
-            return;
-        }
-        if (getFriends().containsKey(targetUid)) {
-            player.sendPacket(
-                    new PacketAskAddFriendRsp(targetUid, Retcode.RET_PLAYER_ALREADY_IS_FRIEND));
-            return;
-        }
-        if (getPendingFriends().containsKey(targetUid)) {
-            player.sendPacket(new PacketAskAddFriendRsp(targetUid));
-            return;
-        }
-
         Player target = getPlayer().getSession().getServer().getPlayerByUid(targetUid, true);
 
-        if (target == null) {
-            player.sendPacket(new PacketAskAddFriendRsp(targetUid, Retcode.RET_PLAYER_NOT_EXIST));
+        if (target == null || target == this.getPlayer()) {
+            return;
+        }
+
+        // Check if friend already exists
+        if (this.getPendingFriends().containsKey(targetUid)
+                || this.getFriends().containsKey(targetUid)) {
             return;
         }
 
@@ -234,17 +198,11 @@ public class FriendsList extends BasePlayerManager {
         }
 
         // Get friendships from the db
-        loadFriendships(DatabaseHelper.getFriends(player));
-    }
-
-    void loadFriendships(List<Friendship> friendships) {
+        List<Friendship> friendships = DatabaseHelper.getFriends(player);
         friendships.forEach(this::loadFriendFromDatabase);
+
+        // Set loaded flag
         this.loaded = true;
-        this.pendingFriends.values().stream()
-                .filter(friendship -> friendship.getAskerId() != player.getUid())
-                .findFirst()
-                .ifPresent(
-                        friendship -> player.sendPacket(new PacketAskAddFriendNotify(friendship)));
     }
 
     private void loadFriendFromDatabase(Friendship friendship) {
@@ -253,10 +211,7 @@ public class FriendsList extends BasePlayerManager {
 
         // Check if friend is online
         Player friend =
-                getPlayer()
-                        .getSession()
-                        .getServer()
-                        .getPlayerByUid(friendship.getFriendProfile().getUid());
+                getPlayer().getSession().getServer().getPlayerByUid(friendship.getFriendProfile().getUid());
         if (friend != null) {
             // Set friend to online mode
             friendship.setFriendProfile(friend);
@@ -281,6 +236,10 @@ public class FriendsList extends BasePlayerManager {
             getFriends().put(friendship.getFriendId(), friendship);
         } else {
             getPendingFriends().put(friendship.getFriendId(), friendship);
+            // TODO - Hacky fix to force client to see a notification for a friendship
+            if (getPendingFriends().size() == 1) {
+                getPlayer().getSession().send(new PacketAskAddFriendNotify(friendship));
+            }
         }
     }
 

@@ -18,10 +18,7 @@ public class PacketPlayerWorldSceneInfoListNotify extends BasePacket {
         PlayerWorldSceneInfoListNotify.Builder proto =
                 PlayerWorldSceneInfoListNotify.newBuilder()
                         .addInfoList(
-                                PlayerWorldSceneInfo.newBuilder()
-                                        .setSceneId(1)
-                                        .setIsLocked(false)
-                                        .build());
+                                PlayerWorldSceneInfo.newBuilder().setSceneId(1).setIsLocked(false).build());
 
         // Iterate over all scenes
         for (int scene : GameData.getSceneDataMap().keySet()) {
@@ -46,19 +43,14 @@ public class PacketPlayerWorldSceneInfoListNotify extends BasePacket {
 
             // Map layer information (Big world)
             if (scene == 3) {
-                var lockedLayers = player.getPlayerProgress().getLockedMapLayerIds();
                 worldInfoBuilder.setMapLayerInfo(
                         MapLayerInfo._MapLayerInfo.newBuilder()
                                 .addAllUnlockMapLayerList(
-                                        GameData.getMapLayerDataMap().keySet().stream()
-                                                .filter(id -> !lockedLayers.contains(id))
-                                                .toList())
-                                // the floor list is the one unnamed repeated field of 7.0's
-                                // _MapLayerInfo
+                                        GameData.getMapLayerDataMap().keySet()) // MapLayer Ids
+                                // the floor list is the one unnamed repeated field of 7.0's _MapLayerInfo
                                 .addAllUnlockMapLayerGroupList(
                                         GameData.getMapLayerGroupDataMap()
-                                                .keySet()) // will show MapLayer options when
-                                // hovered over
+                                                .keySet()) // will show MapLayer options when hovered over
                                 .build()); // map layer test
             }
 

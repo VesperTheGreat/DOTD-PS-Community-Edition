@@ -83,7 +83,8 @@ public final class TrialAvatarActivityCommand implements CommandHandler {
                             .getPlayerActivityDataByActivityType(
                                     ActivityType.NEW_ACTIVITY_TRIAL_AVATAR);
             if (playerDataOption.isEmpty()) {
-                CommandOutput.sendMessage(sender, translate(sender, "commands.trial.not_found"));
+                CommandOutput.sendMessage(
+                        sender, translate(sender, "commands.trial.not_found"));
                 return null;
             }
 
@@ -91,7 +92,8 @@ public final class TrialAvatarActivityCommand implements CommandHandler {
             var handler = (TrialAvatarActivityHandler) playerData.getActivityHandler();
             var detail = JsonUtils.decode(playerData.getDetail(), TrialAvatarPlayerData.class);
             if (handler == null || detail == null) {
-                CommandOutput.sendMessage(sender, translate(sender, "commands.trial.not_found"));
+                CommandOutput.sendMessage(
+                        sender, translate(sender, "commands.trial.not_found"));
                 return null;
             }
             return new Context(playerData, handler, detail);
@@ -127,14 +129,19 @@ public final class TrialAvatarActivityCommand implements CommandHandler {
             }
             if (TrialAvatarPlayerData.getAvatarIdList(scheduleId).isEmpty()) {
                 CommandOutput.sendMessage(
-                        sender, translate(sender, "commands.trial.schedule_not_found", scheduleId));
+                        sender,
+                        translate(
+                                sender,
+                                "commands.trial.schedule_not_found",
+                                scheduleId));
                 return;
             }
 
             context.playerData().setDetail(TrialAvatarPlayerData.create(scheduleId));
             context.playerData().save();
             CommandOutput.sendMessage(
-                    sender, translate(sender, "commands.trial.success_schedule", scheduleId));
+                    sender,
+                    translate(sender, "commands.trial.success_schedule", scheduleId));
             targetPlayer.sendPacket(
                     new PacketActivityInfoNotify(
                             context.handler()
@@ -161,12 +168,12 @@ public final class TrialAvatarActivityCommand implements CommandHandler {
                 return;
             }
             if (selection.all()) {
-                context.detail()
-                        .getRewardInfoList()
-                        .forEach(reward -> reward.setPassedDungeon(!reward.isPassedDungeon()));
+                context.detail().getRewardInfoList().forEach(
+                        reward -> reward.setPassedDungeon(!reward.isPassedDungeon()));
                 saveAndNotify(context);
                 CommandOutput.sendMessage(
-                        sender, translate(sender, "commands.trial.success_dungeon_all"));
+                        sender,
+                        translate(sender, "commands.trial.success_dungeon_all"));
                 return;
             }
 
@@ -180,7 +187,11 @@ public final class TrialAvatarActivityCommand implements CommandHandler {
             reward.setPassedDungeon(!reward.isPassedDungeon());
             saveAndNotify(context);
             CommandOutput.sendMessage(
-                    sender, translate(sender, "commands.trial.success_dungeon", selection.index()));
+                    sender,
+                    translate(
+                            sender,
+                            "commands.trial.success_dungeon",
+                            selection.index()));
         }
     }
 
@@ -199,12 +210,12 @@ public final class TrialAvatarActivityCommand implements CommandHandler {
                 return;
             }
             if (selection.all()) {
-                context.detail()
-                        .getRewardInfoList()
-                        .forEach(reward -> reward.setReceivedReward(!reward.isReceivedReward()));
+                context.detail().getRewardInfoList().forEach(
+                        reward -> reward.setReceivedReward(!reward.isReceivedReward()));
                 saveAndNotify(context);
                 CommandOutput.sendMessage(
-                        sender, translate(sender, "commands.trial.success_reward_all"));
+                        sender,
+                        translate(sender, "commands.trial.success_reward_all"));
                 return;
             }
 
@@ -218,7 +229,11 @@ public final class TrialAvatarActivityCommand implements CommandHandler {
             reward.setReceivedReward(!reward.isReceivedReward());
             saveAndNotify(context);
             CommandOutput.sendMessage(
-                    sender, translate(sender, "commands.trial.success_reward", selection.index()));
+                    sender,
+                    translate(
+                            sender,
+                            "commands.trial.success_reward",
+                            selection.index()));
         }
     }
 }

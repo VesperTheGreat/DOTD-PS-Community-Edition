@@ -46,8 +46,7 @@ public final class DiveAbilityHelper {
                     MotionState_MOTION_DIVE_DOLPHINE,
                     MotionState_MOTION_DIVE_SWIM_MOVE,
                     MotionState_MOTION_DIVE_SWIM_IDLE,
-                    MotionState_MOTION_DIVE_SWIM_DASH ->
-                    true;
+                    MotionState_MOTION_DIVE_SWIM_DASH -> true;
             default -> false;
         };
     }
@@ -93,8 +92,7 @@ public final class DiveAbilityHelper {
                     MotionState_MOTION_SKIFF_DASH,
                     MotionState_MOTION_SKIFF_POWERED_DASH,
                     MotionState_MOTION_SIT_IDLE,
-                    MotionState_MOTION_SLIP ->
-                    true;
+                    MotionState_MOTION_SLIP -> true;
             default -> false;
         };
     }
@@ -235,10 +233,11 @@ public final class DiveAbilityHelper {
             }
             boolean removedInst =
                     entity.getInstancedAbilities()
-                            .removeIf(a ->
-                                    a != null
-                                            && a.getData() != null
-                                            && isDiveAvatarAbility(a.getData().abilityName));
+                            .removeIf(
+                                    a ->
+                                            a != null
+                                                    && a.getData() != null
+                                                    && isDiveAvatarAbility(a.getData().abilityName));
             if (!(notify || removedInst)) {
                 continue;
             }
@@ -272,10 +271,11 @@ public final class DiveAbilityHelper {
             }
             boolean already =
                     entity.getInstancedAbilities().stream()
-                            .anyMatch(a ->
-                                    a != null
-                                            && a.getData() != null
-                                            && name.equals(a.getData().abilityName));
+                            .anyMatch(
+                                    a ->
+                                            a != null
+                                                    && a.getData() != null
+                                                    && name.equals(a.getData().abilityName));
             if (!already) {
                 player.getAbilityManager().addAbilityToEntity(entity, data);
             }
@@ -312,10 +312,11 @@ public final class DiveAbilityHelper {
             if (data != null) {
                 boolean already =
                         team.getInstancedAbilities().stream()
-                                .anyMatch(a ->
-                                        a != null
-                                                && a.getData() != null
-                                                && ability.equals(a.getData().abilityName));
+                                .anyMatch(
+                                        a ->
+                                                a != null
+                                                        && a.getData() != null
+                                                        && ability.equals(a.getData().abilityName));
                 if (!already) {
                     player.getAbilityManager().addAbilityToEntity(team, data);
                     changed = true;
@@ -336,10 +337,11 @@ public final class DiveAbilityHelper {
         if (team != null) {
             boolean removedInst =
                     team.getInstancedAbilities()
-                            .removeIf(a ->
-                                    a != null
-                                            && a.getData() != null
-                                            && ability.equals(a.getData().abilityName));
+                            .removeIf(
+                                    a ->
+                                            a != null
+                                                    && a.getData() != null
+                                                    && ability.equals(a.getData().abilityName));
             if (notify || removed || removedInst) {
                 player.sendPacket(
                         new PacketAbilityChangeNotify(team.getId(), buildTeamBlock(player)));

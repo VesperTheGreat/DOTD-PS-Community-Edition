@@ -16,5 +16,6 @@ public class SceneRoutes {
     @SerializedName(
             value = "routes",
             alternate = {"LOLKGILMKJN", "CNOMPALHFAC"})
-    @Nullable private Route[] routes;
+    @Nullable
+    private Route[] routes;
 }

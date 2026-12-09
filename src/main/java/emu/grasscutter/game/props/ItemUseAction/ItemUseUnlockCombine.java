@@ -19,9 +19,6 @@ public class ItemUseUnlockCombine extends ItemUseInt {
 
     @Override
     public boolean postUseItem(UseItemParams params) {
-        return params.player
-                .getServer()
-                .getCombineSystem()
-                .unlockCombineDiagram(params.player, this.i);
+        return params.player.getServer().getCombineSystem().unlockCombineDiagram(params.player, this.i);
     }
 }

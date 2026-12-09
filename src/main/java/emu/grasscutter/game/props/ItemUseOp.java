@@ -55,9 +55,10 @@ public enum ItemUseOp {
 
     static {
         Stream.of(values())
-                .forEach(e -> {
-                    map.put(e.getValue(), e);
-                });
+                .forEach(
+                        e -> {
+                            map.put(e.getValue(), e);
+                        });
     }
 
     private final int value;

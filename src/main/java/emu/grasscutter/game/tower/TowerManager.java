@@ -1,5 +1,6 @@
 package emu.grasscutter.game.tower;
 
+import static emu.grasscutter.config.Configuration.GAME_INFO;
 import static emu.grasscutter.config.Configuration.GAME_OPTIONS;
 
 import emu.grasscutter.Grasscutter;
@@ -7,10 +8,7 @@ import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.excels.tower.TowerFloorData;
 import emu.grasscutter.data.excels.tower.TowerLevelData;
 import emu.grasscutter.game.dungeons.*;
-import emu.grasscutter.game.inventory.GameItem;
-import emu.grasscutter.game.inventory.InventoryGrantBuilder;
 import emu.grasscutter.game.player.*;
-import emu.grasscutter.game.props.ActionReason;
 import emu.grasscutter.game.props.FightProperty;
 import emu.grasscutter.game.world.Position;
 import emu.grasscutter.net.proto.PropChangeReasonOuterClass.PropChangeReason;
@@ -28,7 +26,6 @@ public class TowerManager extends BasePlayerManager {
      * that shows the proper text has no known 7.1 CmdId.
      */
     private static final int MID_HALF_CUTSCENE_ID = 150;
-
     /**
      * Minimum real-time seconds before the team swap. The swap normally happens when the cutscene
      * finishes; {@link #MID_HALF_FALLBACK_SECONDS} covers a cutscene that never reports back.
@@ -36,7 +33,6 @@ public class TowerManager extends BasePlayerManager {
      * (one scheduler tick ≈ one wall-clock second), not {@code tickRateMs} game-loop ticks.
      */
     private static final int MID_HALF_TRANSITION_SECONDS = 1;
-
     private static final int MID_HALF_FALLBACK_SECONDS = 10;
 
     private static final List<DungeonSettleListener> towerDungeonSettleListener =
@@ -46,42 +42,35 @@ public class TowerManager extends BasePlayerManager {
     @Getter private boolean inProgress;
     @Getter private int currentTimeLimit;
     private boolean forceChamberOneOnEnter;
-
     /**
-     * After "reconfigure team", Lua must not ActiveChallenge again — that restarts the timer and
-     * blocks the in-dungeon team UI (logs show getCurLevelStars resume with remaining≈full).
+     * After "reconfigure team", Lua must not ActiveChallenge again — that restarts the timer and blocks
+     * the in-dungeon team UI (logs show getCurLevelStars resume with remaining≈full).
      */
     @Getter private boolean awaitingTeamReconfigure;
-
     /** Last chamber star count computed while a challenge was still available. */
     private int lastSettledStars = 0;
 
     /** Pending lower-half swap while cutscene 59 / loading tip is showing. */
     @Getter private boolean midHalfCutscenePending;
-
     private int pendingMidHalfTeamId = -1;
     private Position pendingMidHalfPos;
     private Position pendingMidHalfRot;
-
     /** Wall-clock earliest time the mid-half swap may run (CutSceneFinish is often instant). */
     private long midHalfEarliestSwapMs;
-
     /**
      * Snapshot of abyss team GUIDs at mid-half start. {@link TowerData#abyssTeamGuids} can be
      * cleared by a premature chamber settle / exit race before the timed swap runs.
      */
     private List<List<Long>> pendingMidHalfTeamGuids;
-
     /**
-     * Remaining seconds after the upper half success ({@code TPL_TIME}). Kept on the manager so
-     * lower-half {@code ActiveChallenge} cannot fall back to elapsed/~27s if the lua group var is
-     * raced.
+     * Remaining seconds after the upper half success ({@code TPL_TIME}). Kept on the manager so lower-half
+     * {@code ActiveChallenge} cannot fall back to elapsed/~27s if the lua group var is raced.
      */
     @Getter private int abyssCarryRemainingSeconds;
 
     /**
-     * Active ConfigLevelEntity names for this tower run (abyssal moon blessing + floor
-     * LevelEntity). Empty outside a tower dungeon handoff.
+     * Active ConfigLevelEntity names for this tower run (abyssal moon blessing + floor LevelEntity). Empty outside
+     * a tower dungeon handoff.
      */
     @Getter private final List<String> activeLevelEntityConfigs = new ArrayList<>();
 
@@ -138,12 +127,11 @@ public class TowerManager extends BasePlayerManager {
         // Check star conditions and notify client if any failed.
         int stars = getCurLevelStars();
         while (stars < currentPossibleStars) {
-            player.getSession()
+            player
+                    .getSession()
                     .send(
                             new PacketTowerLevelStarCondNotify(
-                                    getTowerData().currentFloorId,
-                                    getCurrentLevel(),
-                                    currentPossibleStars));
+                                    getTowerData().currentFloorId, getCurrentLevel(), currentPossibleStars));
             currentPossibleStars--;
         }
     }
@@ -162,8 +150,7 @@ public class TowerManager extends BasePlayerManager {
         inProgress = true;
         currentTimeLimit = challenge != null ? challenge.getTimeLimit() : 0;
 
-        // Re-assert the upper half/the lower half when each half's challenge actually starts
-        // (client often resets the label).
+        // Re-assert the upper half/the lower half when each half's challenge actually starts (client often resets the label).
         notifyCurLevelRecordChange();
 
         // Hide the start-key prompt once the challenge is live.
@@ -189,35 +176,36 @@ public class TowerManager extends BasePlayerManager {
      *
      * <p>Guarded at every step because this runs inside {@link
      * emu.grasscutter.game.dungeons.challenge.WorldChallenge#start()}: throwing here would stop the
-     * challenge starting at all, which costs the whole chamber rather than one burst. A depot can
-     * be null, and so can its element - the element-less Traveler is the standing example.
+     * challenge starting at all, which costs the whole chamber rather than one burst. A depot can be
+     * null, and so can its element - the element-less Traveler is the standing example.
      */
     private void fillTeamEnergy() {
-        player.getTeamManager()
+        player
+                .getTeamManager()
                 .getActiveTeam()
-                .forEach(entity -> {
-                    var depot = entity.getAvatar().getSkillDepot();
-                    if (depot == null) return;
+                .forEach(
+                        entity -> {
+                            var depot = entity.getAvatar().getSkillDepot();
+                            if (depot == null) return;
 
-                    // Nightsoul characters spend a separate gauge, and addEnergy would top up
-                    // an elemental one they never use.
-                    var energySkill = depot.getEnergySkillData();
-                    if (energySkill != null && energySkill.getSpecialEnergyMin() > 0) {
-                        entity.addSpecialEnergy(
-                                entity.getFightProperty(
-                                        FightProperty.FIGHT_PROP_MAX_SPECIAL_ENERGY));
-                        return;
-                    }
+                            // Nightsoul characters spend a separate gauge, and addEnergy would top up
+                            // an elemental one they never use.
+                            var energySkill = depot.getEnergySkillData();
+                            if (energySkill != null && energySkill.getSpecialEnergyMin() > 0) {
+                                entity.addSpecialEnergy(
+                                        entity.getFightProperty(FightProperty.FIGHT_PROP_MAX_SPECIAL_ENERGY));
+                                return;
+                            }
 
-                    var element = depot.getElementType();
-                    if (element == null) return;
+                            var element = depot.getElementType();
+                            if (element == null) return;
 
-                    float max = entity.getFightProperty(element.getMaxEnergyProp());
-                    if (max <= 0) return;
+                            float max = entity.getFightProperty(element.getMaxEnergyProp());
+                            if (max <= 0) return;
 
-                    entity.addEnergy(
-                            max, PropChangeReason.PropChangeReason_PROP_CHANGE_ABILITY, true);
-                });
+                            entity.addEnergy(
+                                    max, PropChangeReason.PropChangeReason_PROP_CHANGE_ABILITY, true);
+                        });
     }
 
     public void onEnd() {
@@ -262,8 +250,7 @@ public class TowerManager extends BasePlayerManager {
 
     /**
      * Restart the <b>current chamber</b> (not chamber 1). Used by "retry"/"reconfigure team"so a
-     * retry on chamber 3 stays on chamber 3. Resets to the upper half with full chamber-start
-     * HP/energy.
+     * retry on chamber 3 stays on chamber 3. Resets to the upper half with full chamber-start HP/energy.
      */
     public void restartCurrentChamber() {
         int floorId = getTowerData().currentFloorId;
@@ -290,10 +277,7 @@ public class TowerManager extends BasePlayerManager {
             TowerAbyssFix.prepareFirstChamber(player);
         } catch (Throwable t) {
             Grasscutter.getLogger()
-                    .warn(
-                            "Tower restartCurrentChamber team reset uid={}: {}",
-                            player.getUid(),
-                            t.toString());
+                    .warn("Tower restartCurrentChamber team reset uid={}: {}", player.getUid(), t.toString());
         }
 
         player.save();
@@ -329,7 +313,6 @@ public class TowerManager extends BasePlayerManager {
     /**
      * @deprecated Prefer {@link #restartCurrentChamber()}. Kept for any old callers.
      */
-    @Deprecated
     public void restartFloorFromChamberOne() {
         restartCurrentChamber();
     }
@@ -351,8 +334,8 @@ public class TowerManager extends BasePlayerManager {
 
     /**
      * When the daily/pinned rotation advances, clear stars and chest claims on floors 9-12. Floors
-     * 9-10 often keep the same floorId across rotations, so without this wipe the client still
-     * shows yesterday's checkmarks while monsters already changed.
+     * 9-10 often keep the same floorId across rotations, so without this wipe the client still shows
+     * yesterday's checkmarks while monsters already changed.
      *
      * <p>Also applies the 5.1+ skip-floor rule: full-star floor 12 last period starts at 11 (skip
      * 9-10); full-star floor 11 starts at 10 (skip 9).
@@ -382,8 +365,7 @@ public class TowerManager extends BasePlayerManager {
         // 11/12). Keep entrance 1-8 records.
         recordMap
                 .keySet()
-                .removeIf(
-                        floorId -> scheduleFloors.contains(floorId) || !allowed.contains(floorId));
+                .removeIf(floorId -> scheduleFloors.contains(floorId) || !allowed.contains(floorId));
 
         getTowerData().lastScheduleId = currentId;
         getTowerData().currentFloorId = 0;
@@ -420,9 +402,8 @@ public class TowerManager extends BasePlayerManager {
     }
 
     /**
-     * Unlock skipped floors with full stars (star treasure still claimable) and grant chamber
-     * treasure for those chambers. {@code skipToFloorIndex} is what the client uses to open
-     * mid-abyss directly.
+     * Unlock skipped floors with full stars (star treasure still claimable) and grant chamber treasure for those
+     * chambers. {@code skipToFloorIndex} is what the client uses to open mid-abyss directly.
      */
     private void applySkipFloorUnlock(
             Map<Integer, TowerLevelRecord> recordMap,
@@ -440,8 +421,7 @@ public class TowerManager extends BasePlayerManager {
             return;
         }
 
-        // TowerSkipFloorExcel: prev 12 → skip through 10 (start 11); prev 11 → skip through 9
-        // (start 10).
+        // TowerSkipFloorExcel: prev 12 → skip through 10 (start 11); prev 11 → skip through 9 (start 10).
         int skipThroughIndex = previousBestFloorIndex >= 12 ? 10 : 9;
         data.skipToFloorIndex = skipThroughIndex + 1;
 
@@ -462,14 +442,13 @@ public class TowerManager extends BasePlayerManager {
 
         if (!granted.isEmpty()) {
             var items = new ArrayList<emu.grasscutter.game.inventory.GameItem>();
-            granted.forEach((id, count) ->
-                    items.add(new emu.grasscutter.game.inventory.GameItem(id, count)));
+            granted.forEach(
+                    (id, count) ->
+                            items.add(new emu.grasscutter.game.inventory.GameItem(id, count)));
             player.getInventory()
                     .addItems(items, emu.grasscutter.game.props.ActionReason.TowerSkipFloorReward);
             data.skipFloorGrantedRewards = granted;
-            data.skipFloorState =
-                    3; // TAKEN_REWARD (chamber treasure already granted; star treasure still
-            // manual)
+            data.skipFloorState = 3; // TAKEN_REWARD (chamber treasure already granted; star treasure still manual)
         } else {
             data.skipFloorState = 2; // HAS_REWARD
         }
@@ -514,8 +493,8 @@ public class TowerManager extends BasePlayerManager {
      * <p>The schedule floors are gated twice: TowerAllDataRsp reports {@code
      * is_finished_entrance_floor} from {@link #canEnterScheduleFloor()}, which wants six stars on
      * the last entrance floor, and each floor's own {@code unlockStarCount} wants six stars on the
-     * one before it. Full nine-star records on every entrance floor satisfy both. Turn {@code
-     * game.tower.skipEntranceFloors} off to play floors 1-8 for real.
+     * one before it. Full nine-star records on every entrance floor satisfy both. Turn
+     * {@code game.tower.skipEntranceFloors} off to play floors 1-8 for real.
      */
     private void grantEntranceFloors(Map<Integer, TowerLevelRecord> recordMap) {
         if (!GAME_OPTIONS.tower.skipEntranceFloors) return;
@@ -541,7 +520,8 @@ public class TowerManager extends BasePlayerManager {
             // Drop chambers that do not belong to this floor. The old /setprop towerlevel faked the
             // unlock by writing chamber id 0 with six stars, and a save that still carries it would
             // report a chamber that does not exist to the client in passed_level_map.
-            record.getPassedLevelMap()
+            record
+                    .getPassedLevelMap()
                     .keySet()
                     .removeIf(id -> id < firstLevelId || id >= firstLevelId + LEVELS_PER_FLOOR);
 
@@ -558,18 +538,17 @@ public class TowerManager extends BasePlayerManager {
         // Clearing a floor also opens the next one by giving it an empty record - that is what
         // notifyCurLevelRecordChangeWhenDone does every time. Granting the stars without it leaves
         // the floor after the corridor with no record at all, which is not a state the game can
-        // otherwise reach, and the client shows it locked. Skip-floor unlock may already have
-        // opened
+        // otherwise reach, and the client shows it locked. Skip-floor unlock may already have opened
         // floor 10/11 — only seed floor 9 when nothing schedule-side exists yet.
         boolean hasScheduleRecord =
-                recordMap.keySet().stream()
-                        .anyMatch(id -> {
-                            var floor = GameData.getTowerFloorDataMap().get(id);
-                            return floor != null && floor.getFloorIndex() >= 9;
-                        });
+                recordMap.keySet().stream().anyMatch(id -> {
+                    var floor = GameData.getTowerFloorDataMap().get(id);
+                    return floor != null && floor.getFloorIndex() >= 9;
+                });
         if (!hasScheduleRecord) {
             int firstScheduleFloor =
-                    player.getServer()
+                    player
+                            .getServer()
                             .getTowerSystem()
                             .getNextFloorId(entranceFloors.get(entranceFloors.size() - 1));
             if (firstScheduleFloor > 0) {
@@ -583,9 +562,7 @@ public class TowerManager extends BasePlayerManager {
         var floorData = GameData.getTowerFloorDataMap().get(floorId);
         if (floorData == null) return 0;
         return GameData.getTowerLevelDataMap().values().stream()
-                .filter(x ->
-                        x.getLevelGroupId() == floorData.getLevelGroupId()
-                                && x.getLevelIndex() == 1)
+                .filter(x -> x.getLevelGroupId() == floorData.getLevelGroupId() && x.getLevelIndex() == 1)
                 .findFirst()
                 .map(TowerLevelData::getId)
                 .orElse(0);
@@ -598,10 +575,8 @@ public class TowerManager extends BasePlayerManager {
             return;
         }
         int floorId = floorData.getFloorId();
-        // Resume at the first uncleared chamber. Always resetting to chamber 1 after"clear chamber
-        // 1, leave, claim rewards"
-        // forced a full floor redo and left star treasure / chamber treasure claim state
-        // inconsistent for chambers 2 and 3.
+        // Resume at the first uncleared chamber. Always resetting to chamber 1 after"clear chamber 1, leave, claim rewards"
+        // forced a full floor redo and left star treasure / chamber treasure claim state inconsistent for chambers 2 and 3.
         int resumeChamber = findResumeChamberIndex(floorId); // 0-based
         if (resumeChamber <= 0) {
             applyFloorStart(floorId);
@@ -646,9 +621,7 @@ public class TowerManager extends BasePlayerManager {
             return 0;
         }
         var record = getRecordMap().get(floorId);
-        if (record == null
-                || record.getPassedLevelMap() == null
-                || record.getPassedLevelMap().isEmpty()) {
+        if (record == null || record.getPassedLevelMap() == null || record.getPassedLevelMap().isEmpty()) {
             return 0;
         }
         for (int i = 0; i < LEVELS_PER_FLOOR; i++) {
@@ -704,8 +677,7 @@ public class TowerManager extends BasePlayerManager {
 
     /**
      * Prefer server-tracked remaining for lower-half ActiveChallenge when lua TPL_TIME looks wrong
-     * (elapsed / seconds-only / wiped). Returns {@code luaTime} unchanged for a fresh upper half
-     * (600).
+     * (elapsed / seconds-only / wiped). Returns {@code luaTime} unchanged for a fresh upper half (600).
      */
     public int resolveAbyssChallengeTimeLimit(int luaTimeLimitOrGroupId) {
         // Fresh upper half always starts at full chamber time (typically 600).
@@ -717,8 +689,7 @@ public class TowerManager extends BasePlayerManager {
         if (carry <= 0) {
             return luaTimeLimitOrGroupId;
         }
-        // Classic corruption: remaining 9:27 (567) collapsed to :27, or elapsed (~30s) used as
-        // limit.
+        // Classic corruption: remaining 9:27 (567) collapsed to :27, or elapsed (~30s) used as limit.
         boolean looksCorrupt =
                 luaTimeLimitOrGroupId < 60
                         || (carry - luaTimeLimitOrGroupId) >= 60
@@ -762,19 +733,14 @@ public class TowerManager extends BasePlayerManager {
                             index);
         } catch (Throwable t) {
             Grasscutter.getLogger()
-                    .warn(
-                            "Tower failed to restore abyss teams uid={}: {}",
-                            player.getUid(),
-                            t.toString());
+                    .warn("Tower failed to restore abyss teams uid={}: {}", player.getUid(), t.toString());
             clearAbyssResume();
         }
     }
 
     public TowerLevelData getCurrentTowerLevelDataMap() {
         var resolved = resolveCurrentLevelData();
-        return resolved != null
-                ? resolved
-                : GameData.getTowerLevelDataMap().get(getCurrentLevelId());
+        return resolved != null ? resolved : GameData.getTowerLevelDataMap().get(getCurrentLevelId());
     }
 
     /** Resolve the current chamber from persisted floor/chamber state. */
@@ -810,11 +776,8 @@ public class TowerManager extends BasePlayerManager {
         int nextFloorId = getNextFloorId();
         if (nextFloorId > 0) {
             applyFloorStart(nextFloorId);
-            Grasscutter.getLogger()
-                    .info(
-                            "Tower auto-advanced to next floor uid={} floor={}",
-                            player.getUid(),
-                            nextFloorId);
+            Grasscutter.getLogger().info(
+                    "Tower auto-advanced to next floor uid={} floor={}", player.getUid(), nextFloorId);
         }
     }
 
@@ -828,9 +791,7 @@ public class TowerManager extends BasePlayerManager {
         // number the client shows for the floor.
         var floorData = GameData.getTowerFloorDataMap().get(getCurrentFloorId());
         Grasscutter.getLogger()
-                .warn(
-                        "No tower level data for level {}, falling back to the floor level",
-                        getCurrentLevelId());
+                .warn("No tower level data for level {}, falling back to the floor level", getCurrentLevelId());
         return floorData != null ? floorData.getOverrideMonsterLevel() : 1;
     }
 
@@ -843,9 +804,7 @@ public class TowerManager extends BasePlayerManager {
         player.sendPacket(new PacketTowerEnterLevelRsp());
     }
 
-    /**
-     * @return false when the enter was rejected and rolled back.
-     */
+    /** @return false when the enter was rejected and rolled back. */
     public boolean enterLevel(int enterPointId) {
         var towerData = getTowerData();
         int previousFloorId = towerData.currentFloorId;
@@ -877,8 +836,7 @@ public class TowerManager extends BasePlayerManager {
         clearAwaitingTeamReconfigure();
         forceChamberOneOnEnter = false;
         notifyCurLevelRecordChange();
-        // Resolve abyssal moon blessing / floor LevelEntity before handoff so enter-scene ability
-        // blocks include them.
+        // Resolve abyssal moon blessing / floor LevelEntity before handoff so enter-scene ability blocks include them.
         refreshLevelEntityConfigs();
         // Always enter a chamber on the upper-half team + slot 1.
         getTowerData().abyssTempTeamIndex = 0;
@@ -900,12 +858,12 @@ public class TowerManager extends BasePlayerManager {
         player.getScene().setPrevScene(getTowerData().entryScene);
         player.getScene().setPrevScenePoint(enterPointId);
 
-        // Enter-scene packets already went out; re-push abilities so the client attaches moon
-        // blessing.
+        // Enter-scene packets already went out; re-push abilities so the client attaches moon blessing.
         notifyTowerLevelEntityAbilities();
 
         var buffOfferings = rollCurrentChamberBuffs();
-        player.getSession()
+        player
+                .getSession()
                 .send(
                         new PacketTowerEnterLevelRsp(
                                 getTowerData().currentFloorId, getCurrentLevel(), buffOfferings));
@@ -913,18 +871,18 @@ public class TowerManager extends BasePlayerManager {
         player.getSession().send(new PacketCanUseSkillNotify(false));
         // notify the cond of stars
         currentPossibleStars = 3;
-        player.getSession()
+        player
+                .getSession()
                 .send(
                         new PacketTowerLevelStarCondNotify(
-                                getTowerData().currentFloorId,
-                                getCurrentLevel(),
-                                currentPossibleStars + 1));
+                                getTowerData().currentFloorId, getCurrentLevel(), currentPossibleStars + 1));
         return true;
     }
 
     public void notifyCurLevelRecordChange() {
         boolean upper = getTowerData().abyssTempTeamIndex <= 0;
-        player.getSession()
+        player
+                .getSession()
                 .send(
                         new PacketTowerCurLevelRecordChangeNotify(
                                 getTowerData().currentFloorId, getCurrentLevel(), upper, player));
@@ -950,8 +908,7 @@ public class TowerManager extends BasePlayerManager {
 
         var levelData = getCurrentTowerLevelDataMap();
         if (levelData == null) {
-            Grasscutter.getLogger()
-                    .error("getCurLevelStars: no level data for {}", getCurrentLevelId());
+            Grasscutter.getLogger().error("getCurLevelStars: no level data for {}", getCurrentLevelId());
             return 0;
         }
 
@@ -974,8 +931,7 @@ public class TowerManager extends BasePlayerManager {
                 }
             } else if (cond == TowerLevelData.TowerCondType.TOWER_COND_LEFT_HP_GREATER_THAN) {
                 var params = levelData.getHpCond(star);
-                if (params != null
-                        && challenge.getGuardEntityHpPercent() >= params.getMinimumHpPercentage()) {
+                if (params != null && challenge.getGuardEntityHpPercent() >= params.getMinimumHpPercentage()) {
                     break;
                 }
             } else {
@@ -1032,10 +988,8 @@ public class TowerManager extends BasePlayerManager {
 
         if (!this.hasNextLevel()) {
             // Unlock the next floor in the record map, but do NOT jump CurLevelRecord onto it.
-            // applyFloorStart(next) + notify(next,1) made the client show"continue challenge?"on
-            // the next
-            // floor and blocked claiming rewards for this floor's remaining star treasure (6/9
-            // after an early 3-star
+            // applyFloorStart(next) + notify(next,1) made the client show"continue challenge?"on the next
+            // floor and blocked claiming rewards for this floor's remaining star treasure (6/9 after an early 3-star
             // claim, or chambers 2 and 3 after"clear chamber 1, leave, claim").
             var nextFloorId = this.getNextFloorId();
             if (nextFloorId > 0) {
@@ -1056,10 +1010,9 @@ public class TowerManager extends BasePlayerManager {
                                     : stars,
                             nextFloorId);
         } else {
-            player.getSession()
-                    .send(
-                            new PacketTowerCurLevelRecordChangeNotify(
-                                    currentFloorId, getCurrentLevel()));
+            player
+                    .getSession()
+                    .send(new PacketTowerCurLevelRecordChangeNotify(currentFloorId, getCurrentLevel()));
         }
         player.save();
     }
@@ -1089,8 +1042,7 @@ public class TowerManager extends BasePlayerManager {
 
     public boolean canEnterScheduleFloor() {
         Map<Integer, TowerLevelRecord> recordMap = this.getRecordMap();
-        if (!recordMap.containsKey(
-                this.player.getServer().getTowerSystem().getLastEntranceFloor())) {
+        if (!recordMap.containsKey(this.player.getServer().getTowerSystem().getLastEntranceFloor())) {
             return false;
         }
         return recordMap
@@ -1103,7 +1055,7 @@ public class TowerManager extends BasePlayerManager {
      * Claim every unpaid 3/6/9-star chest the player has earned on this floor. One client click is
      * expected to drain all pending tiers; {@code floorStarRewardProgress} is the claim cursor.
      */
-    public synchronized boolean claimFloorStarReward(int floorId) {
+    public boolean claimFloorStarReward(int floorId) {
         var record = getRecordMap().get(floorId);
         if (record == null) {
             Grasscutter.getLogger().warn("Tower claim stars: no record floor={}", floorId);
@@ -1127,7 +1079,7 @@ public class TowerManager extends BasePlayerManager {
         }
 
         var schedule = player.getServer().getTowerSystem().getCurrentTowerScheduleData();
-        var totals = new LinkedHashMap<Integer, Integer>();
+        var items = new ArrayList<emu.grasscutter.game.inventory.GameItem>();
         int progress = claimed;
         while (progress + 3 <= 9 && stars >= progress + 3) {
             int tier = progress + 3;
@@ -1143,17 +1095,10 @@ public class TowerManager extends BasePlayerManager {
                         .warn("Tower claim stars: missing RewardExcel id={}", rewardId);
                 break;
             }
-            boolean hasRewardItems = false;
             for (var param : reward.getRewardItemList()) {
                 if (param == null || param.getId() <= 0 || param.getCount() <= 0) continue;
-                try {
-                    totals.merge(param.getId(), param.getCount(), Math::addExact);
-                } catch (ArithmeticException invalidCount) {
-                    return false;
-                }
-                hasRewardItems = true;
+                items.add(new emu.grasscutter.game.inventory.GameItem(param.getId(), param.getCount()));
             }
-            if (!hasRewardItems) break;
             progress = tier;
             Grasscutter.getLogger()
                     .info(
@@ -1166,34 +1111,30 @@ public class TowerManager extends BasePlayerManager {
 
         if (progress == claimed) return false;
 
-        var grant = new ArrayList<GameItem>();
-        try {
-            for (var entry : totals.entrySet()) {
-                grant.addAll(
-                        InventoryGrantBuilder.create(
-                                GameData.getItemDataMap().get(entry.getKey()),
-                                entry.getValue(),
-                                1));
+        if (!items.isEmpty()) {
+            // Merge stacks so the obtain popup shows totals (e.g. 150 primogems) not three tiny bursts.
+            var merged = new java.util.LinkedHashMap<Integer, Integer>();
+            for (var item : items) {
+                merged.merge(item.getItemId(), item.getCount(), Integer::sum);
             }
-        } catch (IllegalArgumentException invalidReward) {
-            return false;
+            var grant = new ArrayList<emu.grasscutter.game.inventory.GameItem>();
+            merged.forEach((id, count) -> grant.add(new emu.grasscutter.game.inventory.GameItem(id, count)));
+            player.getInventory()
+                    .addItems(grant, emu.grasscutter.game.props.ActionReason.TowerFloorStarReward);
         }
-        if (!player.getInventory()
-                .addItems(grant, ActionReason.TowerFloorStarReward)
-                .allAccepted()) {
-            return false;
-        }
-
         record.setFloorStarRewardProgress(progress);
         player.save();
         return true;
     }
 
-    /**
-     * Convert real seconds to {@link emu.grasscutter.server.scheduler.ServerTaskScheduler} delay.
-     */
+    /** Convert real seconds to {@link emu.grasscutter.server.scheduler.ServerTaskScheduler} delay. */
     private static int secondsToSchedulerDelay(int seconds) {
         return Math.max(1, seconds);
+    }
+
+    /** @deprecated Prefer {@link #secondsToSchedulerDelay(int)} for server-scheduler delays. */
+    private static int secondsToTicks(int seconds) {
+        return secondsToSchedulerDelay(seconds);
     }
 
     public void mirrorTeamSetUp(int teamId) {
@@ -1207,7 +1148,8 @@ public class TowerManager extends BasePlayerManager {
         pendingMidHalfPos = new Position(bornPos);
         pendingMidHalfRot = new Position(bornRot);
         midHalfCutscenePending = true;
-        midHalfEarliestSwapMs = System.currentTimeMillis() + MID_HALF_TRANSITION_SECONDS * 1000L;
+        midHalfEarliestSwapMs =
+                System.currentTimeMillis() + MID_HALF_TRANSITION_SECONDS * 1000L;
         // Freeze the two parties now — settle/exit races can empty TowerData.abyssTeamGuids
         // before the delayed swap runs.
         pendingMidHalfTeamGuids = copyTeamGuids(getAbyssTeamGuids());
@@ -1219,8 +1161,7 @@ public class TowerManager extends BasePlayerManager {
         }
 
         // Upper-half challenge often stays inProgress through MirrorTeamSetUp — that keeps the
-        // left HUD on "the upper half" and keeps star-timer ticks going. Finish it quietly as
-        // success.
+        // left HUD on "the upper half" and keeps star-timer ticks going. Finish it quietly as success.
         inProgress = false;
         try {
             var scene = player.getScene();
@@ -1230,17 +1171,14 @@ public class TowerManager extends BasePlayerManager {
                     challenge.finishSuccessQuiet();
                 } else {
                     player.sendPacket(
-                            new emu.grasscutter.server.packet.send
-                                    .PacketDungeonChallengeFinishNotify(challenge));
+                            new emu.grasscutter.server.packet.send.PacketDungeonChallengeFinishNotify(
+                                    challenge));
                 }
                 scene.setChallenge(null);
             }
         } catch (Throwable t) {
             Grasscutter.getLogger()
-                    .warn(
-                            "Tower mid-half end upper challenge uid={}: {}",
-                            player.getUid(),
-                            t.toString());
+                    .warn("Tower mid-half end upper challenge uid={}: {}", player.getUid(), t.toString());
         }
 
         int delayTicks = secondsToSchedulerDelay(MID_HALF_FALLBACK_SECONDS);
@@ -1254,7 +1192,8 @@ public class TowerManager extends BasePlayerManager {
                         bornPos);
 
         // Flip UI to the lower half during the hold.
-        player.getSession()
+        player
+                .getSession()
                 .send(
                         new PacketTowerCurLevelRecordChangeNotify(
                                 getTowerData().currentFloorId, getCurrentLevel(), false, player));
@@ -1265,7 +1204,8 @@ public class TowerManager extends BasePlayerManager {
                 .info("Tower mid-half uid={} cutscene={}", player.getUid(), MID_HALF_CUTSCENE_ID);
 
         final int applyTeamId = teamId;
-        player.getServer()
+        player
+                .getServer()
                 .getScheduler()
                 .scheduleDelayedTask(
                         () -> {
@@ -1330,8 +1270,8 @@ public class TowerManager extends BasePlayerManager {
 
     /**
      * Rebuild in-memory temporary parties from persisted abyss GUIDs. {@code temporaryTeam} is
-     * {@code @Transient} and is often wiped mid-run (logout path / exitDungeon), which made
-     * mid-half {@code useTemporaryTeam(1)} NPE or silently fall back to the upper team.
+     * {@code @Transient} and is often wiped mid-run (logout path / exitDungeon), which made mid-half
+     * {@code useTemporaryTeam(1)} NPE or silently fall back to the upper team.
      */
     private boolean ensureAbyssTemporaryTeams(List<List<Long>> fallbackGuids, int teamIndexHint) {
         if (TowerAbyssTeamRestore.ensure(player)) {
@@ -1356,8 +1296,7 @@ public class TowerManager extends BasePlayerManager {
             return;
         }
 
-        // Always pin the index to the pending lower team — a premature settle may have reset it to
-        // 0.
+        // Always pin the index to the pending lower team — a premature settle may have reset it to 0.
         getTowerData().abyssTempTeamIndex = teamId;
         getTowerData().resumeAbyssOnLogin = true;
 
@@ -1406,16 +1345,17 @@ public class TowerManager extends BasePlayerManager {
             scene.broadcastPacket(new PacketScenePlayerLocationNotify(scene));
         }
 
-        // teamId 0 = the upper half, 1+ = the lower half — force is_upper_part=false onto the wire
-        // (proto3 omits false).
+        // teamId 0 = the upper half, 1+ = the lower half — force is_upper_part=false onto the wire (proto3 omits false).
         boolean isUpper = teamId <= 0;
         player.sendPacket(PacketTowerCurLevelRecordChangeNotify.empty());
-        player.getSession()
+        player
+                .getSession()
                 .send(
                         new PacketTowerCurLevelRecordChangeNotify(
                                 getTowerData().currentFloorId, getCurrentLevel(), isUpper, player));
         // Refresh star objectives under the the lower half label.
-        player.getSession()
+        player
+                .getSession()
                 .send(
                         new PacketTowerLevelStarCondNotify(
                                 getTowerData().currentFloorId, getCurrentLevel(), 4));
@@ -1423,18 +1363,18 @@ public class TowerManager extends BasePlayerManager {
         this.fillTeamEnergy();
         // Lower team entities are new — re-attach moon blessing / floor LevelEntity abilities.
         notifyTowerLevelEntityAbilities();
-        // Re-assert the lower half after ability/team packets (client often snaps back to the upper
-        // half).
+        // Re-assert the lower half after ability/team packets (client often snaps back to the upper half).
         for (int sec : new int[] {1, 2, 3}) {
             final int at = sec;
-            player.getServer()
+            player
+                    .getServer()
                     .getScheduler()
                     .scheduleDelayedTask(
                             () -> {
-                                if (player.getSession() == null || !player.getSession().isActive())
-                                    return;
+                                if (player.getSession() == null || !player.getSession().isActive()) return;
                                 if (getTowerData().abyssTempTeamIndex != teamId) return;
-                                player.getSession()
+                                player
+                                        .getSession()
                                         .send(
                                                 new PacketTowerCurLevelRecordChangeNotify(
                                                         getTowerData().currentFloorId,
@@ -1442,7 +1382,7 @@ public class TowerManager extends BasePlayerManager {
                                                         isUpper,
                                                         player));
                             },
-                            secondsToSchedulerDelay(at));
+                            secondsToTicks(at));
         }
         Grasscutter.getLogger()
                 .info(

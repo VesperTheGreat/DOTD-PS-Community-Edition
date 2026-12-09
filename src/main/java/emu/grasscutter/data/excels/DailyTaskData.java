@@ -9,11 +9,8 @@ import lombok.Getter;
 @Getter
 @ResourceType(name = "DailyTaskExcelConfigData.json")
 public class DailyTaskData extends GameResource {
-    @SerializedName(
-            value = "id",
-            alternate = {"ID"})
+    @SerializedName(value = "id", alternate = {"ID"})
     private int id;
-
     private int cityId;
     private int poolId;
     private String centerPosition;

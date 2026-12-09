@@ -14,7 +14,8 @@ public class PacketGetUgcRsp extends BasePacket {
 
         var proto = GetUgcRsp.newBuilder();
 
-        proto.setUgcGuid(briefInfo.getUgcGuid())
+        proto
+                .setUgcGuid(briefInfo.getUgcGuid())
                 .setUgcType(req.getUgcType())
                 .setUgcRecordUsageValue(req.getUgcRecordUsageValue())
                 .setMusicRecord(musicRecord)
@@ -28,7 +29,8 @@ public class PacketGetUgcRsp extends BasePacket {
 
         var proto = GetUgcRsp.newBuilder();
 
-        proto.setUgcGuid(req.getUgcGuid())
+        proto
+                .setUgcGuid(req.getUgcGuid())
                 .setUgcType(req.getUgcType())
                 .setUgcRecordUsageValue(req.getUgcRecordUsageValue())
                 .setRetcode(errorCode.getNumber());

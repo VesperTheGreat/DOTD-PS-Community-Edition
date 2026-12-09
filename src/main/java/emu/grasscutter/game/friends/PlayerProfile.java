@@ -38,10 +38,7 @@ public class PlayerProfile {
     }
 
     @Nullable public Player getPlayer() {
-        var server = Grasscutter.getGameServer();
-        if (server == null) return null;
-        var player = server.getPlayerByUid(this.getUid());
-        if (player == null || !player.isOnline()) return null;
+        var player = Grasscutter.getGameServer().getPlayerByUid(this.getUid(), true);
         this.syncWithCharacter(player);
         return player;
     }
@@ -67,7 +64,8 @@ public class PlayerProfile {
         this.playerLevel = player.getLevel();
         this.worldLevel = player.getWorldLevel();
         this.enterHomeOption =
-                player.tryGetHome()
+                player
+                        .tryGetHome()
                         .map(GameHome::getEnterHomeOption)
                         .orElse(
                                 FriendEnterHomeOptionOuterClass.FriendEnterHomeOption

@@ -11,8 +11,7 @@ public class PacketGetChatEmojiCollectionRsp extends BasePacket {
         var rsp =
                 GetChatEmojiCollectionRspOuterClass.GetChatEmojiCollectionRsp.newBuilder()
                         .setChatEmojiCollectionData(
-                                ChatEmojiCollectionDataOuterClass.ChatEmojiCollectionData
-                                        .newBuilder()
+                                ChatEmojiCollectionDataOuterClass.ChatEmojiCollectionData.newBuilder()
                                         .addAllEmojiIdList(emojiIds)
                                         .build());
 

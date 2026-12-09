@@ -6,15 +6,17 @@ package emu.grasscutter.game.world;
 import emu.grasscutter.game.entity.EntityGadget;
 import emu.grasscutter.game.entity.EntityMonster;
 import emu.grasscutter.game.entity.GameEntity;
+import emu.grasscutter.game.world.Position;
+import emu.grasscutter.game.world.Scene;
 import emu.grasscutter.scripts.data.SceneGadget;
 import java.util.ArrayList;
 import java.util.Map;
 
 public final class BossFlowerGuard {
-    private static final int[] FLOWER_GADGET_IDS =
-            new int[] {70210106, 70210107, 70210108, 70210109, 70210110, 70210111, 70210112};
+    private static final int[] FLOWER_GADGET_IDS = new int[]{70210106, 70210107, 70210108, 70210109, 70210110, 70210111, 70210112};
 
-    private BossFlowerGuard() {}
+    private BossFlowerGuard() {
+    }
 
     private static boolean isFlowerGadgetId(int n) {
         for (int n2 : FLOWER_GADGET_IDS) {
@@ -36,18 +38,20 @@ public final class BossFlowerGuard {
             for (GameEntity gameEntity : map.values()) {
                 boolean bl;
                 if (!(gameEntity instanceof EntityGadget)) continue;
-                EntityGadget entityGadget = (EntityGadget) gameEntity;
+                EntityGadget entityGadget = (EntityGadget)gameEntity;
                 int n2 = entityGadget.getGroupId();
                 int n3 = 0;
                 try {
                     n3 = entityGadget.getGadgetId();
-                } catch (Throwable throwable) {
+                }
+                catch (Throwable throwable) {
                     // empty catch block
                 }
                 if (n3 <= 0) {
                     try {
                         n3 = entityGadget.getEntityTypeId();
-                    } catch (Throwable throwable) {
+                    }
+                    catch (Throwable throwable) {
                         // empty catch block
                     }
                 }
@@ -56,7 +60,8 @@ public final class BossFlowerGuard {
                 SceneGadget sceneGadget = null;
                 try {
                     sceneGadget = entityGadget.getMetaGadget();
-                } catch (Throwable throwable) {
+                }
+                catch (Throwable throwable) {
                     // empty catch block
                 }
                 if (bl2 && bl3 && (sceneGadget == null || sceneGadget.boss_chest == null)) {
@@ -66,7 +71,8 @@ public final class BossFlowerGuard {
                 int n4 = 0;
                 try {
                     n4 = entityGadget.getState();
-                } catch (Throwable throwable) {
+                }
+                catch (Throwable throwable) {
                     // empty catch block
                 }
                 boolean bl5 = bl = n4 == 102;
@@ -80,21 +86,19 @@ public final class BossFlowerGuard {
                         double d2;
                         double d3;
                         Position position = entityGadget.getPosition();
-                        if (position != null
-                                && (d3 = (double) (position.getX() - f)) * d3
-                                                + (d2 = (double) (position.getY() - f2)) * d2
-                                                + (d = (double) (position.getZ() - f3)) * d
-                                        <= 1600.0) {
+                        if (position != null && (d3 = (double)(position.getX() - f)) * d3 + (d2 = (double)(position.getY() - f2)) * d2 + (d = (double)(position.getZ() - f3)) * d <= 1600.0) {
                             return true;
                         }
-                    } catch (Throwable throwable) {
+                    }
+                    catch (Throwable throwable) {
                         // empty catch block
                     }
                 }
                 if (!bl2 || bl || !bl4) continue;
                 return true;
             }
-        } catch (Throwable throwable) {
+        }
+        catch (Throwable throwable) {
             // empty catch block
         }
         return false;
@@ -112,14 +116,13 @@ public final class BossFlowerGuard {
             ArrayList<EntityMonster> arrayList = new ArrayList<EntityMonster>();
             for (GameEntity gameEntity : map.values()) {
                 EntityMonster entityMonster;
-                if (!(gameEntity instanceof EntityMonster)
-                        || (entityMonster = (EntityMonster) gameEntity).getGroupId() != n
-                        || n2 > 0 && entityMonster.getEntityTypeId() != n2) continue;
+                if (!(gameEntity instanceof EntityMonster) || (entityMonster = (EntityMonster)gameEntity).getGroupId() != n || n2 > 0 && entityMonster.getEntityTypeId() != n2) continue;
                 try {
                     if (!entityMonster.isAlive()) {
                         continue;
                     }
-                } catch (Throwable throwable) {
+                }
+                catch (Throwable throwable) {
                     // empty catch block
                 }
                 arrayList.add(entityMonster);
@@ -127,10 +130,11 @@ public final class BossFlowerGuard {
             for (GameEntity gameEntity : arrayList) {
                 try {
                     scene.removeEntity(gameEntity);
-                } catch (Throwable throwable) {
                 }
+                catch (Throwable throwable) {}
             }
-        } catch (Throwable throwable) {
+        }
+        catch (Throwable throwable) {
             // empty catch block
         }
     }

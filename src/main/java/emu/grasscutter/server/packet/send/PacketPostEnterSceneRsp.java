@@ -14,10 +14,9 @@ public class PacketPostEnterSceneRsp extends BasePacket {
 
         player.unfreezeUnlockedScenePoints();
 
-        this.setData(
-                PostEnterSceneRsp.newBuilder()
-                        .setEnterSceneToken(maskedToken)
-                        .setRetcode(maskedRetcode)
-                        .build());
+        this.setData(PostEnterSceneRsp.newBuilder()
+            .setEnterSceneToken(maskedToken)
+            .setRetcode(maskedRetcode)
+            .build());
     }
 }

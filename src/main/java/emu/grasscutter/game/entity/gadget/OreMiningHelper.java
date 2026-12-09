@@ -23,7 +23,6 @@ import java.util.Map;
 public final class OreMiningHelper {
     /** Base HP for breakables; damage is clamped to maxHp/hits so ATK cannot one-shot. */
     private static final float BREAK_HP = 100.0f;
-
     private static final float SEARCH_RANGE = 12.0f;
 
     private OreMiningHelper() {}
@@ -109,8 +108,7 @@ public final class OreMiningHelper {
         if (isOreJsonName(json) || isDestructibleJsonName(json)) {
             return true;
         }
-        return entityGadget.getContent() instanceof GadgetGatherObject
-                && looksLikeOreHp(entityGadget);
+        return entityGadget.getContent() instanceof GadgetGatherObject && looksLikeOreHp(entityGadget);
     }
 
     public static void prepareOre(EntityGadget entityGadget) {
@@ -124,7 +122,9 @@ public final class OreMiningHelper {
         syncHpBar(entityGadget);
     }
 
-    /** Fix OSREL AttackResult: defense_id often missing/wrong; clamp ore damage for multi-hit. */
+    /**
+     * Fix OSREL AttackResult: defense_id often missing/wrong; clamp ore damage for multi-hit.
+     */
     public static AttackResultOuterClass.AttackResult fixAttackResult(
             Scene scene, AttackResultOuterClass.AttackResult result) {
         if (scene == null || result == null) {
@@ -171,7 +171,8 @@ public final class OreMiningHelper {
         }
 
         if (target instanceof EntityGadget gadget && isBreakableWorldObject(gadget)) {
-            float clamped = resolveMiningDamage(gadget, result.getDamage(), result.getAttackerId());
+            float clamped =
+                    resolveMiningDamage(gadget, result.getDamage(), result.getAttackerId());
             if (clamped != result.getDamage()) {
                 builder.setDamage(clamped);
                 changed = true;
@@ -305,12 +306,7 @@ public final class OreMiningHelper {
                     && entityGadget.getScene().getWorld().getHost() != null
                     && entityGadget.getScene().getWorld().getHost().getTeamManager() != null) {
                 EntityAvatar avatar =
-                        entityGadget
-                                .getScene()
-                                .getWorld()
-                                .getHost()
-                                .getTeamManager()
-                                .getCurrentAvatarEntity();
+                        entityGadget.getScene().getWorld().getHost().getTeamManager().getCurrentAvatarEntity();
                 if (avatar != null) {
                     attackerId = avatar.getId();
                 }
@@ -320,8 +316,7 @@ public final class OreMiningHelper {
         return resolveMiningDamage(entityGadget, incoming, attackerId);
     }
 
-    public static float resolveMiningDamage(
-            EntityGadget entityGadget, float incoming, int attackerId) {
+    public static float resolveMiningDamage(EntityGadget entityGadget, float incoming, int attackerId) {
         if (!isBreakableWorldObject(entityGadget)) {
             return incoming;
         }
@@ -347,8 +342,7 @@ public final class OreMiningHelper {
         return dmg;
     }
 
-    private static float miningDamageForAttacker(
-            EntityGadget entityGadget, int attackerId, float maxHp) {
+    private static float miningDamageForAttacker(EntityGadget entityGadget, int attackerId, float maxHp) {
         WeaponType weaponType = WeaponType.WEAPON_NONE;
         try {
             if (attackerId > 0 && entityGadget.getScene() != null) {
@@ -372,8 +366,7 @@ public final class OreMiningHelper {
             hits = 5.0f;
         } else if (weaponType == WeaponType.WEAPON_POLE) {
             hits = 6.0f;
-        } else if (weaponType == WeaponType.WEAPON_CATALYST
-                || weaponType == WeaponType.WEAPON_BOW) {
+        } else if (weaponType == WeaponType.WEAPON_CATALYST || weaponType == WeaponType.WEAPON_BOW) {
             hits = 12.0f;
         }
         return maxHp / hits + 0.01f;
@@ -446,9 +439,7 @@ public final class OreMiningHelper {
             return true;
         }
         if (string.contains("Environment_Rock")
-                && (string.contains("Pile")
-                        || string.contains("Stack")
-                        || string.contains("Broken"))) {
+                && (string.contains("Pile") || string.contains("Stack") || string.contains("Broken"))) {
             return true;
         }
         if (string.contains("WoodenObject")
@@ -457,8 +448,7 @@ public final class OreMiningHelper {
                 || string.contains("WoodenBox")) {
             return true;
         }
-        // Keep Chest_Bramble findable via WorldBreak remap; seal burn is handled in
-        // fixAttackResult.
+        // Keep Chest_Bramble findable via WorldBreak remap; seal burn is handled in fixAttackResult.
         if (string.contains("Chest_Bramble")
                 || (string.contains("Bramble_Lv") && string.contains("Chest"))) {
             return true;

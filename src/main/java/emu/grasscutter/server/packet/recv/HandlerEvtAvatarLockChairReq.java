@@ -18,7 +18,6 @@ public class HandlerEvtAvatarLockChairReq extends PacketHandler {
         EntityAvatar entityAvatar = session.getPlayer().getTeamManager().getCurrentAvatarEntity();
 
         session.send(
-                new PacketEvtAvatarLockChairRsp(
-                        head.getClientSequenceId(), entityAvatar, lockChairReq));
+                new PacketEvtAvatarLockChairRsp(head.getClientSequenceId(), entityAvatar, lockChairReq));
     }
 }

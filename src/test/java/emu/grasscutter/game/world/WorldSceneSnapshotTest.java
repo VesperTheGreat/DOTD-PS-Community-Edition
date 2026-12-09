@@ -45,8 +45,7 @@ class WorldSceneSnapshotTest {
                                     ignored -> {
                                         callbackEntered.countDown();
                                         synchronized (sceneMonitor) {
-                                            // Models Scene.onTick entering a synchronized Scene
-                                            // method.
+                                            // Models Scene.onTick entering a synchronized Scene method.
                                         }
                                     });
                             tickCompleted.countDown();

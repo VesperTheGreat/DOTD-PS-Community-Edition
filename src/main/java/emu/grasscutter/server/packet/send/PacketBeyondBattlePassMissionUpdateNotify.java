@@ -9,7 +9,8 @@ import emu.grasscutter.net.packet.BasePacket;
 import emu.grasscutter.net.packet.PacketOpcodes;
 import java.util.Collection;
 
-public class PacketBeyondBattlePassMissionUpdateNotify extends BasePacket {
+public class PacketBeyondBattlePassMissionUpdateNotify
+extends BasePacket {
     public PacketBeyondBattlePassMissionUpdateNotify(BattlePassMission battlePassMission) {
         super(PacketOpcodes._BeyondBattlePassMissionUpdateNotify);
         this.setData(BeyondBattlePassWireEncoder.encodeMissionUpdateNotify(battlePassMission));

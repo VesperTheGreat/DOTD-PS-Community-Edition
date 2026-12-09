@@ -10,9 +10,7 @@ public class PacketCancelCoopTaskRsp extends BasePacket {
 
         CancelCoopTaskRspOuterClass.CancelCoopTaskRsp proto =
                 CancelCoopTaskRspOuterClass.CancelCoopTaskRsp.newBuilder()
-                        .setChapterId(chapterId)
-                        .setRetcode(retcode)
-                        .build();
+                        .setChapterId(chapterId).setRetcode(retcode).build();
 
         this.setData(proto);
     }

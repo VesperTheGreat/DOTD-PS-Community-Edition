@@ -3,6 +3,7 @@ package emu.grasscutter.server.packet.recv;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.google.gson.Gson;
+
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.common.ItemParamData;
 import emu.grasscutter.data.excels.*;
@@ -15,10 +16,14 @@ import emu.grasscutter.net.packet.*;
 import emu.grasscutter.net.proto.AvatarFetterLevelRewardReqOuterClass.AvatarFetterLevelRewardReq;
 import emu.grasscutter.net.proto.AvatarFetterLevelRewardRspOuterClass.AvatarFetterLevelRewardRsp;
 import emu.grasscutter.server.game.GameSession;
+
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
-import java.util.*;
+
 import org.junit.jupiter.api.*;
+
 import sun.misc.Unsafe;
+
+import java.util.*;
 
 final class AvatarFetterClaimTest {
     private TestPlayer player;
@@ -66,10 +71,11 @@ final class AvatarFetterClaimTest {
 
     @AfterEach
     void restore() {
-        oldRewards.forEach((id, row) -> {
-            if (row == null) GameData.getRewardDataMap().remove((int) id);
-            else GameData.getRewardDataMap().put((int) id, row);
-        });
+        oldRewards.forEach(
+                (id, row) -> {
+                    if (row == null) GameData.getRewardDataMap().remove((int) id);
+                    else GameData.getRewardDataMap().put((int) id, row);
+                });
         if (oldItem == null) GameData.getItemDataMap().remove(991200);
         else GameData.getItemDataMap().put(991200, oldItem);
     }
@@ -207,12 +213,13 @@ final class AvatarFetterClaimTest {
             grants++;
             return new InventoryAddResult(
                     items.stream()
-                            .map(i ->
-                                    new InventoryAddResult.Entry(
-                                            i.getItemId(),
-                                            i.getCount(),
-                                            i.getCount(),
-                                            InventoryAddResult.Status.ADDED))
+                            .map(
+                                    i ->
+                                            new InventoryAddResult.Entry(
+                                                    i.getItemId(),
+                                                    i.getCount(),
+                                                    i.getCount(),
+                                                    InventoryAddResult.Status.ADDED))
                             .toList());
         }
     }

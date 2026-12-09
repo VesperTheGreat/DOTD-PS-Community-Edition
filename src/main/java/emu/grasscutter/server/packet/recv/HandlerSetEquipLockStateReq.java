@@ -18,7 +18,8 @@ public class HandlerSetEquipLockStateReq extends PacketHandler {
             return;
         }
 
-        session.getServer()
+        session
+                .getServer()
                 .getInventorySystem()
                 .lockEquip(session.getPlayer(), req.getTargetEquipGuid(), req.getIsLocked());
     }

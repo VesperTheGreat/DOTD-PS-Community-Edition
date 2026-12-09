@@ -13,9 +13,7 @@ public class PacketForgeGetQueueDataRsp extends BasePacket {
         super(PacketOpcodes.ForgeGetQueueDataRsp);
 
         ForgeGetQueueDataRsp.Builder builder =
-                ForgeGetQueueDataRsp.newBuilder()
-                        .setRetcode(retcode.getNumber())
-                        .setMaxQueueNum(numQueues);
+                ForgeGetQueueDataRsp.newBuilder().setRetcode(retcode.getNumber()).setMaxQueueNum(numQueues);
 
         for (int queueId : queueData.keySet()) {
             var data = queueData.get(queueId);

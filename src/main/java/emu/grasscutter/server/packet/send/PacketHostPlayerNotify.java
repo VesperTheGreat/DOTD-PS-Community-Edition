@@ -12,7 +12,7 @@ public class PacketHostPlayerNotify extends BasePacket {
         HostPlayerNotify proto =
                 HostPlayerNotify.newBuilder()
                         .setHostUid(world.getHost().getUid())
-                        .setHostPeerId(world.getHostPeerId())
+                        .setHostPeerId(world.getHost().getPeerId())
                         .build();
 
         this.setData(proto);

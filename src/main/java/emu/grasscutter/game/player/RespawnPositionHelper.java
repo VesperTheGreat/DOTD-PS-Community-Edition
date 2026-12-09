@@ -23,8 +23,9 @@ public final class RespawnPositionHelper {
         try {
             unlocked = player.getUnlockedScenePoints(sceneId);
         } catch (Throwable t) {
-            Grasscutter.getLogger().warn("getUnlockedScenePoints failed sceneId={}", sceneId, t);
-            return deathPos.clone();
+            Grasscutter.getLogger()
+                    .warn("getUnlockedScenePoints failed sceneId={}", sceneId, t);
+            return fallback(player, deathPos);
         }
         if (unlocked == null || unlocked.isEmpty()) {
             Grasscutter.getLogger()

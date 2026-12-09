@@ -12,10 +12,8 @@ public class HandlerEntityAiKillSelfNotify extends PacketHandler {
     @Override
     public void handle(GameSession session, byte[] header, byte[] payload) throws Exception {
         var entityId =
-                EntityAiKillSelfNotifyOuterClass.EntityAiKillSelfNotify.parseFrom(payload)
-                        .getEntityId();
-        if (session.getPlayer().getScene().getEntityById(entityId)
-                instanceof Rebornable rebornable) {
+                EntityAiKillSelfNotifyOuterClass.EntityAiKillSelfNotify.parseFrom(payload).getEntityId();
+        if (session.getPlayer().getScene().getEntityById(entityId) instanceof Rebornable rebornable) {
             rebornable.onAiKillSelf();
         }
     }

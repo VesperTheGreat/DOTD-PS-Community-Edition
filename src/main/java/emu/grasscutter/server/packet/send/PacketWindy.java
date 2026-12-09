@@ -10,22 +10,17 @@ import java.io.UncheckedIOException;
 
 public class PacketWindy extends BasePacket {
     public PacketWindy(String script) {
-        this(loadScript(script));
-    }
-
-    public PacketWindy(byte[] bytes) {
         super(PacketOpcodes.WindSeedType1Notify);
-        this.setData(
-                WindSeedType1Notify.newBuilder().setPayload(ByteString.copyFrom(bytes)).build());
+        byte[] bytes = loadScript(script);
+        this.setData(WindSeedType1Notify.newBuilder()
+                .setPayload(ByteString.copyFrom(bytes))
+                .build());
     }
 
     /** A missing script is an error, never an implicit fallback to the UID script. */
     static byte[] loadScript(String script) {
-        if (script == null
-                || script.isBlank()
-                || script.startsWith("/")
-                || script.contains("..")
-                || script.contains("\\")) {
+        if (script == null || script.isBlank() || script.startsWith("/")
+                || script.contains("..") || script.contains("\\")) {
             throw new IllegalArgumentException("Invalid Windy script path: " + script);
         }
 

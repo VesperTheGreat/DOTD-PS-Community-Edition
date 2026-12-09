@@ -17,7 +17,6 @@ public class PacketQuestCreateEntityRsp extends BasePacket {
                         .setParentQuestId(req.getParentQuestId())
                         .setIsRewind(req.getIsRewind())
                         .setEntityId(entityId)
-                        .setRetcode(
-                                entityId != -1 ? Retcode.RET_SUCC_VALUE : Retcode.RET_FAIL_VALUE));
+                        .setRetcode(entityId != -1 ? Retcode.RET_SUCC_VALUE : Retcode.RET_FAIL_VALUE));
     }
 }

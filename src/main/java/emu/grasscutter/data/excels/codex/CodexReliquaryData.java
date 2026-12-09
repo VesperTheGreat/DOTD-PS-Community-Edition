@@ -10,7 +10,6 @@ public class CodexReliquaryData extends GameResource {
     @Getter
     @SerializedName(value = "id", alternate = "Id")
     private int Id;
-
     @Getter private int suitId;
     @Getter private int level;
     @Getter private int cupId;

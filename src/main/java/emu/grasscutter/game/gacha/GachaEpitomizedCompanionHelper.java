@@ -1,6 +1,6 @@
 /*
  * Decompiled with CFR 0.152.
- *
+ * 
  * Could not load the following classes:
  *  emu.grasscutter.Grasscutter
  *  emu.grasscutter.data.GameData
@@ -20,6 +20,8 @@ package emu.grasscutter.game.gacha;
 import emu.grasscutter.Grasscutter;
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.excels.ItemData;
+import emu.grasscutter.game.gacha.GachaBanner;
+import emu.grasscutter.game.gacha.GachaEpitomizedPrefabHelper;
 import emu.grasscutter.game.inventory.ItemType;
 import emu.grasscutter.game.inventory.MaterialType;
 import emu.grasscutter.utils.FileUtils;
@@ -41,25 +43,8 @@ public class GachaEpitomizedCompanionHelper {
     private static final Int2ObjectMap<int[]> characterCompanions = new Int2ObjectOpenHashMap();
 
     public static synchronized void load() {
-        GachaEpitomizedCompanionHelper.loadCharacterCompanions();
-    }
-
-    /**
-     * Builds the item-derived 4-star pools.
-     *
-     * <p>The game server, and with it {@code GachaSystem}, is constructed before {@code
-     * ResourceLoader.loadAll()}, so the initial {@link #load()} cannot build these pools. Call
-     * this once the Excel item data is available; the getters below still build lazily for tools
-     * and tests that never run the full server startup.
-     */
-    public static synchronized void loadGlobalPools() {
         GachaEpitomizedCompanionHelper.rebuildGlobalPools();
-    }
-
-    /** Whether the item data needed by the pools has been loaded. */
-    static boolean isItemDataReady() {
-        var items = GameData.getItemDataMap();
-        return items != null && !items.isEmpty();
+        GachaEpitomizedCompanionHelper.loadCharacterCompanions();
     }
 
     public static int[] getAllFourStarCharacters() {
@@ -75,34 +60,28 @@ public class GachaEpitomizedCompanionHelper {
     private static void loadCharacterCompanions() {
         characterCompanions.clear();
         try {
-            Path path = FileUtils.getDataPathTsjJsonTsv((String) "GachaEpitomizedCompanions");
+            Path path = FileUtils.getDataPathTsjJsonTsv((String)"GachaEpitomizedCompanions");
             if (path == null || !Files.exists(path, new LinkOption[0])) {
                 return;
             }
-            CompanionsFile file =
-                    (CompanionsFile) JsonUtils.loadToClass((Path) path, CompanionsFile.class);
+            CompanionsFile file = (CompanionsFile)JsonUtils.loadToClass((Path)path, CompanionsFile.class);
             if (file == null || file.characterCompanions == null) {
                 return;
             }
             for (CharacterCompanionEntry entry : file.characterCompanions) {
-                if (entry.itemId <= 0 || entry.rateUp4 == null || entry.rateUp4.length <= 0)
-                    continue;
+                if (entry.itemId <= 0 || entry.rateUp4 == null || entry.rateUp4.length <= 0) continue;
                 characterCompanions.put(entry.itemId, entry.rateUp4);
             }
-            Grasscutter.getLogger()
-                    .debug(
-                            "Loaded {} character 4-star companion mappings.",
-                            (Object) characterCompanions.size());
-        } catch (Exception ex) {
-            Grasscutter.getLogger()
-                    .warn("Failed to load GachaEpitomizedCompanions.json", (Throwable) ex);
+            Grasscutter.getLogger().debug("Loaded {} character 4-star companion mappings.", (Object)characterCompanions.size());
+        }
+        catch (Exception ex) {
+            Grasscutter.getLogger().warn("Failed to load GachaEpitomizedCompanions.json", (Throwable)ex);
         }
     }
 
     private static void rebuildGlobalPools() {
-        if (!isItemDataReady()) {
-            Grasscutter.getLogger()
-                    .warn("GameData not ready; cannot build epitomized 4-star pools.");
+        if (GameData.getItemDataMap() == null || GameData.getItemDataMap().isEmpty()) {
+            Grasscutter.getLogger().warn("GameData not ready; epitomized 4-star pools will rebuild on first use.");
             allFourStarChars = EMPTY;
             allFourStarWeapons = EMPTY;
             return;
@@ -112,33 +91,21 @@ public class GachaEpitomizedCompanionHelper {
         for (ItemData item : GameData.getItemDataMap().values()) {
             int id;
             if (item == null || item.getRankLevel() != 4 || (id = item.getId()) == 20001) continue;
-            if (item.getMaterialType() == MaterialType.MATERIAL_AVATAR
-                    && id < 5000
-                    && id != 1005
-                    && id != 1007) {
+            if (item.getMaterialType() == MaterialType.MATERIAL_AVATAR && id < 5000 && id != 1005 && id != 1007) {
                 chars.add(id);
                 continue;
             }
             if (item.getItemType() != ItemType.ITEM_WEAPON || id <= 10000) continue;
             weapons.add(id);
         }
-        IntArrays.quickSort((int[]) chars.elements(), (int) 0, (int) chars.size());
-        IntArrays.quickSort((int[]) weapons.elements(), (int) 0, (int) weapons.size());
+        IntArrays.quickSort((int[])chars.elements(), (int)0, (int)chars.size());
+        IntArrays.quickSort((int[])weapons.elements(), (int)0, (int)weapons.size());
         allFourStarChars = chars.toIntArray();
         allFourStarWeapons = weapons.toIntArray();
-        Grasscutter.getLogger()
-                .debug(
-                        "Epitomized 4-star pools: {} characters, {} weapons.",
-                        (Object) allFourStarChars.length,
-                        (Object) allFourStarWeapons.length);
+        Grasscutter.getLogger().debug("Epitomized 4-star pools: {} characters, {} weapons.", (Object)allFourStarChars.length, (Object)allFourStarWeapons.length);
     }
 
     private static void ensurePoolsBuilt() {
-        // Before the resources load there is nothing to derive the pools from. Do not treat that
-        // as "no 4-star items" and warn; the post-load build or the next call will fill them.
-        if (!isItemDataReady()) {
-            return;
-        }
         if (allFourStarChars.length == 0 || allFourStarWeapons.length == 0) {
             GachaEpitomizedCompanionHelper.rebuildGlobalPools();
         }
@@ -146,7 +113,7 @@ public class GachaEpitomizedCompanionHelper {
 
     public static int[] resolveCharacterRateUp4(int wishItemId, int[] bannerFallback) {
         if (wishItemId > 0) {
-            int[] mapped = (int[]) characterCompanions.get(wishItemId);
+            int[] mapped = (int[])characterCompanions.get(wishItemId);
             if (mapped != null && mapped.length > 0) {
                 return mapped;
             }
@@ -163,8 +130,7 @@ public class GachaEpitomizedCompanionHelper {
 
     public static int[] resolveRateUp4(GachaBanner banner, int wishItemId) {
         if (banner.getScheduleId() == 5099 && wishItemId > 0) {
-            return GachaEpitomizedCompanionHelper.resolveCharacterRateUp4(
-                    wishItemId, banner.getRateUpItems4());
+            return GachaEpitomizedCompanionHelper.resolveCharacterRateUp4(wishItemId, banner.getRateUpItems4());
         }
         if (banner.getScheduleId() == 5098) {
             GachaEpitomizedCompanionHelper.ensurePoolsBuilt();
@@ -200,7 +166,7 @@ public class GachaEpitomizedCompanionHelper {
         if (pool.length <= count) {
             return pool;
         }
-        int[] shuffled = (int[]) pool.clone();
+        int[] shuffled = (int[])pool.clone();
         ThreadLocalRandom random = ThreadLocalRandom.current();
         for (int i = shuffled.length - 1; i > 0; --i) {
             int j = random.nextInt(i + 1);
@@ -210,20 +176,23 @@ public class GachaEpitomizedCompanionHelper {
         }
         int[] sample = new int[count];
         System.arraycopy(shuffled, 0, sample, 0, count);
-        IntArrays.quickSort((int[]) sample);
+        IntArrays.quickSort((int[])sample);
         return sample;
     }
 
     private static final class CompanionsFile {
         private List<CharacterCompanionEntry> characterCompanions;
 
-        private CompanionsFile() {}
+        private CompanionsFile() {
+        }
     }
 
     private static final class CharacterCompanionEntry {
         private int itemId;
         private int[] rateUp4;
 
-        private CharacterCompanionEntry() {}
+        private CharacterCompanionEntry() {
+        }
     }
 }
+

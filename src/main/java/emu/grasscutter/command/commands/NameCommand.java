@@ -104,8 +104,7 @@ public final class NameCommand implements CommandHandler {
 
         @Override
         public void run() {
-            String value =
-                    text.equalsIgnoreCase("uid") ? String.valueOf(targetPlayer.getUid()) : text;
+            String value = text.equalsIgnoreCase("uid") ? String.valueOf(targetPlayer.getUid()) : text;
             if (value.length() > MAX_GRADIENT_LENGTH) {
                 CommandOutput.sendMessage(
                         sender, translate(sender, "commands.name.too_long", MAX_GRADIENT_LENGTH));
@@ -138,7 +137,6 @@ public final class NameCommand implements CommandHandler {
         targetPlayer.setNickname(nickname);
         targetPlayer.save();
         targetPlayer.sendPacket(new PacketSetPlayerNameRsp(targetPlayer));
-        CommandOutput.sendMessage(
-                sender, translate(sender, "commands.name.success", nickname.length()));
+        CommandOutput.sendMessage(sender, translate(sender, "commands.name.success", nickname.length()));
     }
 }

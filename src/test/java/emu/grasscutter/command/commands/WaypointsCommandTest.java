@@ -41,7 +41,6 @@ public final class WaypointsCommandTest {
         assertFalse(WaypointsCommand.isWaypointType("DungeonEntry"));
         assertFalse(WaypointsCommand.isWaypointType(null));
     }
-
     @Test
     void explicitAreaOnlySelectsMatchingWaypointsAndAreas() {
         var waypoints = Map.of(101, 1, 102, 2, 103, 2, 104, 0);

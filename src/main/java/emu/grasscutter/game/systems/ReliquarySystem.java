@@ -1,6 +1,7 @@
 package emu.grasscutter.game.systems;
 
 import com.google.protobuf.*;
+
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.game.avatar.Avatar;
 import emu.grasscutter.game.inventory.*;
@@ -53,6 +54,7 @@ import emu.grasscutter.net.proto.SetReliquaryDefaultSchemeReqOuterClass.SetReliq
 import emu.grasscutter.net.proto.SetReliquaryLockGeneralOptionReqOuterClass.SetReliquaryLockGeneralOptionReq;
 import emu.grasscutter.net.proto.Uint32PairOuterClass.Uint32Pair;
 import emu.grasscutter.server.packet.send.*;
+
 import java.util.*;
 
 /** 圣遗物设置、搭配和分解共用一个处理入口。 */
@@ -328,8 +330,10 @@ public final class ReliquarySystem {
                         .setOldExp(before)
                         .setAddExp((int) added)
                         .setRemainExp(balance);
-        counts.forEach((id, count) ->
-                rsp.addTransferItemList(ItemParam.newBuilder().setItemId(id).setCount(count)));
+        counts.forEach(
+                (id, count) ->
+                        rsp.addTransferItemList(
+                                ItemParam.newBuilder().setItemId(id).setCount(count)));
         send(PacketOpcodes.GetReliquaryTransferRsp, rsp.build());
     }
 
@@ -362,8 +366,10 @@ public final class ReliquarySystem {
                     value.getAppendPropIdList().stream()
                             .map(GameData.getReliquaryAffixDataMap()::get)
                             .filter(Objects::nonNull)
-                            .filter(a ->
-                                    a.getFightProp() != null && a.getFightProp().getId() == type)
+                            .filter(
+                                    a ->
+                                            a.getFightProp() != null
+                                                    && a.getFightProp().getId() == type)
                             .findFirst();
             require(match.isPresent());
         }
@@ -416,9 +422,10 @@ public final class ReliquarySystem {
         var pending = state().pending;
         if (pending == null) return null;
         return player.getInventory().getItems().values().stream()
-                .filter(v ->
-                        v.getObjectId() != null
-                                && v.getObjectId().toHexString().equals(pending.itemKey))
+                .filter(
+                        v ->
+                                v.getObjectId() != null
+                                        && v.getObjectId().toHexString().equals(pending.itemKey))
                 .findFirst()
                 .orElse(null);
     }
@@ -694,10 +701,14 @@ public final class ReliquarySystem {
     public void sendFilter() {
         var rsp = ReliquaryFilterStateNotify.newBuilder();
         state().filters
-                .forEach((key, list) ->
-                        list.forEach(value ->
-                                rsp.addReliquaryFilterStateMap(
-                                        Uint32Pair.newBuilder().setKey(key).setValue(value))));
+                .forEach(
+                        (key, list) ->
+                                list.forEach(
+                                        value ->
+                                                rsp.addReliquaryFilterStateMap(
+                                                        Uint32Pair.newBuilder()
+                                                                .setKey(key)
+                                                                .setValue(value))));
         send(PacketOpcodes.ReliquaryFilterStateNotify, rsp.build());
     }
 

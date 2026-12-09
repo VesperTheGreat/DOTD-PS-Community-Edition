@@ -47,17 +47,13 @@ public interface DispatchUtils {
         }
         return switch (Grasscutter.getRunMode()) {
             case GAME_ONLY ->
-                    // Use the authentication system to validate the token.
-                    Grasscutter.getAuthenticationSystem()
-                            .getSessionTokenValidator()
-                            .authenticate(
-                                    AuthenticationRequest.builder()
-                                            .tokenRequest(
-                                                    LoginTokenRequestJson.builder()
-                                                            .uid(accountId)
-                                                            .token(token)
-                                                            .build())
-                                            .build());
+            // Use the authentication system to validate the token.
+            Grasscutter.getAuthenticationSystem()
+                    .getSessionTokenValidator()
+                    .authenticate(
+                            AuthenticationRequest.builder()
+                                    .tokenRequest(LoginTokenRequestJson.builder().uid(accountId).token(token).build())
+                                    .build());
             case HYBRID, DISPATCH_ONLY -> {
                 // Fetch the account from the database.
                 var account = DatabaseHelper.getAccountById(accountId);
@@ -310,13 +306,12 @@ public interface DispatchUtils {
                             .build();
                 }
             }
-            case HYBRID, GAME_ONLY ->
-                    switch (action) {
-                        case GRANT_AVATAR -> HandbookActions.grantAvatar((GrantAvatar) data);
-                        case GIVE_ITEM -> HandbookActions.giveItem((GiveItem) data);
-                        case TELEPORT_TO -> HandbookActions.teleportTo((TeleportTo) data);
-                        case SPAWN_ENTITY -> HandbookActions.spawnEntity((SpawnEntity) data);
-                    };
+            case HYBRID, GAME_ONLY -> switch (action) {
+                case GRANT_AVATAR -> HandbookActions.grantAvatar((GrantAvatar) data);
+                case GIVE_ITEM -> HandbookActions.giveItem((GiveItem) data);
+                case TELEPORT_TO -> HandbookActions.teleportTo((TeleportTo) data);
+                case SPAWN_ENTITY -> HandbookActions.spawnEntity((SpawnEntity) data);
+            };
         };
     }
 }

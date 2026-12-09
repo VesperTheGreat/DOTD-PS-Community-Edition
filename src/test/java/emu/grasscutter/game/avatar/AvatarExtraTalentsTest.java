@@ -63,12 +63,10 @@ class AvatarExtraTalentsTest {
         avatar.recalcStats(true);
 
         assertEquals(
-                Set.of("Avatar_Mizuki_ExistingTalent", EXTRA_ABILITY),
-                avatar.getExtraAbilityEmbryos());
+                Set.of("Avatar_Mizuki_ExistingTalent", EXTRA_ABILITY), avatar.getExtraAbilityEmbryos());
         avatar.recalcStats(true);
         assertEquals(
-                Set.of("Avatar_Mizuki_ExistingTalent", EXTRA_ABILITY),
-                avatar.getExtraAbilityEmbryos());
+                Set.of("Avatar_Mizuki_ExistingTalent", EXTRA_ABILITY), avatar.getExtraAbilityEmbryos());
     }
 
     @ParameterizedTest
@@ -138,8 +136,7 @@ class AvatarExtraTalentsTest {
         var entry = new OpenConfigData();
         entry.$type = "AddAbility";
         entry.abilityName = ability;
-        GameData.getOpenConfigEntries()
-                .put(name, new OpenConfigEntry(name, new OpenConfigData[] {entry}));
+        GameData.getOpenConfigEntries().put(name, new OpenConfigEntry(name, new OpenConfigData[] {entry}));
     }
 
     private static void set(Object target, String fieldName, Object value) throws Exception {

@@ -13,9 +13,6 @@ public class CityInfoData {
 
     @Getter @Setter private int numCrystal = 0; // number of crystals in the city
 
-    @Deprecated // Morphia only
-    public CityInfoData() {}
-
     public CityInfoData(int cityId) {
         this.cityId = cityId;
     }

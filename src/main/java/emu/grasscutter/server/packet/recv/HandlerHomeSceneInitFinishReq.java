@@ -24,8 +24,7 @@ public class HandlerHomeSceneInitFinishReq extends PacketHandler {
                         .sendPacket(
                                 new PacketOtherPlayerEnterOrLeaveHomeNotify(
                                         session.getPlayer(),
-                                        OtherPlayerEnterHomeNotifyOuterClass
-                                                .OtherPlayerEnterHomeNotify.Reason.Reason_ENTER));
+                                        OtherPlayerEnterHomeNotifyOuterClass.OtherPlayerEnterHomeNotify.Reason.Reason_ENTER));
             }
         }
 
@@ -37,9 +36,6 @@ public class HandlerHomeSceneInitFinishReq extends PacketHandler {
                 });
         session.send(new PacketHomeMarkPointNotify(session.getPlayer()));
 
-        // The recovered 7.2 protocol has this request but no named response. Never emit opcode 0.
-        if (PacketOpcodes.HomeSceneInitFinishRsp > 0) {
-            session.send(new PacketHomeSceneInitFinishRsp());
-        }
+        session.send(new PacketHomeSceneInitFinishRsp());
     }
 }

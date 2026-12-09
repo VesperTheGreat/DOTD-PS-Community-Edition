@@ -7,9 +7,14 @@ import emu.grasscutter.game.player.Player;
 
 import java.util.Collection;
 import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.stream.IntStream;
 
 /** Scene area IDs displayed to the client, independent of persisted exploration progress. */
 public final class SceneAreaVisibility {
+    public static final List<Integer> ALL = IntStream.rangeClosed(1, 1000).boxed().toList();
+
+
     private SceneAreaVisibility() {}
 
     public static Collection<Integer> configuredAreas(int sceneId) {
@@ -34,6 +39,7 @@ public final class SceneAreaVisibility {
     }
 
     public static Collection<Integer> forPlayer(Player player, int sceneId) {
+        if (emu.grasscutter.game.coop.CoopWorld.fullMap(player)) return ALL;
         if (!GAME_OPTIONS.mapFogEnabled) return configuredAreas(sceneId);
 
         var areas = player.getUnlockedSceneAreas(sceneId);

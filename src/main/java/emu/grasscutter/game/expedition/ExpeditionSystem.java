@@ -26,8 +26,7 @@ public class ExpeditionSystem extends BaseGameSystem {
                     DataLoader.loadList("ExpeditionReward.json", ExpeditionRewardInfo.class);
             if (banners.size() > 0) {
                 for (ExpeditionRewardInfo di : banners) {
-                    getExpeditionRewardDataList()
-                            .put(di.getExpId(), di.getExpeditionRewardDataList());
+                    getExpeditionRewardDataList().put(di.getExpId(), di.getExpeditionRewardDataList());
                 }
                 Grasscutter.getLogger().debug("Expedition reward successfully loaded.");
             } else {

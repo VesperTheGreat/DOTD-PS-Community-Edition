@@ -13,10 +13,16 @@ public class HandlerGetScenePointReq extends PacketHandler {
         GetScenePointReq req = GetScenePointReq.parseFrom(payload);
         int reqSceneId = req.getSceneId();
 
-        int sceneId =
-                (reqSceneId > 0 && reqSceneId < 1000)
-                        ? reqSceneId
-                        : session.getPlayer().getSceneId();
-        session.send(new PacketGetScenePointRsp(session.getPlayer(), sceneId));
+        int sceneId = (reqSceneId > 0 && reqSceneId < 1000) ? reqSceneId : session.getPlayer().getSceneId();
+        // In co-op the client asks for the HOST's points (belong_uid = host uid) and drops a reply that
+        // names anyone else, so answer about the uid it asked for.
+        // Only the shared co-op world is changed; everywhere else answers exactly as before.
+        var player = session.getPlayer();
+        if (emu.grasscutter.game.coop.CoopWorld.fullMap(player)) {
+            int belongUid = req.getBelongUid() != 0 ? req.getBelongUid() : player.getUid();
+            session.send(new PacketGetScenePointRsp(player, sceneId, belongUid, true));
+            return;
+        }
+        session.send(new PacketGetScenePointRsp(player, sceneId));
     }
 }

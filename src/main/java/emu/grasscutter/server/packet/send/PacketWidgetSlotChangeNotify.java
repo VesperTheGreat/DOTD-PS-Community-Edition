@@ -19,10 +19,7 @@ public class PacketWidgetSlotChangeNotify extends BasePacket {
         WidgetSlotChangeNotifyOuterClass.WidgetSlotChangeNotify proto =
                 WidgetSlotChangeNotifyOuterClass.WidgetSlotChangeNotify.newBuilder()
                         .setOp(op)
-                        .setSlot(
-                                WidgetSlotDataOuterClass.WidgetSlotData.newBuilder()
-                                        .setIsActive(true)
-                                        .build())
+                        .setSlot(WidgetSlotDataOuterClass.WidgetSlotData.newBuilder().setIsActive(true).build())
                         .build();
 
         this.setData(proto);

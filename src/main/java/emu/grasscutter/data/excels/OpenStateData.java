@@ -2,18 +2,22 @@ package emu.grasscutter.data.excels;
 
 import com.google.gson.annotations.SerializedName;
 import emu.grasscutter.data.*;
-import java.util.*;
 import lombok.Getter;
+
+import java.util.*;
 
 @ResourceType(name = "OpenStateConfigData.json", loadPriority = ResourceType.LoadPriority.HIGHEST)
 public class OpenStateData extends GameResource {
     @Getter(onMethod_ = @Override)
     private int id;
-
-    @Getter private boolean defaultState;
-    @Getter private boolean allowClientOpen;
-    @Getter private int systemOpenUiId;
-    @Getter private List<OpenStateCond> cond;
+    @Getter
+    private boolean defaultState;
+    @Getter
+    private boolean allowClientOpen;
+    @Getter
+    private int systemOpenUiId;
+    @Getter
+    private List<OpenStateCond> cond;
 
     @Override
     public void onLoad() {
@@ -38,12 +42,11 @@ public class OpenStateData extends GameResource {
 
     public static class OpenStateCond {
         @Getter
-        @SerializedName(
-                value = "cond_type",
-                alternate = {"condType"})
+        @SerializedName(value = "cond_type", alternate = {"condType"})
         private OpenStateCondType condType;
-
-        @Getter private int param;
-        @Getter private int param2;
+        @Getter
+        private int param;
+        @Getter
+        private int param2;
     }
 }

@@ -9,9 +9,7 @@ import emu.grasscutter.utils.Utils;
 import picocli.CommandLine;
 import picocli.CommandLine.Parameters;
 
-@Command(
-        label = "sgv",
-        aliases = {"serverglobalvalue"})
+@Command(permission = "server.dev", label = "sgv", aliases = {"serverglobalvalue"})
 public final class SgvCommand implements CommandHandler {
 
     @Override

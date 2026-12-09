@@ -1,6 +1,6 @@
 /*
  * Decompiled with CFR 0.152.
- *
+ * 
  * Could not load the following classes:
  *  emu.grasscutter.Grasscutter
  *  emu.grasscutter.database.DatabaseHelper
@@ -18,6 +18,7 @@ package emu.grasscutter.game.mail;
 import emu.grasscutter.Grasscutter;
 import emu.grasscutter.database.DatabaseHelper;
 import emu.grasscutter.database.DatabaseManager;
+import emu.grasscutter.game.mail.Mail;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.net.packet.BasePacket;
 import emu.grasscutter.server.packet.send.PacketDelMailRsp;
@@ -46,7 +47,8 @@ public final class SystemMailHelper {
 
     public static final long DEFAULT_EXPIRE_SECONDS = 315360000L;
 
-    private SystemMailHelper() {}
+    private SystemMailHelper() {
+    }
 
     /** Whether a title already carries a system prefix, with or without its trailing space. */
     private static boolean hasSystemPrefix(String title) {
@@ -77,13 +79,7 @@ public final class SystemMailHelper {
     }
 
     public static Mail newSystemMail() {
-        Mail mail =
-                new Mail(
-                        new Mail.MailContent(),
-                        new ArrayList(),
-                        Instant.now().getEpochSecond() + 315360000L,
-                        1,
-                        1);
+        Mail mail = new Mail(new Mail.MailContent(), new ArrayList(), Instant.now().getEpochSecond() + 315360000L, 1, 1);
         mail.expireTime = Instant.now().getEpochSecond() + 315360000L;
         return mail;
     }
@@ -93,14 +89,7 @@ public final class SystemMailHelper {
             return 0;
         }
         String string3 = string.trim();
-        List<Mail> list =
-                DatabaseManager.getGameDatastore().find(Mail.class).stream()
-                        .filter(mail ->
-                                mail.mailContent != null
-                                        && mail.mailContent.title != null
-                                        && (mail.mailContent.title.equals(string3)
-                                                || mail.mailContent.title.contains(string3)))
-                        .toList();
+        List<Mail> list = DatabaseManager.getGameDatastore().find(Mail.class).stream().filter(mail -> mail.mailContent != null && mail.mailContent.title != null && (mail.mailContent.title.equals(string3) || mail.mailContent.title.contains(string3))).toList();
         int n = 0;
         for (Mail mail2 : list) {
             if (!SystemMailHelper.isProtected(mail2)) continue;
@@ -117,13 +106,7 @@ public final class SystemMailHelper {
             return 0;
         }
         String string3 = SystemMailHelper.normalizeTitle(string2);
-        List<Mail> list =
-                DatabaseManager.getGameDatastore().find(Mail.class).stream()
-                        .filter(mail ->
-                                mail.mailContent != null
-                                        && mail.mailContent.title != null
-                                        && mail.mailContent.title.contains(string.trim()))
-                        .toList();
+        List<Mail> list = DatabaseManager.getGameDatastore().find(Mail.class).stream().filter(mail -> mail.mailContent != null && mail.mailContent.title != null && mail.mailContent.title.contains(string.trim())).toList();
         int n = 0;
         for (Mail mail2 : list) {
             if (!SystemMailHelper.isProtected(mail2)) continue;
@@ -140,23 +123,12 @@ public final class SystemMailHelper {
             return 0;
         }
         String string2 = string.trim();
-        List<Mail> list =
-                DatabaseManager.getGameDatastore().find(Mail.class).stream()
-                        .filter(mail ->
-                                SystemMailHelper.isProtected(mail)
-                                        && mail.mailContent != null
-                                        && mail.mailContent.title != null
-                                        && (mail.mailContent.title.equals(string2)
-                                                || mail.mailContent.title.contains(string2)))
-                        .toList();
+        List<Mail> list = DatabaseManager.getGameDatastore().find(Mail.class).stream().filter(mail -> SystemMailHelper.isProtected(mail) && mail.mailContent != null && mail.mailContent.title != null && (mail.mailContent.title.equals(string2) || mail.mailContent.title.contains(string2))).toList();
         return SystemMailHelper.purgeMails(list);
     }
 
     public static int deleteAllProtected() {
-        List<Mail> list =
-                DatabaseManager.getGameDatastore().find(Mail.class).stream()
-                        .filter(SystemMailHelper::isProtected)
-                        .toList();
+        List<Mail> list = DatabaseManager.getGameDatastore().find(Mail.class).stream().filter(SystemMailHelper::isProtected).toList();
         return SystemMailHelper.purgeMails(list);
     }
 
@@ -174,16 +146,23 @@ public final class SystemMailHelper {
             ArrayList<Integer> arrayList = new ArrayList<Integer>();
             for (Mail mail : entry.getValue()) {
                 if (player != null && player.isOnline()) {
-                    int clientId = player.getMailHandler().removeLoadedMail(mail.getId());
-                    if (clientId > 0) arrayList.add(clientId);
+                    ObjectId objectId = mail.getId();
+                    List list2 = player.getAllMail();
+                    for (int i = 0; i < list2.size(); ++i) {
+                        Mail mail2 = (Mail)list2.get(i);
+                        if (mail2.getId() == null || !mail2.getId().equals((Object)objectId)) continue;
+                        list2.remove(i);
+                        arrayList.add(i);
+                        break;
+                    }
                 }
-                DatabaseHelper.deleteMail((Mail) mail);
+                DatabaseHelper.deleteMail((Mail)mail);
                 ++n2;
             }
             if (player == null || !player.isOnline() || arrayList.isEmpty()) continue;
             arrayList.sort(Collections.reverseOrder());
-            player.sendPacket((BasePacket) new PacketDelMailRsp(player, arrayList));
-            player.sendPacket((BasePacket) new PacketMailChangeNotify(player, null, arrayList));
+            player.sendPacket((BasePacket)new PacketDelMailRsp(player, arrayList));
+            player.sendPacket((BasePacket)new PacketMailChangeNotify(player, null, arrayList));
         }
         return n2;
     }
@@ -195,14 +174,15 @@ public final class SystemMailHelper {
         }
         ObjectId objectId = mail.getId();
         for (Mail mail2 : player.getAllMail()) {
-            if (mail2.getId() == null || !mail2.getId().equals((Object) objectId)) continue;
+            if (mail2.getId() == null || !mail2.getId().equals((Object)objectId)) continue;
             mail2.mailContent.title = mail.mailContent.title;
             mail2.mailContent.content = mail.mailContent.content;
             mail2.mailContent.sender = mail.mailContent.sender;
             mail2.expireTime = mail.expireTime;
             mail2.importance = mail.importance;
-            player.sendPacket((BasePacket) new PacketMailChangeNotify(player, mail2));
+            player.sendPacket((BasePacket)new PacketMailChangeNotify(player, mail2));
             return;
         }
     }
 }
+

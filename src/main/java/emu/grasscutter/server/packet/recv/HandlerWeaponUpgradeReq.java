@@ -12,7 +12,8 @@ public class HandlerWeaponUpgradeReq extends PacketHandler {
         WeaponUpgradeReq req = WeaponUpgradeReq.parseFrom(payload);
 
         // Level up weapon
-        session.getServer()
+        session
+                .getServer()
                 .getInventorySystem()
                 .upgradeWeapon(
                         session.getPlayer(),

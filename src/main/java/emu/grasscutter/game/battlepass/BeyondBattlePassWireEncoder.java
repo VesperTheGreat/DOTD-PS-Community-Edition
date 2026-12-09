@@ -95,9 +95,7 @@ public final class BeyondBattlePassWireEncoder {
         int progress = battlePassMission != null ? battlePassMission.getProgress() : 0;
         int point = data != null ? data.getAddPoint() : 0;
         int refreshType =
-                data != null && data.getRefreshType() != null
-                        ? data.getRefreshType().getValue()
-                        : 0;
+                data != null && data.getRefreshType() != null ? data.getRefreshType().getValue() : 0;
         return _BeyondBattlePassMission.newBuilder()
                 .setMissionId(id)
                 .setTotalProgress(total)
@@ -105,8 +103,7 @@ public final class BeyondBattlePassWireEncoder {
                 .setRewardBattlePassPoint(point)
                 .setMissionType(refreshType)
                 .setMissionStatusValue(
-                        toBeyondStatusValue(
-                                battlePassMission != null ? battlePassMission.getStatus() : null))
+                        toBeyondStatusValue(battlePassMission != null ? battlePassMission.getStatus() : null))
                 .build();
     }
 

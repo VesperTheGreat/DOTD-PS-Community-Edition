@@ -41,17 +41,13 @@ final class NativeCharacterSelectionTest {
     @BeforeEach
     void useNativeSelectionWithoutStartingARegionServer() throws Exception {
         previousIntro = GAME_OPTIONS.newAccountIntro;
-        previousRunModeOverride =
-                (ServerRunMode) field(Grasscutter.class, "runModeOverride").get(null);
+        previousRunModeOverride = (ServerRunMode) field(Grasscutter.class, "runModeOverride").get(null);
         previousRegionCache = field(PacketPlayerLoginRsp.class, "regionCache").get(null);
         GAME_OPTIONS.newAccountIntro = new GameOptions.NewAccountIntro();
         Grasscutter.setRunModeOverride(ServerRunMode.GAME_ONLY);
         field(PacketPlayerLoginRsp.class, "regionCache")
-                .set(
-                        null,
-                        QueryCurrRegionHttpRsp.newBuilder()
-                                .setRegionInfo(RegionInfo.getDefaultInstance())
-                                .build());
+                .set(null, QueryCurrRegionHttpRsp.newBuilder()
+                        .setRegionInfo(RegionInfo.getDefaultInstance()).build());
     }
 
     @AfterEach
@@ -81,11 +77,8 @@ final class NativeCharacterSelectionTest {
 
     @Test
     void explicitlyDisabledConfigurationAndLegacyFieldsArePreserved() {
-        var options =
-                new Gson()
-                        .fromJson(
-                                "{\"newAccountIntro\":{\"enabled\":false,\"fallbackSeconds\":15}}",
-                                GameOptions.class);
+        var options = new Gson().fromJson(
+                "{\"newAccountIntro\":{\"enabled\":false,\"fallbackSeconds\":15}}", GameOptions.class);
 
         assertFalse(options.newAccountIntro.enabled);
         assertEquals(15, options.newAccountIntro.fallbackSeconds);

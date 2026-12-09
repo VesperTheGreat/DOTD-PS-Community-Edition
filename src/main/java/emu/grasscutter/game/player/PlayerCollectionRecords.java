@@ -19,8 +19,7 @@ public class PlayerCollectionRecords {
         synchronized (records = getRecords()) {
             records.put(
                     configId,
-                    new CollectionRecord(
-                            configId, expiredMillisecond + System.currentTimeMillis()));
+                    new CollectionRecord(configId, expiredMillisecond + System.currentTimeMillis()));
         }
     }
 
