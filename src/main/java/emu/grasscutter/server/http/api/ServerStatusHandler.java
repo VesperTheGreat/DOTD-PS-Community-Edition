@@ -66,6 +66,11 @@ public final class ServerStatusHandler {
 
             var game = new LinkedHashMap<String, Object>();
             game.put("players", onlinePlayers());
+            game.put("onlinePlayers", gameServer == null ? List.of() : gameServer.getPlayers().values().stream()
+                    .filter(p -> p.isOnline() && p.getSession() != null && p.getSession().isActive())
+                    .sorted(Comparator.comparingInt(p -> p.getUid()))
+                    .map(p -> Map.of("uid", p.getUid(), "nickname", p.getNickname(), "level", p.getLevel(), "worldLevel", p.getWorldLevel()))
+                    .toList());
             game.put("maxPlayers", ACCOUNT.maxPlayer);
             game.put("gameVersion", GameConstants.VERSION);
             game.put("uptime", runtime.uptimeText());

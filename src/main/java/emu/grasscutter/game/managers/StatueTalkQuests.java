@@ -19,14 +19,14 @@ public final class StatueTalkQuests {
      * City 7 points 1515–1517 use type {@code KDEHKECBDBO}).
      */
     private static final IntSet STATUE_GADGETS =
-            new IntOpenHashSet(new int[] {70130009, 70130010, 70130011, 73176017});
+            new IntOpenHashSet(new int[] {70110004, 70130009, 70130010, 70130011, 73176017});
     // scene3_point.json maxSpringVolume>0 npcId (starter 1201 has no npcId on point 7)
     private static final IntSet KNOWN_GODDESS_NPCS =
             new IntOpenHashSet(
                     new int[] {
                         1201, 1202, 1203, 1204, 1205, 1206, 1207, 1208, 1209, 1268, 1272, 1273,
                         1274, 1275, 1277, 1278, 1279, 1281, 1282, 1283, 1284, 1285, 1286, 1287,
-                        1288, 1289, 1290, 4900, 4901, 4902, 4903, 4905, 4906, 5900, 5901, 5902,
+                        1288, 1289, 1290, 1291, 4900, 4901, 4902, 4903, 4905, 4906, 5900, 5901, 5902,
                         5903, 5904, 5905, 5906, 5907, 6900, 6901, 6902, 6903, 6906, 6907, 6909,
                         6910, 6911, 7900, 7901, 7902, 7906, 7907, 7908, 7909, 7910, 7911
                     });

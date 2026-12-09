@@ -26,7 +26,9 @@ public class AnnouncementSystem extends BaseGameSystem {
     private int loadConfig() {
         try {
             List<AnnounceConfigItem> announceConfigItems =
-                    DataLoader.loadBundledList("Announcement.json", AnnounceConfigItem.class);
+                    DataLoader.loadBundledList(
+                            emu.grasscutter.game.lab.Lab.enabled() ? "AnnouncementLab.json" : "Announcement.json",
+                            AnnounceConfigItem.class);
 
             announceConfigItemMap.clear();
             announceConfigItems.forEach(i -> announceConfigItemMap.put(i.getTemplateId(), i));

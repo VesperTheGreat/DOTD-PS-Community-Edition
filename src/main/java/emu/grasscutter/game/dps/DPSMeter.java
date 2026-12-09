@@ -28,8 +28,13 @@ public final class DPSMeter {
     public static final int MAX_SECONDS = 120;
     public static final int MAX_TARGETS = 10;
 
-    /** Hilichurl brute. Without a weapon its AI never starts, so it stands still and acts as a target. */
-    private static final int TARGET_MONSTER_ID = 21020201;
+    /**
+     * Brute_None_Axe_NoAI, the game's own AI-less training brute: same model and resistances as 21020201
+     * (10% elemental), but its ConfigMonster has the AI switched off, so it can be sent complete - with its
+     * axe - and still stand still. The old dummy (21020201 with its weapon withheld) was a monster whose
+     * client entity never finished initialising, and elements did not apply to it.
+     */
+    private static final int TARGET_MONSTER_ID = 21020299;
 
     private static final int TARGET_LEVEL = 90;
 

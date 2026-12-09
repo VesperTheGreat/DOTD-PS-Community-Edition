@@ -27,10 +27,12 @@ public class HandlerSceneTransToPointReq extends PacketHandler {
                 dungeonManager != null
                         && player.getSceneId() == req.getSceneId()
                         && dungeonManager.isWayPointActive(req.getPointId());
+        boolean unlocked = player.getUnlockedScenePoints(req.getSceneId()).contains(req.getPointId());
         if (scenePointEntry != null
+                && !player.isScenePointHidden(req.getSceneId(), req.getPointId())
                 && (dungeonPoint
-                        || (player.getUnlockedScenePoints(req.getSceneId()).contains(req.getPointId())
-                                && !player.isScenePointForceLocked(req.getSceneId(), req.getPointId())))) {
+                        || emu.grasscutter.game.coop.CoopWorld.fullMap(player)
+                        || (unlocked && !player.isScenePointForceLocked(req.getSceneId(), req.getPointId())))) {
             if (player
                     .getCurHomeWorld()
                     .isInHome(player)) {

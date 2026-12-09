@@ -248,6 +248,10 @@ public class AvatarStorage extends BasePlayerManager implements Iterable<Avatar>
             if (avatar.getObjectId() == null) {
                 continue;
             }
+            // Trial avatars saved by older builds: never part of the roster.
+            if (avatar.getTrialAvatarId() != 0) {
+                continue;
+            }
 
             AvatarData avatarData = GameData.getAvatarDataMap().get(avatar.getAvatarId());
             AvatarSkillDepotData skillDepot =

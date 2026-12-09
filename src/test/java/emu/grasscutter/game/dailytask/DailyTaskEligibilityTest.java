@@ -213,6 +213,23 @@ final class DailyTaskEligibilityTest {
         assertNoGeneration();
     }
 
+    @Test
+    void finishingFourthCommissionLeavesBonusUnclaimed() {
+        for (int i = 0; i < 4; i++) {
+            manager.getDailyTasks().add(new Gson().fromJson(
+                    "{\"taskId\":" + (991000 + i) + ",\"finishProgress\":1,\"rewardId\":0}",
+                    DailyTask.class));
+        }
+        for (int i = 0; i < 4; i++) {
+            assertTrue(manager.finishDailyTask(991000 + i));
+            assertFalse(manager.isScoreRewardTaken());
+        }
+        assertEquals(4, manager.getFinishedCount());
+        assertEquals(4, manager.saves);
+        assertFalse(manager.finishDailyTask(991003));
+        assertFalse(manager.isScoreRewardTaken());
+    }
+
     private void assertNoGeneration() {
         assertTrue(manager.getDailyTasks().isEmpty());
         assertEquals(0, manager.getLastGenerationDate());

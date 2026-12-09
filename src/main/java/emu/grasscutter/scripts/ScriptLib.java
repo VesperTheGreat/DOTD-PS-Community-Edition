@@ -179,7 +179,7 @@ public class ScriptLib {
         }
 
         targets.forEach(o -> {
-            var entity = getSceneScriptManager().getScene().getEntityByConfigId(o.config_id, getCurrentGroup().get().id);
+            var entity = getSceneScriptManager().getScene().getEntityByConfigId(o.config_id, group.id);
             if (entity == null) {
                 return;
             }
@@ -203,7 +203,9 @@ public class ScriptLib {
         }
 
         for (int cfgId : targets) {
-            var entity = getSceneScriptManager().getScene().getEntityByConfigId(cfgId, getCurrentGroup().get().id);
+            // The table names entities of `group`, which is often not the calling group (a tower
+            // killing the barrier in the gorge's centre group).
+            var entity = getSceneScriptManager().getScene().getEntityByConfigId(cfgId, group.id);
             if (entity == null || cfgId == 0) {
                 continue;
             }
@@ -935,6 +937,17 @@ public class ScriptLib {
 
         var entity = getSceneScriptManager().getScene().getEntityById(entityId);
         return posToLua(entity != null ? entity.getPosition() : null);
+    }
+
+    public int GetOfferingLevel(int offeringId) {
+        var manager = sceneScriptManager.getIfExists();
+        if (manager == null
+                || manager.getScene() == null
+                || manager.getScene().getWorld() == null
+                || manager.getScene().getWorld().getHost() == null
+                || offeringId <= 0) return 0;
+        return emu.grasscutter.game.entity.gadget.OfferingHelper.getLevel(
+                manager.getScene().getWorld().getHost(), offeringId);
     }
 
     public int GetQuestState(int entityId, int questId) {

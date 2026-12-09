@@ -11,6 +11,9 @@ public class ScriptArgs {
     public int target_eid;
     public int group_id;
     public String source; // source string, used for timers
+    // What the scripts read: `evt.source_name` (timer name, variable name, client trigger name).
+    // LuaJ exposes public fields by their Java name, so without this every such check saw nil.
+    public String source_name;
     public int type; // lua event type, used by scripts and the ScriptManager
 
     public ScriptArgs(int groupId, int eventType) {
@@ -79,11 +82,13 @@ public class ScriptArgs {
 
     public ScriptArgs setEventSource(String source) {
         this.source = source;
+        this.source_name = source;
         return this;
     }
 
     public ScriptArgs setEventSource(int source) {
         this.source = Integer.toString(source);
+        this.source_name = this.source;
         return this;
     }
 

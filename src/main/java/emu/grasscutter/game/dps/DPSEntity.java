@@ -38,7 +38,7 @@ public class DPSEntity extends EntityMonster {
         // Filed under the pseudo group, which the challenge kill check and end-of-run cleanup both rely on.
         this.setGroupId(DPSChallenge.GROUP_ID);
         this.setConfigId(DPSChallenge.CONFIG_ID);
-        this.setAiId(DPSChallenge.AI_CONFIG_ID);
+        // No aiId override: the NoAI brute's own config ships with its AI switched off.
     }
 
     public float getTotalDamage() {
@@ -61,15 +61,6 @@ public class DPSEntity extends EntityMonster {
     /** Damage broken down by reaction. Read-only. */
     public Map<String, Float> getDamageByReaction() {
         return Collections.unmodifiableMap(this.damageByReaction);
-    }
-
-    /**
-     * Sends no weapon to the dummy. Without its axe the hilichurl brute never initialises its AI, so it
-     * stands still and can be hit continuously.
-     */
-    @Override
-    public int getMonsterWeaponId() {
-        return 0;
     }
 
     @Override

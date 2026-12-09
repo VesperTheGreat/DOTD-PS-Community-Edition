@@ -19,6 +19,7 @@ import picocli.CommandLine.Parameters;
 
 @Command(
         label = "kill",
+        permission = "server.dev",
         targetRequirement = Command.TargetRequirement.PLAYER)
 public final class KillCommand implements CommandHandler {
     @Override

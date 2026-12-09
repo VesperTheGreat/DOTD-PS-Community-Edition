@@ -1,6 +1,9 @@
 package emu.grasscutter.game.player;
 
+import static emu.grasscutter.config.Configuration.GAME_OPTIONS;
+
 import dev.morphia.annotations.*;
+
 import emu.grasscutter.*;
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.excels.PlayerLevelData;
@@ -34,18 +37,20 @@ import emu.grasscutter.game.quest.ForcedQuests;
 import emu.grasscutter.game.quest.QuestManager;
 import emu.grasscutter.game.quest.enums.*;
 import emu.grasscutter.game.shop.ShopLimit;
+import emu.grasscutter.game.systems.ArtifactTransmuterSystem;
+import emu.grasscutter.game.systems.ReliquaryState;
+import emu.grasscutter.game.systems.ReliquarySystem;
 import emu.grasscutter.game.talk.TalkManager;
 import emu.grasscutter.game.tower.*;
 import emu.grasscutter.game.world.*;
 import emu.grasscutter.net.packet.BasePacket;
+import emu.grasscutter.net.proto.*;
 import emu.grasscutter.net.proto.AbilityInvokeEntryOuterClass.AbilityInvokeEntry;
 import emu.grasscutter.net.proto.AttackResultOuterClass.AttackResult;
 import emu.grasscutter.net.proto.CombatInvokeEntryOuterClass.CombatInvokeEntry;
-import emu.grasscutter.net.proto.AbilityScalarValueEntryOuterClass.AbilityScalarValueEntry;
 import emu.grasscutter.net.proto.GadgetInteractReqOuterClass.GadgetInteractReq;
 import emu.grasscutter.net.proto.MpSettingTypeOuterClass.MpSettingType;
 import emu.grasscutter.net.proto.OnlinePlayerInfoOuterClass.OnlinePlayerInfo;
-import emu.grasscutter.net.proto.*;
 import emu.grasscutter.net.proto.PlayerLocationInfoOuterClass.PlayerLocationInfo;
 import emu.grasscutter.net.proto.PropChangeReasonOuterClass.PropChangeReason;
 import emu.grasscutter.net.proto.SocialDetailOuterClass.SocialDetail;
@@ -55,11 +60,11 @@ import emu.grasscutter.scripts.data.SceneRegion;
 import emu.grasscutter.server.event.player.*;
 import emu.grasscutter.server.game.*;
 import emu.grasscutter.server.game.GameSession.SessionState;
-import emu.grasscutter.net.proto.AbilityScalarTypeOuterClass.AbilityScalarType;
 import emu.grasscutter.server.packet.send.*;
 import emu.grasscutter.utils.*;
 import emu.grasscutter.utils.helpers.DateHelper;
 import emu.grasscutter.utils.objects.FieldFetch;
+
 import it.unimi.dsi.fastutil.ints.*;
 
 import lombok.*;
@@ -67,8 +72,6 @@ import lombok.*;
 import java.time.*;
 import java.util.*;
 import java.util.concurrent.*;
-
-import static emu.grasscutter.config.Configuration.GAME_OPTIONS;
 
 @Entity(value = "players", useDiscriminator = false)
 public class Player implements PlayerHook, FieldFetch {
@@ -100,6 +103,14 @@ public class Player implements PlayerHook, FieldFetch {
     @Getter @Setter private List<Integer> showAvatarList;
     @Getter @Setter private List<Integer> showNameCardList;
     @Getter private Map<Integer, Integer> properties;
+    private ReliquaryState reliquaryState;
+    @Getter @Setter private ArtifactTransmuterSystem.PlayerState transmuterState;
+
+    public synchronized ReliquaryState getReliquaryState() {
+        if (reliquaryState == null) reliquaryState = new ReliquaryState();
+        return reliquaryState;
+    }
+
     @Getter @Setter private int currentRealmId;
     @Getter @Setter private transient boolean isInEditMode;
     @Getter @Setter private int widgetId;
@@ -163,6 +174,7 @@ public class Player implements PlayerHook, FieldFetch {
     private Map<String, Map<Integer, Integer>> transPointRewardSnapshots;
     /** Debug/test: points forced locked even if GetScenePointRsp would otherwise unlock-all. */
     @Getter @Setter private Map<Integer, Set<Integer>> forceLockedScenePoints;
+    private Map<Integer, Map<Integer, Boolean>> scenePointVisibility;
     @Getter @Setter private List<Integer> chatEmojiIdList;
     @Getter @Setter private boolean playedFirstLoginCutscene;
 
@@ -181,6 +193,9 @@ public class Player implements PlayerHook, FieldFetch {
     /** Whether EntryNotice has run for this login. */
     @Transient @Getter @Setter private boolean entryNoticeChecked;
     @Getter @Setter private int lastBirthdayMailYear;
+    /** Daily login calendar: game day (epoch day, SGT 04:00 reset) last gifted, and days gifted. */
+    @Getter @Setter private long dailyLoginGameDay;
+    @Getter @Setter private int dailyLoginCount;
     private Set<Integer> forcedFinishedQuests;
     /** SotS goddess GroupSuiteNotify debounce (groupId) — not persisted. */
     @Transient @Getter
@@ -202,6 +217,11 @@ public class Player implements PlayerHook, FieldFetch {
     @Transient private volatile Scene scene;
     @Transient @Getter private int weatherId = 0;
     @Transient @Getter private ClimateType climate = ClimateType.CLIMATE_SUNNY;
+    // The weather value map the client reported for the scene it plays in, and the scene
+    // it was reported for: a dungeon entered with an overworld value map must not receive it.
+    @Transient @Getter private Map<Integer, String> weatherValues = Map.of();
+    @Transient @Getter private int weatherValuesScene = 0;
+    @Transient @Getter private int weatherGadget = 0;
     @Transient @Getter private int areaId = 0;
     @Transient @Getter private int areaType = 0;
 
@@ -411,12 +431,17 @@ public class Player implements PlayerHook, FieldFetch {
         return this;
     }
     public void setPhlogistonValue(float value) {
+        if (!Float.isFinite(value)) return;
         if (value < 0) value = 0;
         else if (value > 100) value = 100;
 
         if (value == this.phlogistonValue) return;
 
         this.phlogistonValue = value;
+        if (this.session != null && this.teamManager != null && this.teamManager.getEntity() != null) {
+            this.sendPacket(new PacketServerGlobalValueChangeNotify(
+                    this.teamManager.getEntity().getId(), "SGV_PlayerTeam_Phlogiston", value));
+        }
     }
 
     public float addPhlogistonValue(float amount) {
@@ -514,8 +539,11 @@ public class Player implements PlayerHook, FieldFetch {
             this.sendPacket(new PacketAbilityChangeNotify(
                     teamEntity.getId(), this.teamManager.getAbilityControlBlock()));
             if (inNatlan) {
-                this.sendPacket(new PacketServerGlobalValueChangeNotify(
-                        teamEntity.getId(), "SGV_PlayerTeam_Phlogiston", this.getPhlogistonValue()));
+                this.sendPacket(
+                        new PacketServerGlobalValueChangeNotify(
+                                teamEntity.getId(),
+                                "SGV_PlayerTeam_Phlogiston",
+                                this.getPhlogistonValue()));
             }
         }
     }
@@ -544,6 +572,44 @@ public class Player implements PlayerHook, FieldFetch {
         this.weatherId = weatherId;
         this.climate = climate;
         this.session.send(new PacketSceneAreaWeatherNotify(this));
+        // A manual override drops the area-driven state: the value map belongs to the
+        // area weather, and a stale map would override the commanded climate on restore.
+        this.weatherValues = Map.of();
+        this.weatherValuesScene = 0;
+        this.weatherGadget = 0;
+    }
+
+    /**
+     * Applies the client's SetSceneWeatherAreaReq: the request carries the weather value map
+     * for the player's scene, and there is no response message — the broadcast of
+     * SceneAreaWeatherNotify to everyone in the scene is the answer, which is also what
+     * keeps co-op partners on the same sky.
+     */
+    public synchronized void setWeatherArea(
+            Map<Integer, String> values, int areaId, ClimateType climate, int gadget) {
+        var newValues = values == null || values.isEmpty() ? Map.<Integer, String>of() : Map.copyOf(values);
+        int newArea = areaId > 0 ? areaId : this.weatherId;
+        var newClimate = climate != ClimateType.CLIMATE_NONE ? climate : this.climate;
+        // The client repeats the same report while it stands in an area; echo only real changes.
+        if (this.weatherValuesScene == this.getSceneId()
+                && newValues.equals(this.weatherValues)
+                && newArea == this.weatherId
+                && newClimate == this.climate
+                && gadget == this.weatherGadget) {
+            return;
+        }
+        this.weatherValues = newValues;
+        this.weatherValuesScene = this.getSceneId();
+        this.weatherId = newArea;
+        this.climate = newClimate;
+        this.weatherGadget = gadget;
+        // Area weather is per player (each client reports the area it stands in), so it goes
+        // back to the reporter only; broadcasting it made co-op partners' skies follow whoever
+        // last crossed an area.
+        this.session.send(new PacketSceneAreaWeatherNotify(this));
+        Grasscutter.getLogger()
+                .info("[weather] uid {} scene {} area {} climate {} gadget {} values {}",
+                        this.getUid(), this.getSceneId(), newArea, newClimate, gadget, newValues);
     }
 
     public void setArea(int areaId, int areaType) {
@@ -674,16 +740,30 @@ public class Player implements PlayerHook, FieldFetch {
         return locked != null && locked.contains(pointId);
     }
 
+    public synchronized Map<Integer, Boolean> getScenePointVisibility(int sceneId) {
+        if (this.scenePointVisibility == null) this.scenePointVisibility = new HashMap<>();
+        return this.scenePointVisibility.computeIfAbsent(sceneId, id -> new ConcurrentHashMap<>());
+    }
+
+    public synchronized boolean isScenePointHidden(int sceneId, int pointId) {
+        return Boolean.FALSE.equals(getScenePointVisibility(sceneId).get(pointId));
+    }
+
     public int getLevel() {
         return this.getProperty(PlayerProperty.PROP_PLAYER_LEVEL);
     }
 
     public boolean setLevel(int level) {
-        if (this.getLevel() == level) {
+        int oldLevel = this.getLevel();
+        if (oldLevel == level) {
             return true;
         }
 
         if (this.setProperty(PlayerProperty.PROP_PLAYER_LEVEL, level)) {
+            // A handbook chapter that unlocks mid-session was never sent, so its targets only
+            // appeared one by one as each changed (Investigation page 2+ "empty until done").
+            emu.grasscutter.game.player.InvestigationHandbookHelper.onPlayerLevelUp(
+                    this, oldLevel, level);
 
             this.updateWorldLevel();
             this.updateProfile();
@@ -739,6 +819,7 @@ public class Player implements PlayerHook, FieldFetch {
     private void applyProperties() {
         var withQuesting = GAME_OPTIONS.questing.enabled;
 
+        this.setOrFetch(PlayerProperty.PROP_RELIQUARY_TRANSFER_EXP, 0);
         this.setOrFetch(PlayerProperty.PROP_PLAYER_LEVEL, 1);
         this.setOrFetch(PlayerProperty.PROP_IS_SPRING_AUTO_USE, 1);
         this.setOrFetch(PlayerProperty.PROP_SPRING_AUTO_USE_PERCENT, 50);
@@ -761,6 +842,8 @@ public class Player implements PlayerHook, FieldFetch {
         this.setOrFetch(PlayerProperty.PROP_IS_TRANSFERABLE, 1);
         this.setOrFetch(PlayerProperty.PROP_MAX_STAMINA,
             withQuesting ? 10000 : 24000);
+        this.setOrFetch(PlayerProperty.PROP_MAX_TPS_STAMINA,
+            emu.grasscutter.game.tps.TpsAvatarSystem.BASE_STAMINA);
         this.setOrFetch(PlayerProperty.PROP_DIVE_MAX_STAMINA,
                 withQuesting ? 10000 : 0);
         this.setOrFetch(PlayerProperty.PROP_PLAYER_RESIN, 200);
@@ -770,6 +853,8 @@ public class Player implements PlayerHook, FieldFetch {
 
         this.setProperty(PlayerProperty.PROP_CUR_PERSIST_STAMINA,
             this.getProperty(PlayerProperty.PROP_MAX_STAMINA));
+        this.setProperty(PlayerProperty.PROP_CUR_PERSIST_TPS_STAMINA,
+            this.getProperty(PlayerProperty.PROP_MAX_TPS_STAMINA), false);
         this.setProperty(PlayerProperty.PROP_DIVE_CUR_STAMINA,
                 this.getProperty(PlayerProperty.PROP_DIVE_MAX_STAMINA));
         this.setProperty(PlayerProperty.PROP_CUR_PHLOGISTON,
@@ -832,7 +917,7 @@ public class Player implements PlayerHook, FieldFetch {
     }
 
     private float getExpModifier() {
-        return GAME_OPTIONS.rates.adventureExp;
+        return GAME_OPTIONS.rates.adventureExp * emu.grasscutter.game.progression.Boost.factor();
     }
 
     public void earnExp(int exp) {
@@ -841,7 +926,8 @@ public class Player implements PlayerHook, FieldFetch {
 
     public void addExpDirectly(int gain) {
         int level = getLevel();
-        int exp = getExp();
+        int oldExp = getExp();
+        int exp = oldExp;
         int reqExp = getExpRequired(level);
 
         exp += gain;
@@ -854,7 +940,25 @@ public class Player implements PlayerHook, FieldFetch {
             this.setLevel(level);
         }
 
-        this.setProperty(PlayerProperty.PROP_PLAYER_EXP, exp);
+        if (exp == oldExp && gain <= 0) {
+            return;
+        }
+        // The generic setter reports (new - old) as the delta. Across a level-up the bar's value
+        // goes *down* (385 -> 85), and PlayerPropChangeNotify.prop_delta is uint32, so the popup
+        // read "Adventure EXP +4294966996" (= -300). Report the EXP actually gained instead.
+        if (this.setProperty(PlayerProperty.PROP_PLAYER_EXP, exp, false)) {
+            this.sendPacket(
+                    new PacketPlayerPropChangeReasonNotify(
+                            this,
+                            PlayerProperty.PROP_PLAYER_EXP,
+                            oldExp,
+                            exp,
+                            PropChangeReason.PropChangeReason_PROP_CHANGE_PLAYER_ADD_EXP));
+            this.sendPacket(new PacketPlayerPropNotify(this, PlayerProperty.PROP_PLAYER_EXP));
+            this.sendPacket(
+                    new PacketPlayerPropChangeNotify(
+                            this, PlayerProperty.PROP_PLAYER_EXP, Math.max(0, gain)));
+        }
     }
 
     private void updateWorldLevel() {
@@ -1488,6 +1592,7 @@ public class Player implements PlayerHook, FieldFetch {
         }
 
         this.doDailyReset();
+        if (this.hasSentLoginPackets) emu.grasscutter.game.progression.DailyLogin.check(this);
 
         var timeNow = Utils.getCurrentSeconds();
         var needNotify = false;
@@ -1696,6 +1801,10 @@ public class Player implements PlayerHook, FieldFetch {
         if (this.getCodex() == null) {
             this.codex = new PlayerCodex(this);
         }
+        // Normally done by the @PostLoad hook, which on this box sometimes does not run: logins then
+        // die in TeamManager.getPlayer() (Skirk bonus, removeUnownedAvatarsFromTeams). Link here
+        // too, before the avatar load below needs it.
+        this.onLoad();
         if (this.getProfile().getUid() == 0) {
             this.getProfile().syncWithCharacter(this);
         }
@@ -1747,11 +1856,35 @@ public class Player implements PlayerHook, FieldFetch {
                             + LOAD_TIMEOUT_SECONDS + "s; the load pool may be stuck.");
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new IllegalStateException("Interrupted loading " + what + " for uid " + this.getUid());
+            throw new IllegalStateException(
+                    "Interrupted loading " + what + " for uid " + this.getUid());
         }
     }
 
     public void onLogin() {
+        emu.grasscutter.game.lab.LabFeedback.onLogin(this);
+        // The Traveler's depot can drift back to the elementless one (701/501) while the saved
+        // element is still set, which hides E and Q. Re-derive it from the element at every login.
+        try {
+            var main = this.getAvatars().getAvatarById(this.getMainCharacterId());
+            var element = this.getMainCharacterElement();
+            if (main != null && element != null && element != emu.grasscutter.game.props.ElementType.None) {
+                var cands = main.getAvatarData().getCandSkillDepotIds();
+                int idx = element.getDepotIndex();
+                if (cands != null && idx < cands.size() && main.getSkillDepotId() != (int) cands.get(idx)) {
+                    var depot = GameData.getAvatarSkillDepotDataMap().get((int) cands.get(idx));
+                    if (depot != null) {
+                        Grasscutter.getLogger().info("[traveler] uid={} depot {} -> {} ({})",
+                                this.getUid(), main.getSkillDepotId(), depot.getId(), element);
+                        main.setSkillDepotData(depot, false);
+                        main.recalcStats(true);
+                        main.save();
+                    }
+                }
+            }
+        } catch (Exception e) {
+            Grasscutter.getLogger().warn("[traveler] depot repair failed", e);
+        }
         // A trial avatar saved into a team (e.g. logging out inside a trial dungeon) has no avatar
         // to build an entity from.
         this.getTeamManager().removeUnownedAvatarsFromTeams();
@@ -1805,6 +1938,7 @@ public class Player implements PlayerHook, FieldFetch {
         session.send(new PacketPlayerDataNotify(this));
         session.send(new PacketStoreWeightLimitNotify());
         session.send(new PacketPlayerStoreNotify(this));
+        new ReliquarySystem(this, 0).sendFilter();
         session.send(new PacketAvatarDataNotify(this));
         session.send(new PacketCraftingAvatarDataNotify());
         session.send(new PacketAvatarWeaponSkinDataNotify(this));
@@ -1895,9 +2029,13 @@ public class Player implements PlayerHook, FieldFetch {
         }
 
         getServer().registerPlayer(this);
+        emu.grasscutter.game.sandbox.SandboxKit.onLogin(this);
+        if (emu.grasscutter.game.progression.Boost.active())
+            this.dropMessage("Double-boost weekend is on: EXP, Mora, drops and ley lines are doubled on top of the usual rates until Monday 04:00 SGT.");
     }
 
     public void onLogout() {
+        emu.grasscutter.game.coop.CoopWorld.onQuit(this);
         try {
 
             this.getServer().getChatSystem().clearHistoryOnLogout(this);
@@ -1913,7 +2051,8 @@ public class Player implements PlayerHook, FieldFetch {
             try {
                 this.getServer().getDungeonSystem().exitDungeon(this);
             } catch (Throwable e) {
-                Grasscutter.getLogger().warn("Player (UID {}) could not leave the dungeon on logout", getUid(), e);
+                Grasscutter.getLogger()
+                        .warn("Player (UID {}) could not leave the dungeon on logout", getUid(), e);
             }
 
             if (this.getWorld() != null) {
@@ -1991,6 +2130,7 @@ public class Player implements PlayerHook, FieldFetch {
             return switch (prop) {
                 case PROP_CUR_SPRING_VOLUME -> getProperty(PlayerProperty.PROP_MAX_SPRING_VOLUME);
                 case PROP_CUR_PERSIST_STAMINA -> getProperty(PlayerProperty.PROP_MAX_STAMINA);
+                case PROP_CUR_PERSIST_TPS_STAMINA -> getProperty(PlayerProperty.PROP_MAX_TPS_STAMINA);
                 default -> 0;
             };
         } else {

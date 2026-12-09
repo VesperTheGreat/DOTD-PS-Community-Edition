@@ -17,10 +17,13 @@ import emu.grasscutter.server.event.player.*;
 import emu.grasscutter.server.game.*;
 import emu.grasscutter.server.packet.send.*;
 import emu.grasscutter.utils.Utils;
+
 import it.unimi.dsi.fastutil.ints.*;
+
+import lombok.val;
+
 import java.util.*;
 import java.util.stream.Stream;
-import lombok.val;
 
 public class InventorySystem extends BaseGameSystem {
     private static final Int2IntMap weaponRefundMaterials = new Int2IntArrayMap();
@@ -121,7 +124,9 @@ public class InventorySystem extends BaseGameSystem {
             Player player, long targetGuid, List<Long> foodRelicList, List<ItemParam> list) {
         GameItem relic = player.getInventory().getItemByGuid(targetGuid);
 
-        if (relic == null || relic.getItemType() != ItemType.ITEM_RELIQUARY) {
+        if (relic == null
+                || relic.getItemType() != ItemType.ITEM_RELIQUARY
+                || ReliquarySystem.pending(player, relic)) {
             return;
         }
 
@@ -132,6 +137,7 @@ public class InventorySystem extends BaseGameSystem {
         for (long guid : foodRelicList) {
             // Add to delete queue
             GameItem food = player.getInventory().getItemByGuid(guid);
+            if (food != null && ReliquarySystem.pending(player, food)) return;
             if (food == null || !food.isDestroyable()) {
                 continue;
             }
@@ -865,39 +871,64 @@ public class InventorySystem extends BaseGameSystem {
         // Return materials
         val returnMaterialMap = new Int2IntOpenHashMap();
         val inventory = player.getInventory();
+        long startNs = System.nanoTime();
+        int destroyed = 0;
 
-        for (MaterilaInfo info : list) {
-            // Sanity check
-            if (info.getCount() <= 0) {
-                continue;
-            }
+        // The response must go out whatever happens: the client blocks the Destroy screen until
+        // DestroyMaterialRsp arrives and only gives up on its own timeout. Materials have no
+        // destroyReturnMaterial array (MaterialExcelConfigData only carries destroyRule), so the
+        // old loop threw an NPE after removing the first item and never answered (server.log,
+        // InventorySystem.java:886, uid 7604, 2026-10-17 01:22).
+        try {
+            for (MaterilaInfo info : list) {
+                // Sanity check
+                if (info.getCount() <= 0) {
+                    continue;
+                }
 
             GameItem item = inventory.getItemByGuid(info.getGuid());
-            if (item == null || !item.isDestroyable()) {
+            if (item == null || !item.isDestroyable() || ReliquarySystem.pending(player, item)) {
                 continue;
             }
 
-            // Remove
-            int removeAmount = Math.min(info.getCount(), item.getCount());
-            inventory.removeItem(item, removeAmount);
+                // Remove
+                int removeAmount = Math.min(info.getCount(), item.getCount());
+                inventory.removeItem(item, removeAmount);
+                destroyed++;
 
-            // Delete material return items
-            val data = item.getItemData();
-            if (data.getDestroyReturnMaterial().length > 0) {
-                for (int i = 0; i < data.getDestroyReturnMaterial().length; i++) {
-                    returnMaterialMap.addTo(
-                            data.getDestroyReturnMaterial()[i], data.getDestroyReturnMaterialCount()[i]);
+                // Delete material return items. 4-5 star weapons carry [0]/[0]; skip those.
+                val data = item.getItemData();
+                int[] ids = data != null ? data.getDestroyReturnMaterial() : null;
+                int[] counts = data != null ? data.getDestroyReturnMaterialCount() : null;
+                if (ids == null || counts == null) {
+                    continue;
+                }
+                for (int i = 0; i < Math.min(ids.length, counts.length); i++) {
+                    if (ids[i] > 0 && counts[i] > 0) {
+                        returnMaterialMap.addTo(ids[i], counts[i]);
+                    }
                 }
             }
-        }
 
-        // Give back items
-        if (returnMaterialMap.size() > 0) {
-            returnMaterialMap.forEach((id, count) -> inventory.addItem(new GameItem(id, count)));
+            // Give back items
+            if (returnMaterialMap.size() > 0) {
+                returnMaterialMap.forEach((id, count) -> inventory.addItem(new GameItem(id, count)));
+            }
+        } catch (Throwable t) {
+            Grasscutter.getLogger()
+                    .warn("destroyMaterial uid={} failed after {} item(s)", player.getUid(), destroyed, t);
+        } finally {
+            // Packets
+            player.sendPacket(new PacketDestroyMaterialRsp(returnMaterialMap));
+            Grasscutter.getLogger()
+                    .info(
+                            "[destroy] uid={} requested={} destroyed={} returns={} in {} ms",
+                            player.getUid(),
+                            list.size(),
+                            destroyed,
+                            returnMaterialMap,
+                            (System.nanoTime() - startNs) / 1_000_000);
         }
-
-        // Packets
-        player.sendPacket(new PacketDestroyMaterialRsp(returnMaterialMap));
     }
 
     // Uses an item from the player's inventory.

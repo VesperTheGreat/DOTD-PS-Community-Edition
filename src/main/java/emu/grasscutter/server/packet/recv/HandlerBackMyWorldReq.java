@@ -13,6 +13,7 @@ public class HandlerBackMyWorldReq extends PacketHandler {
         // 房主/客人在多人世界点「返回我的世界」：走多人退出（新世界 + EnterSceneNotify + 踢出客人）
         var mpPlayer = session.getPlayer();
         if (mpPlayer.getWorld() != null && mpPlayer.getWorld().isMultiplayer()) {
+            emu.grasscutter.game.coop.CoopWorld.onBackToMyWorld(mpPlayer);
             boolean mpResult = session.getServer().getMultiplayerSystem().leaveCoop(mpPlayer);
             session.send(new PacketBackMyWorldRsp(mpResult ? 0 : RetcodeOuterClass.Retcode.RET_FAIL_VALUE));
             return;

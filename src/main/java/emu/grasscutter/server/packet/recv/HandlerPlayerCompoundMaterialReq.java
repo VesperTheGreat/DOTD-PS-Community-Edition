@@ -9,6 +9,11 @@ public class HandlerPlayerCompoundMaterialReq extends PacketHandler {
     @Override
     public void handle(GameSession session, byte[] header, byte[] payload) throws Exception {
         var req = PlayerCompoundMaterialReqOuterClass.PlayerCompoundMaterialReq.parseFrom(payload);
+        if (req.getCount() <= 0) {
+            session.send(new emu.grasscutter.server.packet.send.PacketPlayerCompoundMaterialRsp(
+                    emu.grasscutter.net.proto.RetcodeOuterClass.Retcode.RET_FAIL_VALUE));
+            return;
+        }
         session.getPlayer().getCookingCompoundManager().handlePlayerCompoundMaterialReq(req);
     }
 }

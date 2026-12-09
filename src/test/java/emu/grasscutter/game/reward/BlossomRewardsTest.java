@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 
 class BlossomRewardsTest {
     private static RewardConfiguration rewards() throws IOException {
-        var items = new ItemIdRegistry(Map.of(
+        var names = new java.util.HashMap<Integer, String>(Map.of(
                 101, "Character EXP",
                 102, "Adventure EXP",
                 105, "Companionship EXP",
@@ -19,7 +19,14 @@ class BlossomRewardsTest {
                 202, "Mora",
                 104001, "Wanderer's Advice",
                 104002, "Adventurer's Experience",
-                104003, "Hero's Wit"));
+                104003, "Hero's Wit",
+                104013, "Mystic Enhancement Ore"));
+        var categories = new java.util.HashMap<Integer, String>();
+        categories.put(104001, "Character EXP Materials");
+        categories.put(104002, "Character EXP Materials");
+        categories.put(104003, "Character EXP Materials");
+        categories.put(104013, "Weapon Enhancement Materials");
+        var items = new ItemIdRegistry(names, categories);
         String yaml = RewardConfiguration.readBundled("loot.yaml");
         assertFalse(yaml.contains("revelation_"), "Blossom rewards must not use loot.yaml");
         var loot = YamlLootTables.parse("{}", items::resolve);
@@ -30,13 +37,13 @@ class BlossomRewardsTest {
                 line.equals("blossom[type=\"wealth\"] {")).count());
         assertEquals(1, selectors.lines().filter(line ->
                 line.equals("blossom[type=\"revelation\"] {")).count());
-        assertEquals(14, selectors.lines().filter(line ->
+        assertEquals(20, selectors.lines().filter(line ->
                 line.stripLeading().startsWith("&[WR=")
                         || line.stripLeading().startsWith("&[6 <= WR <= 9]")).count());
         assertEquals(0, selectors.lines().filter(line ->
                 line.stripLeading().startsWith("&[type=")).count());
         var warnings = new java.util.ArrayList<String>();
-        assertEquals(15, RewardCssParser.parse(selectors, warnings::add).size());
+        assertEquals(21, RewardCssParser.parse(selectors, warnings::add).size());
         assertTrue(warnings.isEmpty(), warnings.toString());
         assertFalse(selectors.contains("astaps.loot."));
         return new RewardConfiguration(loot, CssRewards.parse(
@@ -46,14 +53,15 @@ class BlossomRewardsTest {
     @Test
     void wealthSupportsSingleDoubleAndTripleClaims() throws IOException {
         var config = rewards();
-        int[] mora = {12000, 20000, 28000, 36000, 44000, 52000, 60000, 60000, 60000, 60000};
+        int[] mora = {12000, 20000, 28000, 36000, 44000, 52000, 60000, 70000, 80000, 90000};
         int[] friendship = {10, 15, 15, 15, 15, 20, 20, 20, 20, 20};
+        int[] primogems = {25, 50, 75, 100, 125, 150, 175, 225, 250, 275};
         for (int wl = 0; wl <= 9; wl++) {
-            assertEquals(Map.of(102, 100, 105, friendship[wl], 202, mora[wl]),
+            assertEquals(Map.of(102, 100, 105, friendship[wl], 201, primogems[wl], 202, mora[wl]),
                     config.rollBlossom("wealth", wl, 1, new Random(wl)));
-            assertEquals(Map.of(102, 200, 105, friendship[wl] * 2, 202, mora[wl] * 2),
+            assertEquals(Map.of(102, 200, 105, friendship[wl] * 2, 201, primogems[wl] * 2, 202, mora[wl] * 2),
                     config.rollBlossom("wealth", wl, 2, new Random(wl)));
-            assertEquals(Map.of(102, 300, 105, friendship[wl] * 3, 202, mora[wl] * 3),
+            assertEquals(Map.of(102, 300, 105, friendship[wl] * 3, 201, primogems[wl] * 3, 202, mora[wl] * 3),
                     config.rollBlossom("wealth", wl, 3, new Random(wl)));
         }
     }
@@ -61,15 +69,17 @@ class BlossomRewardsTest {
     @Test
     void revelationUsesIndependentTripleRolls() throws IOException {
         var config = rewards();
-        int[][] advice = {{7,8}, {10,12}, {0,0}, {0,0}, {0,0}, {0,0}, {0,0}};
-        int[][] adventurer = {{3,4}, {5,6}, {10,11}, {13,14}, {6,7}, {6,7}, {6,7}};
-        int[][] hero = {{0,0}, {0,0}, {0,0}, {0,0}, {2,3}, {3,4}, {4,5}};
+        int[][] advice = {{7,8}, {10,12}, {0,0}, {0,0}, {0,0}, {0,0}, {0,0}, {0,0}, {0,0}, {0,0}};
+        int[][] adventurer = {{3,4}, {5,6}, {10,11}, {13,14}, {6,7}, {6,7}, {6,7}, {6,7}, {6,7}, {6,7}};
+        int[][] hero = {{0,0}, {0,0}, {0,0}, {0,0}, {2,3}, {3,4}, {4,5}, {5,6}, {6,7}, {7,8}};
         for (int wl = 0; wl <= 9; wl++) {
-            int tier = Math.min(wl, 6);
+            int tier = Math.min(wl, 9);
             var result = config.rollBlossom("revelation", wl, 1, new Random(wl));
             assertEquals(100, result.get(102));
             assertTrue(result.get(105) > 0);
             assertFalse(result.containsKey(202));
+            int[] ore = {5, 5, 10, 10, 15, 15, 20, 20, 25, 25};
+            assertEquals(ore[wl], result.getOrDefault(104013, 0), "WL" + wl + " mystic ore");
             for (var expected : new Object[][]{{104001, advice[tier]}, {104002, adventurer[tier]}, {104003, hero[tier]}}) {
                 int count = result.getOrDefault((int) expected[0], 0);
                 int[] interval = (int[]) expected[1];
@@ -78,6 +88,7 @@ class BlossomRewardsTest {
             }
             var tripled = config.rollBlossom("revelation", wl, 3, new Random(wl));
             assertEquals(300, tripled.get(102));
+            assertEquals(ore[wl] * 3, tripled.getOrDefault(104013, 0), "WL" + wl + " tripled mystic ore");
             for (var expected : new Object[][]{{104001, advice[tier]}, {104002, adventurer[tier]}, {104003, hero[tier]}}) {
                 int count = tripled.getOrDefault((int) expected[0], 0);
                 int[] interval = (int[]) expected[1];

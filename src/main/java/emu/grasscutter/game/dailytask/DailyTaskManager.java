@@ -853,13 +853,6 @@ public class DailyTaskManager {
 			return;
 		}
 
-		/*
-		 * If this kill finished commission #4, award the daily completion
-		 * bonus immediately. Until the proper Katheryne/claim proto is
-		 * identified, this acts as the server-side equivalent of claiming it.
-		 */
-		this.tryAutoClaimScoreReward();
-
         DailyTaskGroupLifecycle.progressChanged(this, scene, groupId);
 		this.save();
 		this.syncAll();
@@ -1102,19 +1095,13 @@ public class DailyTaskManager {
 					task);
 		}
 
-		/*
-		 * /dt finish should behave exactly like a naturally completed
-		 * commission with regard to the four-task completion bonus.
-		 */
-		this.tryAutoClaimScoreReward();
-
 		this.save();
 		this.syncAll();
 
 		return true;
 	}
 
-	private boolean tryAutoClaimScoreReward() {
+	private boolean tryGrantScoreReward() {
 		if (this.player == null) {
 			return false;
 		}
@@ -1135,7 +1122,7 @@ public class DailyTaskManager {
 				ActionReason.DailyTaskScore)) {
 			Grasscutter.getLogger()
 					.warn(
-							"[DailyTask] Failed to automatically grant the four-commission reward {} to UID {}.",
+							"[DailyTask] Failed to grant the four-commission reward {} to UID {}.",
 							rewardId,
 							this.player.getUid());
 
@@ -1146,7 +1133,7 @@ public class DailyTaskManager {
 
 		Grasscutter.getLogger()
 				.info(
-						"[DailyTask] Automatically granted four-commission reward {} to UID {}.",
+						"[DailyTask] Claimed four-commission reward {} to UID {}.",
 						rewardId,
 						this.player.getUid());
 
@@ -1163,11 +1150,7 @@ public class DailyTaskManager {
 		return DAILY_TASK_COUNT;
 	}
 
-	/**
-	 * The items the four-commission bonus pays out. The reward is granted automatically the moment
-	 * the fourth commission is finished, but the client still asks for it and wants the list back to
-	 * show, so this reads the same preview the grant used.
-	 */
+	/** The items paid when the player claims the four-commission bonus. */
 	public List<ItemParamData> getScoreRewardItems() {
 		RewardPreviewData reward =
 				GameData.getRewardPreviewDataMap()
@@ -1181,7 +1164,7 @@ public class DailyTaskManager {
 	}
 
 	public synchronized boolean claimScoreReward() {
-		if (!this.tryAutoClaimScoreReward()) {
+		if (!this.tryGrantScoreReward()) {
 			return false;
 		}
 

@@ -33,6 +33,7 @@ import emu.grasscutter.data.binout.ScenePointEntry;
 import emu.grasscutter.data.common.PointData;
 import emu.grasscutter.data.excels.dungeon.DungeonData;
 import emu.grasscutter.data.excels.dungeon.DungeonEntryData;
+import emu.grasscutter.data.excels.scene.SceneData;
 import emu.grasscutter.game.avatar.AvatarExtraLevelHelper;
 import emu.grasscutter.game.battlepass.BattlePassBuyHelper;
 import emu.grasscutter.game.dungeons.DomainChallengeKeyHelper;
@@ -72,6 +73,16 @@ public final class DomainDungeonHelper {
     }
 
     public static int resolveClientSceneId(int n) {
+        // The 7.1 client's own SceneExcel names a level for every one of these domains (40704-40707
+        // Level_NDKLDungeonCycle1, 40810-40813 Cycle2, 40816-40823 Cycle3, 40824-40827 MDDungeon_Cycle05,
+        // 40828-40839 ZDDungeon_Cycle01-03). Remapping them to another level's art made the client load
+        // e.g. Level_CycleDungeon02_Night (floor near the origin) while the player was placed at the real
+        // scene's born_pos (500, 69.8, 510) - straight into the void, over and over. Only fall back to
+        // borrowed art for a scene the client has no level for at all.
+        SceneData own = GameData.getSceneDataMap().get(n);
+        if (own != null && own.getScriptData() != null && !own.getScriptData().isEmpty()) {
+            return n;
+        }
         int n2 = CLIENT_SCENE_CACHE.get(n);
         if (n2 != Integer.MIN_VALUE) {
             return n2;
@@ -477,9 +488,8 @@ public final class DomainDungeonHelper {
         Scene scene = player.getScene();
         DungeonManager dungeonManager2 = dungeonManager = scene != null ? scene.getDungeonManager() : null;
         if (dungeonManager != null && dungeonManager.getDungeonData() != null && dungeonManager.getDungeonData().getId() == n3) {
-            player.getServer().getDungeonSystem().restartDungeon(player);
-            DomainDungeonHelper.onPlayerEnterDomain(player);
-            bl = true;
+            bl = player.getServer().getDungeonSystem().restartDungeon(player);
+            if (bl) DomainDungeonHelper.onPlayerEnterDomain(player);
         } else {
             bl = player.getServer().getDungeonSystem().enterDungeon(player, n2, n3, true);
             if (bl) {

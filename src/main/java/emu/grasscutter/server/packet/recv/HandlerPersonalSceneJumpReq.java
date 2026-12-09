@@ -11,6 +11,12 @@ import emu.grasscutter.server.packet.send.PacketPersonalSceneJumpRsp;
 @Opcodes(PacketOpcodes.PersonalSceneJumpReq)
 public class HandlerPersonalSceneJumpReq extends PacketHandler {
 
+    static int destinationScene(int currentSceneId, emu.grasscutter.data.common.PointData point) {
+        if (point.getTranSceneId() > 0) return point.getTranSceneId();
+        return "SceneTransPoint".equals(point.getType()) && "PORTAL".equals(point.getPointType())
+                ? currentSceneId : 0;
+    }
+
     @Override
     public void handle(GameSession session, byte[] header, byte[] payload) throws Exception {
         PersonalSceneJumpReq req = PersonalSceneJumpReq.parseFrom(payload);
@@ -24,11 +30,13 @@ public class HandlerPersonalSceneJumpReq extends PacketHandler {
         if (scenePointEntry != null) {
             Position pos =
                     scenePointEntry.getPointData().getTranPos().clone(); // This might not need cloning
-            int sceneId = scenePointEntry.getPointData().getTranSceneId();
+            int sceneId = destinationScene(prevSceneId, scenePointEntry.getPointData());
+            if (sceneId <= 0) return;
 
-            player.getWorld().transferPlayerToScene(player, sceneId, pos);
-            player.getScene().setPrevScene(prevSceneId);
-            session.send(new PacketPersonalSceneJumpRsp(sceneId, pos));
+            if (player.getWorld().transferPlayerToScene(player, sceneId, pos)) {
+                player.getScene().setPrevScene(prevSceneId);
+                session.send(new PacketPersonalSceneJumpRsp(sceneId, pos));
+            }
         }
     }
 }

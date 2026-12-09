@@ -14,12 +14,16 @@ import java.util.LinkedHashSet;
 public class PacketGetScenePointRsp extends BasePacket {
 
     public PacketGetScenePointRsp(Player player, int sceneId) {
+        this(player, sceneId, player.getUid(), emu.grasscutter.game.coop.CoopWorld.fullMap(player));
+    }
+
+    public PacketGetScenePointRsp(Player player, int sceneId, int belongUid, boolean fullMap) {
         super(PacketOpcodes.GetScenePointRsp);
 
         // belong_uid names whose points these are; left at 0 the client matched it to nobody and
         // drew no waypoint or statue at all, unlocked or not.
         GetScenePointRsp.Builder p =
-                GetScenePointRsp.newBuilder().setSceneId(sceneId).setBelongUid(player.getUid());
+                GetScenePointRsp.newBuilder().setSceneId(sceneId).setBelongUid(belongUid);
 
         LinkedHashSet<Integer> pointIds = new LinkedHashSet<>();
         var perScene = GameData.getScenePointsPerScene();
@@ -47,9 +51,9 @@ public class PacketGetScenePointRsp extends BasePacket {
         int unlockedCount = 0;
         int lockedCount = 0;
         for (int pointId : pointIds) {
-            boolean locked =
+            boolean locked = !fullMap && (
                     player.isScenePointForceLocked(sceneId, pointId)
-                            || !unlockedSet.contains(pointId);
+                            || !unlockedSet.contains(pointId));
 
             // A locked point is simply left out of the unlocked list, which the client draws as a
             // locked waypoint. Putting it on hide_point_list as well took it off the map entirely.
@@ -62,9 +66,20 @@ public class PacketGetScenePointRsp extends BasePacket {
             if (pointId == 7) has7 = unlockedSet.contains(7);
         }
 
+        p.addAllLockedPointList(
+                player.getForceLockedScenePoints(sceneId).stream().sorted().toList());
+        synchronized (player) {
+            new java.util.TreeMap<>(player.getScenePointVisibility(sceneId))
+                    .forEach(
+                            (pointId, visible) -> {
+                                if (visible) p.addUnhidePointList(pointId);
+                                else p.addHidePointList(pointId);
+                            });
+        }
+
         // Scene-point and scene-area snapshots must agree about visible map regions.
         // Fog-off mode does not unlock points or persist additional area flags.
-        p.addAllUnlockAreaList(SceneAreaVisibility.forPlayer(player, sceneId));
+        p.addAllUnlockAreaList(fullMap ? SceneAreaVisibility.ALL : SceneAreaVisibility.forPlayer(player, sceneId));
 
         Grasscutter.getLogger()
                 .debug(

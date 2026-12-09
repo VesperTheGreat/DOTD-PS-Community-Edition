@@ -16,7 +16,7 @@ import java.util.Set;
 import picocli.CommandLine;
 import picocli.CommandLine.Parameters;
 
-@Command(label = "windy")
+@Command(permission = "server.dev", label = "windy")
 public final class WindyCommand implements CommandHandler {
     private static final Set<Double> SUPPORTED_SPEEDS =
             Set.of(0.1, 0.2, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0);

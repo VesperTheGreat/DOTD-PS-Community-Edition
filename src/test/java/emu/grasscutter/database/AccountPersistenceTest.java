@@ -11,13 +11,13 @@ import java.lang.reflect.Proxy;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Test;
 
 /** Account credentials must be committed before they are returned to the HTTP caller. */
 @Tag("integration")
 public class AccountPersistenceTest {
-    @Test
-    public void generatedTokenWaitsForDatabaseWrite() throws Exception {
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"login", "session", "v2"})
+    public void generatedTokenWaitsForDatabaseWrite(String credential) throws Exception {
         var entered = new CountDownLatch(1);
         var complete = new CountDownLatch(1);
         var persisted = new AtomicReference<String>();
@@ -29,7 +29,7 @@ public class AccountPersistenceTest {
                             if (!complete.await(5, TimeUnit.SECONDS)) {
                                 throw new IllegalStateException("Timed out waiting for test release");
                             }
-                            persisted.set(account.getToken());
+                            persisted.set(credential.equals("login") ? account.getToken() : account.getSessionKey());
                         });
 
         try (var ignored = installDatastore(datastore)) {
@@ -38,7 +38,7 @@ public class AccountPersistenceTest {
                             () -> {
                                 var account = new Account();
                                 account.setId("account-1");
-                                return account.generateLoginToken();
+                                return generate(account, credential);
                             });
 
             try {
@@ -54,8 +54,9 @@ public class AccountPersistenceTest {
         }
     }
 
-    @Test
-    public void aFailedTokenWriteFailsTheLogin() throws Exception {
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"login", "session", "v2"})
+    public void aFailedTokenWriteFailsTheLogin(String credential) throws Exception {
         Datastore datastore =
                 fakeDatastore(
                         account -> {
@@ -65,8 +66,17 @@ public class AccountPersistenceTest {
         try (var ignored = installDatastore(datastore)) {
             var account = new Account();
             account.setId("account-2");
-            assertThrows(IllegalStateException.class, account::generateLoginToken);
+            assertThrows(IllegalStateException.class, () -> generate(account, credential));
         }
+    }
+
+    private static String generate(Account account, String credential) {
+        return switch (credential) {
+            case "login" -> account.generateLoginToken();
+            case "session" -> account.generateSessionKey();
+            case "v2" -> account.generateV2SessionKey();
+            default -> throw new IllegalArgumentException(credential);
+        };
     }
 
     private interface SaveHandler {

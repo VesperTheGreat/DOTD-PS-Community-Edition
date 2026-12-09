@@ -7,6 +7,8 @@ public enum MaPassportError {
     CREDENTIAL_DECRYPTION_FAILED(-10, "Unable to decrypt credentials"),
     ACCOUNT_NOT_FOUND(-3203, "Account does not exist"),
     LOGIN_FAILED(-3208, "Account or password error"),
+    PASSWORD_REQUIRED(-3208, "A password is required"),
+    PASSWORD_TOO_LONG(-3208, "Password must be at most 72 bytes"),
     RELOGIN_REQUIRED(-101, "For account safety, please log in again"),
     INTERNAL_ERROR(-1, "Internal server error");
 

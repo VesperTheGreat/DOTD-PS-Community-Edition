@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import emu.grasscutter.Grasscutter;
 import emu.grasscutter.game.entity.EntityMonster;
+import emu.grasscutter.game.dungeons.enums.DungeonSubType;
 import emu.grasscutter.game.inventory.GameItem;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.ActionReason;
@@ -21,7 +22,7 @@ import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Open-world Common/Elite drops from InvestigationMonster reward previews
+ * Common/Elite drops in the open world and farming domains from InvestigationMonster reward previews
  * (bounty handbook "chance to obtain"). Official killDropId rows are energy-only, so materials
  * never land without this.
  */
@@ -140,12 +141,19 @@ public final class InvestigationMonsterDropHelper {
         return out;
     }
 
+    public static boolean allowsDomainMaterials(DungeonSubType subType, boolean towerDungeon) {
+        return !towerDungeon && (subType == DungeonSubType.DUNGEON_SUB_TALENT
+                || subType == DungeonSubType.DUNGEON_SUB_WEAPON
+                || subType == DungeonSubType.DUNGEON_SUB_RELIQUARY);
+    }
+
     public static void tryDrop(EntityMonster monster) {
         if (monster == null || monster.getScene() == null || monster.getMonsterData() == null) {
             return;
         }
-        // Domains / dungeons keep their own drop tables.
-        if (monster.getScene().getDungeonManager() != null) {
+        var dungeon = monster.getScene().getDungeonManager();
+        if (dungeon != null && (dungeon.getDungeonData() == null
+                || !allowsDomainMaterials(dungeon.getDungeonData().getSubType(), dungeon.isTowerDungeon()))) {
             return;
         }
         // TrainingPads / empty-drop marker: killDropId rewritten to 99900001.

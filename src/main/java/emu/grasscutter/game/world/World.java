@@ -129,8 +129,44 @@ public class World implements Iterable<Player> {
         return this.getHost() == null ? 0 : this.getHost().getPeerId();
     }
 
+    /**
+     * The peer whose client simulates monsters, gadgets and drops (AI, elements, physics). Normally the
+     * host; in the shared co-op world the host is the server's headless account, which has no client, so
+     * authority goes to the lowest-seated real player (a loaded one when there is one).
+     */
+    private int authorityUid;
+
+    public int getAuthorityPeerId() {
+        Player host = this.getHost();
+        if (host == null || !emu.grasscutter.game.coop.CoopHost.is(host)) return this.getHostPeerId();
+        // Sticky: authority stays with its player for as long as they are in this world, whatever their
+        // load state. Moving it on every teleport re-sent the whole world each time and flooded clients.
+        Player pick = null;
+        for (Player p : this.getPlayers()) {
+            if (p == null || p == host) continue;
+            if (p.getUid() == authorityUid) return p.getPeerId();
+            if (pick == null || p.getPeerId() < pick.getPeerId()) pick = p;
+        }
+        if (pick == null) return this.getHostPeerId();
+        authorityUid = pick.getUid();
+        return pick.getPeerId();
+    }
+
     public int getNextPeerId() {
         return ++this.nextPeerId;
+    }
+
+    /**
+     * The lowest co-op slot no one else in this world holds. Slots must stay 1..n: a guest seated
+     * at 3 in a two-person world never finishes loading, and {@link #getNextPeerId} only climbs.
+     */
+    public synchronized int getFreePeerId(Player self) {
+        var taken = new java.util.HashSet<Integer>();
+        for (Player other : this.getPlayers()) if (other != self) taken.add(other.getPeerId());
+        int peer = 1;
+        while (taken.contains(peer)) peer++;
+        this.nextPeerId = Math.max(this.nextPeerId, peer);
+        return peer;
     }
 
     public int getWorldLevel() {
@@ -199,7 +235,7 @@ public class World implements Iterable<Player> {
         this.getPlayers().add(player);
 
         // Set player variables
-        player.setPeerId(this.getNextPeerId());
+        player.setPeerId(this.getFreePeerId(player));
         player.getTeamManager().setEntity(new EntityTeam(player));
         // player.getTeamManager().setEntityId(this.getNextEntityId(EntityIdType.TEAM));
 
@@ -240,7 +276,7 @@ public class World implements Iterable<Player> {
         this.getPlayers().add(player);
 
         // Set player variables
-        player.setPeerId(this.getNextPeerId());
+        player.setPeerId(this.getFreePeerId(player));
         player.getTeamManager().setEntity(new EntityTeam(player));
         // player.getTeamManager().setEntityId(this.getNextEntityId(EntityIdType.TEAM));
 

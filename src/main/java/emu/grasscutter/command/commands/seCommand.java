@@ -15,7 +15,7 @@ import java.util.Locale;
 import picocli.CommandLine;
 import picocli.CommandLine.Parameters;
 
-@Command(label = "switchelement", aliases = {"se"}, threading = true)
+@Command(permission = "server.dev", label = "switchelement", aliases = {"se"}, threading = true)
 public final class seCommand implements CommandHandler {
     private record ElementArg(Element value) {}
 

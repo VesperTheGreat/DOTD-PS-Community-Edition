@@ -30,7 +30,21 @@ public interface DispatchUtils {
      * @param token The token.
      * @return {@code true} if the authentication request is valid, otherwise {@code false}.
      */
+    /**
+     * A GAME_ONLY region that reads accounts straight from the login server's database (configured
+     * as {@code databaseInfo.server}) instead of asking over the dispatch socket. Set by the
+     * {@code DOTD_ACCOUNTS_DIRECT} environment variable.
+     */
+    static boolean directAccounts() {
+        return Grasscutter.getRunMode() == Grasscutter.ServerRunMode.GAME_ONLY
+                && System.getenv("DOTD_ACCOUNTS_DIRECT") != null;
+    }
+
     @Nullable static Account authenticate(String accountId, String token) {
+        if (directAccounts()) {
+            var account = DatabaseHelper.getAccountById(accountId);
+            return account != null && matchesCredential(account, token) ? account : null;
+        }
         return switch (Grasscutter.getRunMode()) {
             case GAME_ONLY ->
             // Use the authentication system to validate the token.
@@ -46,9 +60,19 @@ public interface DispatchUtils {
                 if (account == null) yield null;
 
                 // Check if the token is valid.
-                yield account.matchesLoginToken(token) ? account : null;
+                yield matchesCredential(account, token) ? account : null;
             }
         };
+    }
+
+    /**
+     * The gateway may be handed either credential: the combo token returned by the dispatch
+     * exchange, or the session key returned by the HTTP login (legacy clients put that one in
+     * {@code account_token}). The combo exchange regenerates the login token each time, so a
+     * client that presents the key it was given must still be accepted.
+     */
+    private static boolean matchesCredential(Account account, String token) {
+        return account.matchesLoginToken(token) || account.matchesSessionKey(token);
     }
 
     /**
@@ -105,6 +129,7 @@ public interface DispatchUtils {
      * @return The account.
      */
     @Nullable static Account getAccountById(String accountId) {
+        if (directAccounts()) return DatabaseHelper.getAccountById(accountId);
         return switch (Grasscutter.getRunMode()) {
             case GAME_ONLY -> {
                 // Create a request for account information.

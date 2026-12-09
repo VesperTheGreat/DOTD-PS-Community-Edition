@@ -4,12 +4,13 @@ import static emu.grasscutter.config.Configuration.GAME_INFO;
 import static emu.grasscutter.config.Configuration.SERVER;
 
 import emu.grasscutter.Grasscutter;
-import emu.grasscutter.Grasscutter.ServerDebugMode;
 import emu.grasscutter.game.systems.ReliquaryDustSystem;
 import emu.grasscutter.net.packet.*;
 import emu.grasscutter.server.event.game.ReceivePacketEvent;
 import emu.grasscutter.server.game.GameSession.SessionState;
+
 import it.unimi.dsi.fastutil.ints.*;
+
 import java.util.HexFormat;
 
 public final class GameServerPacketHandler {
@@ -17,6 +18,7 @@ public final class GameServerPacketHandler {
     private final Int2ObjectMap<PacketHandler> handlers;
 
     /** Opcodes already reported as unhandled, so each one is named once rather than per packet. */
+    private final IntSet reportedUnhandled = IntSets.synchronize(new IntOpenHashSet());
 
     public GameServerPacketHandler(Class<? extends PacketHandler> handlerClass) {
         this.handlers = new Int2ObjectOpenHashMap<>();
@@ -53,8 +55,13 @@ public final class GameServerPacketHandler {
 
     /** Wire opcodes that differ from proto CmdId or UnionCmd messageId aliases. */
     private void registerOpcodeAliases() {
+        for (int opcode : emu.grasscutter.game.systems.ReliquarySystem.REQUESTS) {
+            this.handlers.put(
+                    opcode,
+                    new emu.grasscutter.server.packet.recv.HandlerReliquaryRequests(opcode));
+        }
         var combineHandler = this.handlers.get(PacketOpcodes.CombineReq);
-        if (combineHandler != null) {
+        if (combineHandler != null && PacketOpcodes.CombineReqUnionCmd > 0) {
             this.handlers.put(PacketOpcodes.CombineReqUnionCmd, combineHandler);
         }
         // Ensure handbook domain refresh is handled even if Reflections misses a hot-patched class.
@@ -79,13 +86,10 @@ public final class GameServerPacketHandler {
         registerIfAbsent(ReliquaryDustSystem.OPCODE_DUST_CONFIRM_REQ_B,
                 emu.grasscutter.server.packet.recv.HandlerReliquaryDustConfirmReqB.class);
 
-        // BuyResinReq was missing from the 7.0 dump; live click confirmed opcode 29821.
-        if (!this.handlers.containsKey(PacketOpcodes.BuyResinReq)) {
-            this.handlers.put(PacketOpcodes.BuyResinReq,
-                    new emu.grasscutter.server.packet.recv.HandlerBuyResinReq());
-            Grasscutter.getLogger().info("Registered BuyResinReq handler at opcode {}",
-                    PacketOpcodes.BuyResinReq);
-        }
+        // 热替换后也保持树脂购买请求已注册。
+        registerIfAbsent(
+                PacketOpcodes.BuyResinReq,
+                emu.grasscutter.server.packet.recv.HandlerBuyResinReq.class);
         // Handbook preparation / quick-open (may be missed by Reflections after hot-patch).
         if (!this.handlers.containsKey(PacketOpcodes.DungeonQuickOpenReq)) {
             this.registerPacketHandler(
@@ -114,38 +118,6 @@ public final class GameServerPacketHandler {
         if (!this.handlers.containsKey(opcode)) {
             this.registerPacketHandler(handlerClass);
         }
-    }
-
-    private boolean tryHandleCombineReqFallback(GameSession session, int opcode, byte[] header,
-            byte[] payload) {
-        if (payload == null || payload.length < 2) {
-            return false;
-        }
-        PacketHandler combineHandler = this.handlers.get(PacketOpcodes.CombineReq);
-        if (combineHandler == null) {
-            return false;
-        }
-        try {
-            var req = emu.grasscutter.net.proto.CombineReqOuterClass.CombineReq.parseFrom(payload);
-            // Any unknown packet whose first field is a number parses as a CombineReq. A real one
-            // always crafts at least one item; without this check a waypoint's UnlockTransPointReq
-            // was taken for combineId 6 and answered with a failed CombineRsp.
-            if (req.getCombineId() <= 0 || req.getCombineCount() <= 0) {
-                return false;
-            }
-            Grasscutter.getLogger().info("Routing opcode {} as CombineReq (combineId={})", opcode,
-                    req.getCombineId());
-            combineHandler.handle(session, header, payload);
-            return true;
-        } catch (Exception ignored) {
-            return false;
-        }
-    }
-
-    private boolean tryHandleBuyResinReqFallback(GameSession session, int opcode, byte[] header,
-            byte[] payload) {
-        // Kept as a no-op safety net; BuyResinReq is registered at PacketOpcodes.BuyResinReq.
-        return false;
     }
 
     public void handle(GameSession session, int opcode, byte[] header, byte[] payload) {
@@ -201,12 +173,6 @@ public final class GameServerPacketHandler {
 
         if (!PacketOpcodesUtils.LOOP_PACKETS.contains(opcode) && opcode != PacketOpcodes.PingReq
                 && opcode != PacketOpcodes.PingRsp) {
-            if (tryHandleCombineReqFallback(session, opcode, header, payload)) {
-                return;
-            }
-            if (tryHandleBuyResinReqFallback(session, opcode, header, payload)) {
-                return;
-            }
             if (session.getPlayer() != null && emu.grasscutter.game.entity.gadget.OfferingHelper
                     .tryHandleUnknownOfferingReq(session.getPlayer(), opcode, payload, header)) {
                 return;
@@ -215,6 +181,17 @@ public final class GameServerPacketHandler {
             // cap-breakthrough request that is not yet named still upgrades the avatar.
             if (session.getPlayer() != null && emu.grasscutter.game.avatar.AvatarExtraLevelHelper
                     .tryHandleUnregisteredPacket(session.getPlayer(), opcode, payload)) {
+                return;
+            }
+            if (session.getPlayer() != null
+                    && emu.grasscutter.server.packet.recv.HandlerEvtDoSkillSuccNotify.trySniff(
+                            session, opcode, payload)) {
+                // Still falls through: the sniffer only feeds the quest, it does not consume the packet.
+            }
+            if (emu.grasscutter.game.mail.MailOpcodeSniffer.tryHandle(session, opcode, header, payload)) {
+                return;
+            }
+            if (session.getPlayer() != null && this.ackUnhandledReq(session, opcode, header)) {
                 return;
             }
             // Unhandled requests go to debug: a 7.1 client sends dozens this server has no
@@ -249,4 +226,39 @@ public final class GameServerPacketHandler {
         };
     }
 
+
+    /**
+     * A request with no handler would leave the client waiting on its response forever, which is
+     * what "stuck, cannot press anything" is (Mona's astrology talk opening the map is one). An
+     * empty body is a valid protobuf whatever the 7.1 field numbers are: every field reads as its
+     * default, so retcode is 0 and every list is empty. Each opcode is named once at INFO so the
+     * next report says exactly which request it was.
+     */
+    private boolean ackUnhandledReq(GameSession session, int opcode, byte[] header) {
+        var name = PacketOpcodesUtils.getOpcodeName(opcode);
+        if (!name.endsWith("Req")) return false;
+        var rspName = name.substring(0, name.length() - 3) + "Rsp";
+        int rsp = PacketOpcodesUtils.getOpcode(rspName);
+        if (rsp <= 0) return false;
+        int seq = 0;
+        try {
+            seq = emu.grasscutter.net.proto.PacketHeadOuterClass.PacketHead.parseFrom(header)
+                    .getClientSequenceId();
+        } catch (Exception ignored) {
+            // A header that does not parse still gets its answer, just without the sequence id.
+        }
+        var packet = new BasePacket(rsp, seq);
+        packet.setData(new byte[0]);
+        session.send(packet);
+        if (this.reportedUnhandled.add(opcode)) {
+            Grasscutter.getLogger()
+                    .info(
+                            "[Ack] {} ({}) has no handler; answered with an empty {} ({}) so the client is not left waiting",
+                            name,
+                            opcode,
+                            rspName,
+                            rsp);
+        }
+        return true;
+    }
 }

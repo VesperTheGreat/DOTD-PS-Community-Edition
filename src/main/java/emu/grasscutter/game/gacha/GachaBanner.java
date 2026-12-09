@@ -34,7 +34,10 @@ public class GachaBanner {
         11501, 11502, 12501, 12502, 13502, 13505, 14501, 14502, 15501, 15502
     }; // Default weapons
     static final int[] EMPTY_POOL = {}; // Used to remove a type of fallback
-    private static final int[] EPITOMIZED_EXCLUDED_CHAR_IDS = {1005, 1007};
+    // Hidden from the Epitomized Path selector: ids that do not exist (1005, 1007) and 7.1
+    // characters with no gacha panel art in GachaEpitomizedPrefabMap.json, whose selector cards
+    // render blank. They stay in the pull pool — they just can't be charted as a path.
+    static final int[] EPITOMIZED_EXCLUDED_CHAR_IDS = {1005, 1007, 4140, 4143};
     // Capturing Radiance (5.0+): chance in % for a lost coinflip to still hand out a featured item,
     // indexed by how many coinflips were lost in a row before it. So the first 50/50 is a plain
     // 50/50, the one after a single loss is 55/45, the one after two losses is 75/25, and a fourth
@@ -254,8 +257,17 @@ public class GachaBanner {
     }
 
     private boolean isExcludedEpitomizedItem(int itemId) {
-        if (!isCharacterEpitomizedPool()) return itemId == 20001;
+        if (itemId == 20001) return true;
+        if (!isCharacterEpitomizedPool()) {
+            // The Chronicled Wish (bannerType CHRONICLE) never sets epitomizedTarget, but its
+            // path selector has the same need to hide unrenderable items.
+            return isExcludedNoArtChar(itemId);
+        }
         if (itemId >= 3000 && itemId < 4000) return true;
+        return isExcludedNoArtChar(itemId);
+    }
+
+    private static boolean isExcludedNoArtChar(int itemId) {
         for (int excluded : EPITOMIZED_EXCLUDED_CHAR_IDS) if (itemId == excluded) return true;
         return false;
     }

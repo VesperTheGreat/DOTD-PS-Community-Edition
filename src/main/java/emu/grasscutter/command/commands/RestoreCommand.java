@@ -17,7 +17,7 @@ import emu.grasscutter.server.packet.send.PacketEntityFightPropUpdateNotify;
 import picocli.CommandLine;
 import picocli.CommandLine.Option;
 
-@Command(label = "restore")
+@Command(permission = "server.dev", label = "restore")
 public final class RestoreCommand implements CommandHandler {
     private static final FightProperty[][] ENERGY_PROPERTIES = {
         {FightProperty.FIGHT_PROP_CUR_FIRE_ENERGY, FightProperty.FIGHT_PROP_MAX_FIRE_ENERGY},

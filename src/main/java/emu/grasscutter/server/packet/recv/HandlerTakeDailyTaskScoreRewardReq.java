@@ -8,15 +8,7 @@ import emu.grasscutter.server.game.GameSession;
 import emu.grasscutter.server.packet.send.PacketTakeDailyTaskScoreRewardRsp;
 import java.util.List;
 
-/**
- * Claims the bonus for finishing the day's four commissions.
- *
- * <p>DailyTaskManager already grants this on its own the moment the fourth commission is finished,
- * so by the time the player presses the button it has usually been paid. That makes {@code
- * claimScoreReward()} return false - "already taken" - which must NOT be reported as a failure, or
- * the button errors on a reward the player has. What the client is owed here is confirmation and the
- * item list, so success is decided by whether the four commissions are done, not by who paid.
- */
+/** Claims the bonus for finishing the day's four commissions. */
 @Opcodes(PacketOpcodes.TakeDailyTaskScoreRewardReq)
 public class HandlerTakeDailyTaskScoreRewardReq extends PacketHandler {
 
@@ -39,10 +31,14 @@ public class HandlerTakeDailyTaskScoreRewardReq extends PacketHandler {
             return;
         }
 
-        // No-op when the automatic grant already ran; it still saves and resyncs.
-        manager.claimScoreReward();
+        boolean claimed = manager.claimScoreReward();
+        if (!claimed && !manager.isScoreRewardTaken()) {
+            session.send(new PacketTakeDailyTaskScoreRewardRsp(Retcode.RET_FAIL_VALUE, fromAttendance));
+            return;
+        }
 
-        List<emu.grasscutter.data.common.ItemParamData> items = manager.getScoreRewardItems();
+        List<emu.grasscutter.data.common.ItemParamData> items =
+                claimed ? manager.getScoreRewardItems() : List.of();
         session.send(
                 new PacketTakeDailyTaskScoreRewardRsp(Retcode.RET_SUCC_VALUE, fromAttendance, items));
     }

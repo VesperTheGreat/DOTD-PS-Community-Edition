@@ -762,6 +762,11 @@ public class Scene {
             }
         }
 
+        if (target instanceof EntityMonster monster && this.getSceneType() == SceneType.SCENE_DUNGEON
+                && this.getDungeonManager() != null) {
+            emu.grasscutter.game.drop.InvestigationMonsterDropHelper.tryDrop(monster);
+        }
+
         if (target instanceof EntityGadget gadget) {
             if (gadget.getMetaGadget() != null) {
                 world
@@ -1619,6 +1624,15 @@ public class Scene {
                             return;
                         }
                     } else {
+                        // 3xxxxxxxx groups are limited-time *activity* NPC sets (302001xxx =
+                        // 1.1 "Unreconciled Stars": Mona 30015 with the Astrology talk, the
+                        // Millelith at the meteorites; 302002xxx Theatre Mechanicus; 305xxxxxx
+                        // Liben). The server has no Lua and no activity for them, so spawning them
+                        // client-side leaves talks that open activity UI (Mona's
+                        // UI/open_bigmap_page) with nothing behind it - the astrology softlock.
+                        if (i.getGroupId() / 100_000_000 == 3) {
+                            return;
+                        }
                         // Server is missing many late-region Lua groups (Fontaine+/Natlan SotS).
                         // Client still has them locally - GroupSuiteNotify alone loads the NPC.
                         // Skipping here left goddess statues with no F tip after unlock.

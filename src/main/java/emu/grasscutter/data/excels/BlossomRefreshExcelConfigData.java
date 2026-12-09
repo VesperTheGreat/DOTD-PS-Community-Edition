@@ -26,12 +26,19 @@ public class BlossomRefreshExcelConfigData extends GameResource {
 
     private int cityId;
     private int blossomChestId; // 1 for mora, 2 for exp
+    // 7.1 data carries a camelCase blossomChestId that is 1 on every row; the real id is here.
+    @SerializedName("blossom_chest_id")
+    private int blossomChestIdSnake;
     @SerializedName(value = "DropVec", alternate = "dropVec")
     private Drop[] dropVec;
 
     // Unknown details
     // @Getter private int reviseLevel;
     // @Getter private int campUpdateNeedCount;  // Always 1 if specified
+
+    public int getBlossomChestId() {
+        return blossomChestIdSnake > 0 ? blossomChestIdSnake : blossomChestId;
+    }
 
     @Getter
     public static class Drop {

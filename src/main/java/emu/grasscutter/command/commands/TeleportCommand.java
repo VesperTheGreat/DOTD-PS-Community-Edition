@@ -16,6 +16,8 @@ import picocli.CommandLine.Parameters;
 
 @Command(
         label = "teleport",
+        permission = "player.teleport",
+        permissionTargeted = "player.teleport.others",
         aliases = {"tp"},
         targetRequirement = Command.TargetRequirement.NONE)
 public final class TeleportCommand implements CommandHandler {

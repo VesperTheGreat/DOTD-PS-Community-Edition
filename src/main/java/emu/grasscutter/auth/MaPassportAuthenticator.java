@@ -41,19 +41,35 @@ public class MaPassportAuthenticator {
                 return createLoginErrorResponse(MaPassportError.CREDENTIAL_DECRYPTION_FAILED);
             }
 
+            // Every login needs a password: an empty one never creates, unlocks or claims an account.
+            if (password == null || password.isEmpty()) {
+                Grasscutter.getLogger().info("Login refused for " + username + ": no password sent.");
+                return createLoginErrorResponse(MaPassportError.PASSWORD_REQUIRED);
+            }
+            if (password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+                // BCrypt takes at most 72 bytes; refuse rather than store or compare a truncation.
+                return createLoginErrorResponse(MaPassportError.PASSWORD_TOO_LONG);
+            }
+
             Account account = DatabaseHelper.getAccountByName(username);
-            if (account == null && emu.grasscutter.config.Configuration.ACCOUNT.autoCreate) {
+            if (account == null
+                    && emu.grasscutter.config.Configuration.ACCOUNT.autoCreate
+                    && emu.grasscutter.server.http.AbuseGuard.allowAccountCreation()) {
                 account = DatabaseHelper.createAccountWithUid(username, 0);
-                Grasscutter.getLogger().info("Auto-created account for: " + username);
+                if (account != null) {
+                    // The password is stored at creation, so the account is never passwordless.
+                    account.setPassword(hashPassword(password));
+                    account.save();
+                    Grasscutter.getLogger().info("Auto-created account for: " + username);
+                }
             }
             if (account == null) {
                 Grasscutter.getLogger().info("Account not found: " + username);
                 return createLoginErrorResponse(MaPassportError.ACCOUNT_NOT_FOUND);
             }
 
-            if ((account.getPassword() == null || account.getPassword().isEmpty())
-                    && password != null
-                    && !password.isEmpty()) {
+            if (account.getPassword() == null || account.getPassword().isEmpty()) {
+                // Accounts made before passwords were enforced take the first password they see.
                 account.setPassword(hashPassword(password));
                 account.save();
                 Grasscutter.getLogger().info("Password locked for account: " + username);

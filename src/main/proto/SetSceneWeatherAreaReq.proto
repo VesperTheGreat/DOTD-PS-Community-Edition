@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+option java_package = "emu.grasscutter.net.proto";
+
+// 7.1 CmdId 6539 and field numbers from kitkat-multiverse/genshin-protocol 7.1.0.
+// The client sends this when the player's weather area changes; there is no Rsp
+// message — the server answers by broadcasting SceneAreaWeatherNotify.
+message SetSceneWeatherAreaReq {
+  map<uint32, string> weather_value_map = 3;
+  uint32 weather_gadget_id = 8;
+}

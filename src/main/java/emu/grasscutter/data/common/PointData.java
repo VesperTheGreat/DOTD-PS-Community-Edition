@@ -20,6 +20,8 @@ public final class PointData {
     @Getter private String pointType;
     @Getter private String mapVisibility;
     @Getter private Position tranPos;
+    /** SceneVehicleSummonPoint: where a summoned boat appears on the water. */
+    @Getter private Position[] bornPointList;
     @Getter private Position pos;
     @Getter private Position rot;
     @Getter private Position tranRot;

@@ -139,21 +139,22 @@ public class Account {
 
     public String generateSessionKey() {
         this.sessionKey = Utils.bytesToHex(Crypto.createSessionKey(32));
-        this.save();
+        DatabaseHelper.saveAccountAndWait(this);
         return this.sessionKey;
     }
 
     public String generateV2SessionKey() {
         this.sessionKey = "v2_" + Utils.bytesToHex(Crypto.createSessionKey(32));
-        this.save();
+        DatabaseHelper.saveAccountAndWait(this);
         return this.sessionKey;
     }
     
     public boolean verifyPassword(String password) {
+        // No stored password and no typed password both fail: nothing logs in on a name alone.
         if (this.password == null || this.password.isEmpty()) {
-            return true;
+            return false;
         }
-        if (password == null) {
+        if (password == null || password.isEmpty()) {
             return false;
         }
         // BCrypt-hashed password (new-style accounts).
@@ -309,7 +310,7 @@ public class Account {
     // TODO make unique
     public String generateLoginToken() {
         this.token = Utils.bytesToHex(Crypto.createSessionKey(32));
-        this.save();
+        DatabaseHelper.saveAccountAndWait(this);
         return this.token;
     }
 

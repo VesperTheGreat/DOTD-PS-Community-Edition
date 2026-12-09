@@ -51,6 +51,8 @@ public final class HttpServer {
 
         });
 
+        AbuseGuard.install(this.javalin);
+
         this.javalin.exception(Exception.class, (exception, ctx) -> {
             ctx.status(500).result("Internal server error. %s"
                 .formatted(exception.getMessage()));

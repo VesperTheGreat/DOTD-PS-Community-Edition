@@ -1,5 +1,6 @@
 package emu.grasscutter.net.packet;
 
+
 import emu.grasscutter.*;
 import emu.grasscutter.utils.JsonUtils;
 import it.unimi.dsi.fastutil.ints.*;

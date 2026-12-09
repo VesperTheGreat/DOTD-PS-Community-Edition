@@ -7,14 +7,19 @@ import emu.grasscutter.net.proto.SetEquipLockStateRspOuterClass.SetEquipLockStat
 public class PacketSetEquipLockStateRsp extends BasePacket {
 
     public PacketSetEquipLockStateRsp(GameItem equip) {
+        this(equip.getGuid(), equip.isLocked(), 0);
+    }
+
+    public PacketSetEquipLockStateRsp(long guid, boolean locked, int retcode) {
         super(PacketOpcodes.SetEquipLockStateRsp);
 
         this.buildHeader(0);
 
         SetEquipLockStateRsp proto =
                 SetEquipLockStateRsp.newBuilder()
-                        .setTargetEquipGuid(equip.getGuid())
-                        .setIsLocked(equip.isLocked())
+                        .setTargetEquipGuid(guid)
+                        .setIsLocked(locked)
+                        .setRetcode(retcode)
                         .build();
 
         this.setData(proto);

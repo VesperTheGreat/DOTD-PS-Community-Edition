@@ -33,7 +33,7 @@ import picocli.CommandLine.Spec;
 import picocli.CommandLine.Model.CommandSpec;
 
 /** Unified player-owned character operations. The player target is selected by CommandMap. */
-@Command(label = "avatar", targetRequirement = Command.TargetRequirement.ONLINE)
+@Command(permission = "server.dev", label = "avatar", targetRequirement = Command.TargetRequirement.ONLINE)
 public final class AvatarCommand implements CommandHandler {
     private static final int MAX_AVATAR_LEVEL = 90;
     private static final int MAX_CONSTELLATION = 6;

@@ -41,12 +41,12 @@ final class TransPointRewardsTest {
         var loot = YamlLootTables.parse("{}", registry::resolve);
         var css = CssRewards.parse(RewardConfiguration.readBundled("transpoints.lcss"),
                 registry, loot);
-        var standard = Map.of(102, 50, 201, 5);
+        var standard = Map.of(102, 50, 201, 3200);
         assertEquals(standard, roll(css, loot, "waypoint", 3, 8));
         assertEquals(standard, roll(css, loot, "statue", 3, 3));
         assertEquals(standard, roll(css, loot, "domain", 3, 48));
         assertEquals(Map.of(102, 10), roll(css, loot, "waypoint", 3, 6));
-        assertEquals(Map.of(201, 5, 101692, 20), roll(css, loot, "waypoint", 7, 2));
+        assertEquals(Map.of(201, 3200, 101692, 20), roll(css, loot, "waypoint", 7, 2));
         var gateway = css.resolve("transpoint",
                 Map.of("type", "waypoint", "scene", 7, "point", 2));
         assertTrue(gateway.loot().isEmpty());

@@ -35,6 +35,7 @@ public class HandlerSceneInitFinishReq extends PacketHandler {
         session.send(new PacketSceneForceUnlockNotify(1, true));
         session.send(new PacketHostPlayerNotify(world));
         session.send(new PacketSceneDataNotify(player));
+        emu.grasscutter.game.entity.gadget.OfferingHelper.sendSceneOwnerChainLevels(player, true);
 
         session.send(new PacketSceneTimeNotify(player));
         session.send(new PacketPlayerGameTimeNotify(player));
@@ -61,7 +62,14 @@ public class HandlerSceneInitFinishReq extends PacketHandler {
 
         session.send(new PacketSceneInitFinishRsp(player));
         // The built-in LuaShell chunk rewrites only the "UID:" prefix, so the UID stays on screen.
-        session.send(new PacketWindSeedClientNotify(LuaShell.getLuaShell()));
+        var watermarkText = emu.grasscutter.config.Configuration.GAME_OPTIONS.watermark.text;
+        byte[] watermark =
+                watermarkText == null || watermarkText.isBlank()
+                        ? null
+                        : UidWatermarkScript.forText(watermarkText);
+        session.send(
+                new PacketWindSeedClientNotify(
+                        watermark != null ? watermark : LuaShell.getLuaShell()));
 
         player.setSceneLoadState(SceneLoadState.INIT);
 

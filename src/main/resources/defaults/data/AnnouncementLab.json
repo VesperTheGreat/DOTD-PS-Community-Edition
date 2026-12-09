@@ -1,0 +1,12 @@
+[
+  {
+    "templateId": 1,
+    "type": "CENTER",
+    "frequency": 1,
+    "content": "<color=#b6ff3b>D</color><color=#aaff4c>I</color><color=#9dff5c>A</color><color=#91ff6c>M</color><color=#85ff7d>O</color><color=#78ff8e>N</color><color=#6cff9e>D</color><color=#60ffae>S</color> <color=#54ffbf>L</color><color=#47ffd0>A</color><color=#3bffe0>B</color> <color=#d7ffb0>· experimental server · things may break</color> <color=#8fa6a0>· open Lab Feedback in your friends list to rate features</color>",
+    "beginTime": "2020-01-01T00:00:00+08:00",
+    "endTime": "2040-01-01T00:00:00+08:00",
+    "tick": false,
+    "interval": 5
+  }
+]
