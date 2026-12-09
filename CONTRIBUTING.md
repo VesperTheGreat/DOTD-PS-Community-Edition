@@ -30,3 +30,12 @@ The protocol sources are large — on a small machine cap Gradle: `--max-workers
 
 ## License
 Contributions are licensed under the repository's license (see `LICENSE`).
+
+## PR bot (auto-merge + deploy)
+Every non-draft PR to `main` is checked by a bot within seconds:
+1. **Trust gate** — author must be a collaborator, or a maintainer adds the `approved` label after reading the diff (forks always need it).
+2. **Static scan** — no secrets/tokens/private keys in the diff; changes to build scripts, `lib/`, `keys/`, `.github/`, `tools/`, `client-patch/` or any binary/script file need the `approved` label.
+3. **Compile** — the merge result must build (`gradlew jar`).
+4. If all pass it **squash-merges and deploys** to the live server, health-checks dispatch, and rolls back automatically if unhealthy. Results are commented on the PR and posted in Discord `#dotd-dev-log`.
+
+Add the `hold` label to stop the bot from touching a PR.
